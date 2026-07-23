@@ -14,7 +14,169 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      parts: {
+        Row: {
+          brand: string | null
+          category: string
+          compatible_models: string[]
+          condition: string
+          created_at: string
+          description: string | null
+          id: string
+          is_available: boolean
+          low_stock_threshold: number
+          name: string
+          photo_urls: string[]
+          price: number
+          quantity: number
+          shop_id: string
+          updated_at: string
+        }
+        Insert: {
+          brand?: string | null
+          category: string
+          compatible_models?: string[]
+          condition?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_available?: boolean
+          low_stock_threshold?: number
+          name: string
+          photo_urls?: string[]
+          price: number
+          quantity?: number
+          shop_id: string
+          updated_at?: string
+        }
+        Update: {
+          brand?: string | null
+          category?: string
+          compatible_models?: string[]
+          condition?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_available?: boolean
+          low_stock_threshold?: number
+          name?: string
+          photo_urls?: string[]
+          price?: number
+          quantity?: number
+          shop_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "parts_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          is_active: boolean
+          low_stock_notifications: boolean
+          phone: string | null
+          role: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name: string
+          id: string
+          is_active?: boolean
+          low_stock_notifications?: boolean
+          phone?: string | null
+          role: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          is_active?: boolean
+          low_stock_notifications?: boolean
+          phone?: string | null
+          role?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shops: {
+        Row: {
+          address: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          is_verified: boolean
+          latitude: number | null
+          logo_url: string | null
+          longitude: number | null
+          name: string
+          operating_hours: Json
+          owner_id: string
+          phone: string | null
+          subscription_tier: string
+          updated_at: string
+          viber_number: string | null
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name: string
+          operating_hours?: Json
+          owner_id: string
+          phone?: string | null
+          subscription_tier?: string
+          updated_at?: string
+          viber_number?: string | null
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_verified?: boolean
+          latitude?: number | null
+          logo_url?: string | null
+          longitude?: number | null
+          name?: string
+          operating_hours?: Json
+          owner_id?: string
+          phone?: string | null
+          subscription_tier?: string
+          updated_at?: string
+          viber_number?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shops_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
