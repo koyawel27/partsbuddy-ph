@@ -32,9 +32,9 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
   const [tag, setTag] = useState("");
   const [models, setModels] = useState<string[]>([]);
 
-  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm<PartFormValues>({
+  const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({
     resolver: zodResolver(partSchema),
-    defaultValues: { category: "engine", condition: "new", low_stock_threshold: 5, compatible_models: [] },
+    defaultValues: { category: "engine" as const, condition: "new" as const, low_stock_threshold: 5, compatible_models: [] as string[] },
   });
 
   useEffect(() => {
