@@ -1,0 +1,108 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+
+export type Part = {
+  id: string;
+  shop_id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  price: number;
+  quantity: number;
+  low_stock_threshold: number;
+  condition: "new" | "used" | "refurbished";
+  compatible_models: string[];
+  brand: string | null;
+  photo_urls: string[];
+  is_available: boolean;
+  created_at: string;
+};
+
+export function useShopParts(shopId: string | undefined) {
+  return useQuery({
+    queryKey: ["parts", shopId],
+    enabled: !!shopId,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("parts")
+        .select("*")
+        .eq("shop_id", shopId!)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data ?? []) as Part[];
+    },
+  });
+}
+
+export function usePart(id: string | undefined) {
+  return useQuery({
+    queryKey: ["part", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("parts").select("*").eq("id", id!).maybeSingle();
+      if (error) throw error;
+      return data as Part | null;
+    },
+  });
+}
+
+export function useSavePart(shopId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (values: Partial<Part> & { id?: string }) => {
+      const { id, ...rest } = values;
+      if (id) {
+        const { data, error } = await supabase.from("parts").update(rest).eq("id", id).select().single();
+        if (error) throw error;
+        return data as Part;
+      }
+      const { data, error } = await supabase
+        .from("parts")
+        .insert({ ...rest, shop_id: shopId! } as never)
+        .select()
+        .single();
+      if (error) throw error;
+      return data as Part;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["parts"] });
+      qc.invalidateQueries({ queryKey: ["part"] });
+    },
+  });
+}
+
+export function useDeletePart() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("parts").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"] }),
+  });
+}
+
+export function useUpdateQuantity(shopId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
+      const { error } = await supabase.from("parts").update({ quantity }).eq("id", id);
+      if (error) throw error;
+    },
+    onMutate: async ({ id, quantity }) => {
+      await qc.cancelQueries({ queryKey: ["parts", shopId] });
+      const prev = qc.getQueryData<Part[]>(["parts", shopId]);
+      if (prev) {
+        qc.setQueryData<Part[]>(
+          ["parts", shopId],
+          prev.map((p) => (p.id === id ? { ...p, quantity } : p)),
+        );
+      }
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => {
+      if (ctx?.prev) qc.setQueryData(["parts", shopId], ctx.prev);
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ["parts", shopId] }),
+  });
+}

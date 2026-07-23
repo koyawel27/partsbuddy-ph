@@ -1,0 +1,45 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export async function uploadUserFile(
+  bucket: "shop-logos" | "part-photos",
+  userId: string,
+  file: File,
+): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase() || "bin";
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file.type,
+  });
+  if (error) throw error;
+  return path;
+}
+
+export async function getSignedUrl(
+  bucket: "shop-logos" | "part-photos",
+  path: string,
+  expiresIn = 60 * 60,
+): Promise<string | null> {
+  if (!path) return null;
+  const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, expiresIn);
+  if (error) return null;
+  return data.signedUrl;
+}
+
+export async function getSignedUrls(
+  bucket: "shop-logos" | "part-photos",
+  paths: string[],
+  expiresIn = 60 * 60,
+): Promise<string[]> {
+  if (!paths.length) return [];
+  const { data } = await supabase.storage.from(bucket).createSignedUrls(paths, expiresIn);
+  return (data ?? []).map((d) => d.signedUrl ?? "");
+}
+
+export function validateImage(file: File): string | null {
+  const okTypes = ["image/jpeg", "image/png", "image/webp"];
+  if (!okTypes.includes(file.type)) return "Only JPEG, PNG, or WebP allowed";
+  if (file.size > 5 * 1024 * 1024) return "Max size is 5MB";
+  return null;
+}
