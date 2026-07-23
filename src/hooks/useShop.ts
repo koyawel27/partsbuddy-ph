@@ -31,7 +31,7 @@ export function useMyShop() {
         .eq("owner_id", user!.id)
         .maybeSingle();
       if (error) throw error;
-      return data as Shop | null;
+      return (data as unknown as Shop) ?? null;
     },
   });
 }
@@ -45,11 +45,11 @@ export function useUpsertShop() {
       const payload = { ...values, owner_id: user.id };
       const { data, error } = await supabase
         .from("shops")
-        .upsert(payload, { onConflict: "owner_id" })
+        .upsert(payload as never, { onConflict: "owner_id" })
         .select()
         .single();
       if (error) throw error;
-      return data as Shop;
+      return data as unknown as Shop;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["shop"] }),
   });
