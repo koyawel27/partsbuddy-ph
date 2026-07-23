@@ -1,24 +1,74 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { Wrench, Search, Store } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useProfile, useSession } from "@/hooks/useAuth";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "PartsPH — Motorcycle parts, Philippines" },
+      {
+        name: "description",
+        content:
+          "PartsPH connects Philippine motorcycle owners with shops nearby. Shop owners manage inventory; riders find parts fast.",
+      },
+      { property: "og:title", content: "PartsPH" },
+      { property: "og:description", content: "Motorcycle parts, Philippines." },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Landing() {
+  const { user, loading } = useSession();
+  const { data: profile } = useProfile();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user || !profile) return;
+    if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
+    else navigate({ to: "/customer", replace: true });
+  }, [user, profile, navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="app-container flex flex-col">
+      <section className="flex flex-1 flex-col items-center px-6 pt-16 pb-8 text-center">
+        <div className="grid h-20 w-20 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-md">
+          <Wrench className="h-10 w-10" />
+        </div>
+        <h1 className="mt-6 text-3xl font-bold tracking-tight">PartsPH</h1>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Motorcycle parts, made simple across the Philippines.
+        </p>
+
+        <div className="mt-10 w-full space-y-3 text-left">
+          <Feature icon={<Store className="h-5 w-5" />} title="For shop owners" text="List parts, track stock, and reach more riders." />
+          <Feature icon={<Search className="h-5 w-5" />} title="For riders" text="Find the exact part you need from shops nearby." />
+        </div>
+      </section>
+      <div className="sticky bottom-0 space-y-2 border-t bg-card/95 p-4 backdrop-blur">
+        <Button asChild size="lg" className="h-12 w-full text-base">
+          <Link to="/auth" search={{ mode: "signup" }}>Get started</Link>
+        </Button>
+        <Button asChild variant="ghost" size="lg" className="h-12 w-full text-base" disabled={loading}>
+          <Link to="/auth" search={{ mode: "login" }}>I already have an account</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+  return (
+    <div className="flex gap-3 rounded-xl border bg-card p-4 shadow-sm">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+        {icon}
+      </div>
+      <div>
+        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-xs text-muted-foreground">{text}</p>
+      </div>
     </div>
   );
 }

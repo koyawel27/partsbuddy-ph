@@ -1,0 +1,165 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Loader2, ExternalLink } from "lucide-react";
+import { toast } from "sonner";
+
+import { AppShell } from "@/components/AppShell";
+import { FormField } from "@/components/FormField";
+import { PhotoUploader, type PhotoItem } from "@/components/PhotoUploader";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+
+import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
+import { useMyShop, useUpsertShop } from "@/hooks/useShop";
+import { useSession } from "@/hooks/useAuth";
+import { getSignedUrl, uploadUserFile } from "@/lib/storage";
+
+export const Route = createFileRoute("/_authenticated/shop")({
+  head: () => ({
+    meta: [
+      { title: "Shop profile — PartsPH" },
+      { name: "description", content: "Edit your shop details, hours, and status." },
+      { property: "og:title", content: "Shop profile — PartsPH" },
+      { property: "og:description", content: "Edit your shop details, hours, and status." },
+      { name: "robots", content: "noindex" },
+    ],
+  }),
+  component: ShopEditor,
+});
+
+function ShopEditor() {
+  const { user } = useSession();
+  const { data: shop, isLoading } = useMyShop();
+  const upsert = useUpsertShop();
+  const [logo, setLogo] = useState<PhotoItem[]>([]);
+  const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
+  const [isActive, setIsActive] = useState(true);
+
+  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+    resolver: zodResolver(shopStep1Schema),
+  });
+
+  useEffect(() => {
+    if (!shop) return;
+    reset({
+      name: shop.name,
+      description: shop.description ?? "",
+      address: shop.address,
+      phone: shop.phone ?? "",
+      viber_number: shop.viber_number ?? "",
+    });
+    setHours({ ...DEFAULT_HOURS, ...(shop.operating_hours as OperatingHours) });
+    setIsActive(shop.is_active);
+    if (shop.logo_url) {
+      getSignedUrl("shop-logos", shop.logo_url).then((u) => {
+        if (u) setLogo([{ id: shop.logo_url!, url: u, existingPath: shop.logo_url! }]);
+      });
+    }
+  }, [shop, reset]);
+
+  async function onSubmit(values: Record<string, string>) {
+    if (!user) return;
+    try {
+      let logoPath: string | null = shop?.logo_url ?? null;
+      if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
+      else if (logo.length === 0) logoPath = null;
+      await upsert.mutateAsync({
+        name: values.name,
+        description: values.description || null,
+        address: values.address,
+        phone: values.phone,
+        viber_number: values.viber_number || null,
+        operating_hours: hours,
+        logo_url: logoPath,
+        is_active: isActive,
+      });
+      toast.success("Shop updated");
+    } catch (e: unknown) {
+      toast.error(e instanceof Error ? e.message : "Failed to save");
+    }
+  }
+
+  return (
+    <AppShell title="Shop profile" showBack bottomNav>
+      {isLoading ? (
+        <div className="space-y-3 p-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
+      ) : (
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
+          <div className="flex items-center justify-between rounded-xl border bg-card p-3">
+            <div>
+              <p className="text-sm font-medium">Shop status</p>
+              <p className="text-xs text-muted-foreground">{isActive ? "Open" : "Temporarily closed"}</p>
+            </div>
+            <Switch checked={isActive} onCheckedChange={setIsActive} />
+          </div>
+
+          <FormField label="Shop logo">
+            <PhotoUploader photos={logo} onChange={setLogo} max={1} />
+          </FormField>
+          <FormField label="Shop name" htmlFor="name" required error={errors.name?.message}>
+            <Input id="name" {...register("name")} />
+          </FormField>
+          <FormField label="Description" htmlFor="description">
+            <Textarea id="description" rows={3} {...register("description")} />
+          </FormField>
+          <FormField label="Address" htmlFor="address" required error={errors.address?.message}>
+            <Textarea id="address" rows={2} {...register("address")} />
+          </FormField>
+          <FormField label="Phone" htmlFor="phone" required error={errors.phone?.message} hint="09XX or +639XX">
+            <Input id="phone" inputMode="tel" {...register("phone")} />
+          </FormField>
+          <FormField label="Viber number" htmlFor="viber" error={errors.viber_number?.message}>
+            <Input id="viber" inputMode="tel" {...register("viber_number")} />
+          </FormField>
+
+          <div>
+            <p className="mb-2 text-sm font-medium">Operating hours</p>
+            <div className="space-y-2">
+              {DAYS.map((d) => (
+                <div key={d} className="flex items-center gap-3 rounded-lg border p-2.5">
+                  <span className="w-10 text-sm font-medium">{DAY_LABELS[d]}</span>
+                  {hours[d].closed ? (
+                    <span className="flex-1 text-sm text-muted-foreground">Closed</span>
+                  ) : (
+                    <div className="flex flex-1 items-center gap-1.5">
+                      <Input type="time" value={hours[d].open}
+                        onChange={(e) => setHours({ ...hours, [d]: { ...hours[d], open: e.target.value } })}
+                        className="h-9 text-sm" />
+                      <span className="text-xs text-muted-foreground">to</span>
+                      <Input type="time" value={hours[d].close}
+                        onChange={(e) => setHours({ ...hours, [d]: { ...hours[d], close: e.target.value } })}
+                        className="h-9 text-sm" />
+                    </div>
+                  )}
+                  <Switch checked={!hours[d].closed}
+                    onCheckedChange={(v) => setHours({ ...hours, [d]: { ...hours[d], closed: !v } })}
+                    aria-label="Open" />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {shop && (
+            <div className="rounded-xl border bg-secondary/50 p-3">
+              <p className="text-xs font-medium text-muted-foreground">Public shop URL (Phase 2)</p>
+              <p className="mt-1 flex items-center gap-1 truncate text-sm font-medium">
+                <ExternalLink className="h-3.5 w-3.5" />
+                partsph.app/shop/{shop.id.slice(0, 8)}
+              </p>
+            </div>
+          )}
+
+          <Button type="submit" size="lg" className="h-12 w-full" disabled={upsert.isPending}>
+            {upsert.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+            Save changes
+          </Button>
+        </form>
+      )}
+    </AppShell>
+  );
+}
