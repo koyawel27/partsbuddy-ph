@@ -2,13 +2,19 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, Box, LayoutDashboard, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const items = [
+type NavItem = {
+  to: "/dashboard" | "/inventory" | "/parts/new" | "/alerts" | "/settings";
+  label: string;
+  icon: typeof LayoutDashboard;
+  primary?: boolean;
+};
+const items: NavItem[] = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/inventory", label: "Inventory", icon: Box },
   { to: "/parts/new", label: "Add", icon: Plus, primary: true },
   { to: "/alerts", label: "Alerts", icon: Bell },
   { to: "/settings", label: "Profile", icon: User },
-] as const;
+];
 
 export function BottomNav({ alertCount = 0 }: { alertCount?: number }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
