@@ -39,19 +39,24 @@ export type SearchParams = {
 };
 
 async function fetchPage(p: SearchParams & { page: number }): Promise<SearchRow[]> {
-  const { data, error } = await supabase.rpc("search_parts_nearby", {
-    search_query: p.query || null,
-    user_lat: p.lat ?? null,
-    user_lng: p.lng ?? null,
+  const args = {
+    search_query: p.query || undefined,
+    user_lat: p.lat ?? undefined,
+    user_lng: p.lng ?? undefined,
     radius_km: p.radiusKm ?? 25,
-    category_filter: p.category || null,
-    condition_filter: p.condition || null,
-    min_price: p.minPrice ?? null,
-    max_price: p.maxPrice ?? null,
+    category_filter: p.category || undefined,
+    condition_filter: p.condition || undefined,
+    min_price: p.minPrice ?? undefined,
+    max_price: p.maxPrice ?? undefined,
     sort_by: p.sortBy ?? (p.lat && p.lng ? "nearest" : "newest"),
     page_number: p.page,
     page_size: p.pageSize ?? 20,
-  });
+  };
+  // RPC not in generated types until schema types regenerate — cast to unknown.
+  const { data, error } = await (supabase.rpc as unknown as (fn: string, a: unknown) => Promise<{ data: SearchRow[] | null; error: unknown }>)(
+    "search_parts_nearby",
+    args,
+  );
   if (error) throw error;
   return (data ?? []) as SearchRow[];
 }
