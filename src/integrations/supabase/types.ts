@@ -14,6 +14,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      favorites: {
+        Row: {
+          created_at: string
+          id: string
+          shop_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          shop_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          shop_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "favorites_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       parts: {
         Row: {
           brand: string | null
@@ -29,6 +58,7 @@ export type Database = {
           photo_urls: string[]
           price: number
           quantity: number
+          search_vector: unknown
           shop_id: string
           updated_at: string
         }
@@ -46,6 +76,7 @@ export type Database = {
           photo_urls?: string[]
           price: number
           quantity?: number
+          search_vector?: unknown
           shop_id: string
           updated_at?: string
         }
@@ -63,6 +94,7 @@ export type Database = {
           photo_urls?: string[]
           price?: number
           quantity?: number
+          search_vector?: unknown
           shop_id?: string
           updated_at?: string
         }
@@ -121,6 +153,7 @@ export type Database = {
           is_active: boolean
           is_verified: boolean
           latitude: number | null
+          location: unknown
           logo_url: string | null
           longitude: number | null
           name: string
@@ -139,6 +172,7 @@ export type Database = {
           is_active?: boolean
           is_verified?: boolean
           latitude?: number | null
+          location?: unknown
           logo_url?: string | null
           longitude?: number | null
           name: string
@@ -157,6 +191,7 @@ export type Database = {
           is_active?: boolean
           is_verified?: boolean
           latitude?: number | null
+          location?: unknown
           logo_url?: string | null
           longitude?: number | null
           name?: string
@@ -182,7 +217,44 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      search_parts_nearby: {
+        Args: {
+          category_filter?: string
+          condition_filter?: string
+          max_price?: number
+          min_price?: number
+          page_number?: number
+          page_size?: number
+          radius_km?: number
+          search_query?: string
+          sort_by?: string
+          user_lat?: number
+          user_lng?: number
+        }
+        Returns: {
+          distance_km: number
+          part_brand: string
+          part_category: string
+          part_compatible_models: string[]
+          part_condition: string
+          part_created_at: string
+          part_description: string
+          part_id: string
+          part_name: string
+          part_photo_urls: string[]
+          part_price: number
+          part_quantity: number
+          shop_address: string
+          shop_id: string
+          shop_is_verified: boolean
+          shop_latitude: number
+          shop_logo_url: string
+          shop_longitude: number
+          shop_name: string
+          shop_phone: string
+          shop_viber_number: string
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never
