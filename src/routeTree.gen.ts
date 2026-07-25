@@ -21,8 +21,15 @@ import { Route as AuthenticatedInventoryRouteImport } from './routes/_authentica
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedCustomerRouteImport } from './routes/_authenticated/customer'
 import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
+import { Route as AuthenticatedCustomerIndexRouteImport } from './routes/_authenticated/customer.index'
 import { Route as AuthenticatedPartsNewRouteImport } from './routes/_authenticated/parts.new'
 import { Route as AuthenticatedPartsIdRouteImport } from './routes/_authenticated/parts.$id'
+import { Route as AuthenticatedCustomerSearchRouteImport } from './routes/_authenticated/customer.search'
+import { Route as AuthenticatedCustomerProfileRouteImport } from './routes/_authenticated/customer.profile'
+import { Route as AuthenticatedCustomerMapRouteImport } from './routes/_authenticated/customer.map'
+import { Route as AuthenticatedCustomerFavoritesRouteImport } from './routes/_authenticated/customer.favorites'
+import { Route as AuthenticatedCustomerShopsShopIdRouteImport } from './routes/_authenticated/customer.shops.$shopId'
+import { Route as AuthenticatedCustomerPartsPartIdRouteImport } from './routes/_authenticated/customer.parts.$partId'
 
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
@@ -83,6 +90,12 @@ const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
   path: '/alerts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomerIndexRoute =
+  AuthenticatedCustomerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
 const AuthenticatedPartsNewRoute = AuthenticatedPartsNewRouteImport.update({
   id: '/parts/new',
   path: '/parts/new',
@@ -93,36 +106,85 @@ const AuthenticatedPartsIdRoute = AuthenticatedPartsIdRouteImport.update({
   path: '/parts/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCustomerSearchRoute =
+  AuthenticatedCustomerSearchRouteImport.update({
+    id: '/search',
+    path: '/search',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerProfileRoute =
+  AuthenticatedCustomerProfileRouteImport.update({
+    id: '/profile',
+    path: '/profile',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerMapRoute =
+  AuthenticatedCustomerMapRouteImport.update({
+    id: '/map',
+    path: '/map',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerFavoritesRoute =
+  AuthenticatedCustomerFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerShopsShopIdRoute =
+  AuthenticatedCustomerShopsShopIdRouteImport.update({
+    id: '/shops/$shopId',
+    path: '/shops/$shopId',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerPartsPartIdRoute =
+  AuthenticatedCustomerPartsPartIdRouteImport.update({
+    id: '/parts/$partId',
+    path: '/parts/$partId',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/alerts': typeof AuthenticatedAlertsRoute
-  '/customer': typeof AuthenticatedCustomerRoute
+  '/customer': typeof AuthenticatedCustomerRouteWithChildren
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
+  '/customer/map': typeof AuthenticatedCustomerMapRoute
+  '/customer/profile': typeof AuthenticatedCustomerProfileRoute
+  '/customer/search': typeof AuthenticatedCustomerSearchRoute
   '/parts/$id': typeof AuthenticatedPartsIdRoute
   '/parts/new': typeof AuthenticatedPartsNewRoute
+  '/customer/': typeof AuthenticatedCustomerIndexRoute
+  '/customer/parts/$partId': typeof AuthenticatedCustomerPartsPartIdRoute
+  '/customer/shops/$shopId': typeof AuthenticatedCustomerShopsShopIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/alerts': typeof AuthenticatedAlertsRoute
-  '/customer': typeof AuthenticatedCustomerRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/inventory': typeof AuthenticatedInventoryRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
+  '/customer/map': typeof AuthenticatedCustomerMapRoute
+  '/customer/profile': typeof AuthenticatedCustomerProfileRoute
+  '/customer/search': typeof AuthenticatedCustomerSearchRoute
   '/parts/$id': typeof AuthenticatedPartsIdRoute
   '/parts/new': typeof AuthenticatedPartsNewRoute
+  '/customer': typeof AuthenticatedCustomerIndexRoute
+  '/customer/parts/$partId': typeof AuthenticatedCustomerPartsPartIdRoute
+  '/customer/shops/$shopId': typeof AuthenticatedCustomerShopsShopIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -131,15 +193,22 @@ export interface FileRoutesById {
   '/auth': typeof AuthRouteWithChildren
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/alerts': typeof AuthenticatedAlertsRoute
-  '/_authenticated/customer': typeof AuthenticatedCustomerRoute
+  '/_authenticated/customer': typeof AuthenticatedCustomerRouteWithChildren
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/inventory': typeof AuthenticatedInventoryRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/_authenticated/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
+  '/_authenticated/customer/map': typeof AuthenticatedCustomerMapRoute
+  '/_authenticated/customer/profile': typeof AuthenticatedCustomerProfileRoute
+  '/_authenticated/customer/search': typeof AuthenticatedCustomerSearchRoute
   '/_authenticated/parts/$id': typeof AuthenticatedPartsIdRoute
   '/_authenticated/parts/new': typeof AuthenticatedPartsNewRoute
+  '/_authenticated/customer/': typeof AuthenticatedCustomerIndexRoute
+  '/_authenticated/customer/parts/$partId': typeof AuthenticatedCustomerPartsPartIdRoute
+  '/_authenticated/customer/shops/$shopId': typeof AuthenticatedCustomerShopsShopIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -155,23 +224,36 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shop'
     | '/auth/forgot'
+    | '/customer/favorites'
+    | '/customer/map'
+    | '/customer/profile'
+    | '/customer/search'
     | '/parts/$id'
     | '/parts/new'
+    | '/customer/'
+    | '/customer/parts/$partId'
+    | '/customer/shops/$shopId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/reset-password'
     | '/alerts'
-    | '/customer'
     | '/dashboard'
     | '/inventory'
     | '/onboarding'
     | '/settings'
     | '/shop'
     | '/auth/forgot'
+    | '/customer/favorites'
+    | '/customer/map'
+    | '/customer/profile'
+    | '/customer/search'
     | '/parts/$id'
     | '/parts/new'
+    | '/customer'
+    | '/customer/parts/$partId'
+    | '/customer/shops/$shopId'
   id:
     | '__root__'
     | '/'
@@ -186,8 +268,15 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/shop'
     | '/auth/forgot'
+    | '/_authenticated/customer/favorites'
+    | '/_authenticated/customer/map'
+    | '/_authenticated/customer/profile'
+    | '/_authenticated/customer/search'
     | '/_authenticated/parts/$id'
     | '/_authenticated/parts/new'
+    | '/_authenticated/customer/'
+    | '/_authenticated/customer/parts/$partId'
+    | '/_authenticated/customer/shops/$shopId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -283,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAlertsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/customer/': {
+      id: '/_authenticated/customer/'
+      path: '/'
+      fullPath: '/customer/'
+      preLoaderRoute: typeof AuthenticatedCustomerIndexRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
     '/_authenticated/parts/new': {
       id: '/_authenticated/parts/new'
       path: '/parts/new'
@@ -297,12 +393,79 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPartsIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/customer/search': {
+      id: '/_authenticated/customer/search'
+      path: '/search'
+      fullPath: '/customer/search'
+      preLoaderRoute: typeof AuthenticatedCustomerSearchRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/profile': {
+      id: '/_authenticated/customer/profile'
+      path: '/profile'
+      fullPath: '/customer/profile'
+      preLoaderRoute: typeof AuthenticatedCustomerProfileRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/map': {
+      id: '/_authenticated/customer/map'
+      path: '/map'
+      fullPath: '/customer/map'
+      preLoaderRoute: typeof AuthenticatedCustomerMapRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/favorites': {
+      id: '/_authenticated/customer/favorites'
+      path: '/favorites'
+      fullPath: '/customer/favorites'
+      preLoaderRoute: typeof AuthenticatedCustomerFavoritesRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/shops/$shopId': {
+      id: '/_authenticated/customer/shops/$shopId'
+      path: '/shops/$shopId'
+      fullPath: '/customer/shops/$shopId'
+      preLoaderRoute: typeof AuthenticatedCustomerShopsShopIdRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/parts/$partId': {
+      id: '/_authenticated/customer/parts/$partId'
+      path: '/parts/$partId'
+      fullPath: '/customer/parts/$partId'
+      preLoaderRoute: typeof AuthenticatedCustomerPartsPartIdRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
   }
 }
 
+interface AuthenticatedCustomerRouteChildren {
+  AuthenticatedCustomerFavoritesRoute: typeof AuthenticatedCustomerFavoritesRoute
+  AuthenticatedCustomerMapRoute: typeof AuthenticatedCustomerMapRoute
+  AuthenticatedCustomerProfileRoute: typeof AuthenticatedCustomerProfileRoute
+  AuthenticatedCustomerSearchRoute: typeof AuthenticatedCustomerSearchRoute
+  AuthenticatedCustomerIndexRoute: typeof AuthenticatedCustomerIndexRoute
+  AuthenticatedCustomerPartsPartIdRoute: typeof AuthenticatedCustomerPartsPartIdRoute
+  AuthenticatedCustomerShopsShopIdRoute: typeof AuthenticatedCustomerShopsShopIdRoute
+}
+
+const AuthenticatedCustomerRouteChildren: AuthenticatedCustomerRouteChildren = {
+  AuthenticatedCustomerFavoritesRoute: AuthenticatedCustomerFavoritesRoute,
+  AuthenticatedCustomerMapRoute: AuthenticatedCustomerMapRoute,
+  AuthenticatedCustomerProfileRoute: AuthenticatedCustomerProfileRoute,
+  AuthenticatedCustomerSearchRoute: AuthenticatedCustomerSearchRoute,
+  AuthenticatedCustomerIndexRoute: AuthenticatedCustomerIndexRoute,
+  AuthenticatedCustomerPartsPartIdRoute: AuthenticatedCustomerPartsPartIdRoute,
+  AuthenticatedCustomerShopsShopIdRoute: AuthenticatedCustomerShopsShopIdRoute,
+}
+
+const AuthenticatedCustomerRouteWithChildren =
+  AuthenticatedCustomerRoute._addFileChildren(
+    AuthenticatedCustomerRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAlertsRoute: typeof AuthenticatedAlertsRoute
-  AuthenticatedCustomerRoute: typeof AuthenticatedCustomerRoute
+  AuthenticatedCustomerRoute: typeof AuthenticatedCustomerRouteWithChildren
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedInventoryRoute: typeof AuthenticatedInventoryRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
@@ -314,7 +477,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAlertsRoute: AuthenticatedAlertsRoute,
-  AuthenticatedCustomerRoute: AuthenticatedCustomerRoute,
+  AuthenticatedCustomerRoute: AuthenticatedCustomerRouteWithChildren,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedInventoryRoute: AuthenticatedInventoryRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
