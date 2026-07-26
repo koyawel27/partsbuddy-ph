@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { AlertTriangle, PackageX } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
@@ -9,6 +9,9 @@ import { useMyShop } from "@/hooks/useShop";
 import { useShopParts } from "@/hooks/useParts";
 
 export const Route = createFileRoute("/_authenticated/alerts")({
+  beforeLoad: () => {
+    throw redirect({ to: "/notifications" });
+  },
   head: () => ({
     meta: [
       { title: "Alerts — PartsPH" },

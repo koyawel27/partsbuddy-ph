@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Box, AlertTriangle, DollarSign, Plus } from "lucide-react";
+import { AlertTriangle, Box, DollarSign, Eye, Heart, MousePointerClick, Phone, Search, TrendingUp } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { StatCard } from "@/components/StatCard";
@@ -14,6 +14,12 @@ import { useMyShop } from "@/hooks/useShop";
 import { useShopParts } from "@/hooks/useParts";
 import { formatPeso } from "@/lib/validation";
 import { getSignedUrl } from "@/lib/storage";
+import { AnalyticsCard } from "@/components/AnalyticsCard";
+import { PeriodSelector } from "@/components/PeriodSelector";
+import { TopPartsList } from "@/components/TopPartsList";
+import { trendPct, useAnalytics, type AnalyticsPeriod } from "@/hooks/useAnalytics";
+import { PremiumCrown } from "@/components/FeaturedBadge";
+import { FREE_PART_LIMIT, useSubscription } from "@/hooks/useSubscription";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
@@ -40,6 +46,10 @@ function Dashboard() {
   }, [profile, shop, shopLoading, navigate]);
 
   const { data: parts = [], isLoading: partsLoading } = useShopParts(shop?.id);
+  const [period, setPeriod] = useState<AnalyticsPeriod>("7d");
+  const { data: analytics, isLoading: analyticsLoading } = useAnalytics(shop?.id, period);
+  const { data: sub } = useSubscription(shop?.id);
+  const tier = sub?.tier ?? shop?.subscription_tier ?? "free";
 
   const stats = useMemo(() => {
     const total = parts.length;
@@ -69,10 +79,19 @@ function Dashboard() {
               </div>
             )}
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">Welcome back</p>
-            <h1 className="truncate text-lg font-bold">{shop?.name ?? "Your shop"}</h1>
+            <div className="flex items-center gap-1.5">
+              <h1 className="truncate text-lg font-bold">{shop?.name ?? "Your shop"}</h1>
+              {tier === "premium" && <PremiumCrown />}
+            </div>
           </div>
+          <Link
+            to="/pricing"
+            className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-foreground"
+          >
+            {tier === "premium" ? "Premium" : "Upgrade"}
+          </Link>
         </div>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
@@ -81,10 +100,80 @@ function Dashboard() {
           <StatCard label="Value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
         </div>
 
+        {tier === "free" && stats.total >= FREE_PART_LIMIT - 5 && (
+          <Card className="mt-3 flex items-center gap-3 border-warning/40 bg-warning/10 p-3 text-xs">
+            <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
+            <p className="flex-1">
+              {stats.total >= FREE_PART_LIMIT
+                ? `You've reached the ${FREE_PART_LIMIT}-part free limit.`
+                : `${FREE_PART_LIMIT - stats.total} slots left on Free.`}
+            </p>
+            <Button asChild size="sm" className="h-7"><Link to="/pricing">Upgrade</Link></Button>
+          </Card>
+        )}
+
         <div className="mt-4 grid grid-cols-2 gap-2">
           <Button asChild size="lg" className="h-12"><Link to="/parts/new">+ Add Part</Link></Button>
           <Button asChild size="lg" variant="outline" className="h-12"><Link to="/inventory">View Inventory</Link></Button>
         </div>
+
+        <div className="mt-6 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <TrendingUp className="h-4 w-4 text-primary" />
+            <h2 className="text-sm font-semibold">Performance</h2>
+          </div>
+          <PeriodSelector value={period} onChange={setPeriod} />
+        </div>
+        {analyticsLoading || !analytics ? (
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 rounded-xl" />
+            ))}
+          </div>
+        ) : (
+          <>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <AnalyticsCard
+                label="Shop views"
+                value={analytics.total_views}
+                icon={Eye}
+                trendPct={trendPct(analytics.total_views, analytics.total_views_prev)}
+              />
+              <AnalyticsCard
+                label="Part views"
+                value={analytics.part_views}
+                icon={Box}
+                tone="success"
+                trendPct={trendPct(analytics.part_views, analytics.part_views_prev)}
+              />
+              <AnalyticsCard
+                label="Search impressions"
+                value={analytics.search_appearances}
+                icon={Search}
+                tone="muted"
+                trendPct={trendPct(analytics.search_appearances, analytics.search_appearances_prev)}
+              />
+              <AnalyticsCard
+                label="Contact clicks"
+                value={analytics.call_clicks + analytics.viber_clicks + analytics.direction_clicks}
+                icon={MousePointerClick}
+                tone="warning"
+                trendPct={trendPct(
+                  analytics.call_clicks + analytics.viber_clicks + analytics.direction_clicks,
+                  analytics.actions_prev,
+                )}
+              />
+            </div>
+            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+              <MiniStat icon={Phone} label="Calls" value={analytics.call_clicks} />
+              <MiniStat icon={MousePointerClick} label="Viber" value={analytics.viber_clicks} />
+              <MiniStat icon={Heart} label="Saves" value={analytics.favorites_added} />
+            </div>
+
+            <h2 className="mb-2 mt-6 text-sm font-semibold">Top parts</h2>
+            <TopPartsList items={analytics.top_parts} />
+          </>
+        )}
 
         <div className="mt-6">
           <h2 className="mb-2 text-sm font-semibold">Low stock alerts</h2>
@@ -119,5 +208,15 @@ function Dashboard() {
         </div>
       </section>
     </AppShell>
+  );
+}
+
+function MiniStat({ icon: Icon, label, value }: { icon: typeof Eye; label: string; value: number }) {
+  return (
+    <Card className="flex flex-col items-center gap-0.5 p-2">
+      <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+      <p className="text-sm font-bold tabular-nums">{value}</p>
+      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+    </Card>
   );
 }

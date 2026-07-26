@@ -16,6 +16,10 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 
 import { CATEGORIES, partSchema, type PartFormValues } from "@/lib/validation";
+import { PaywallModal } from "@/components/PaywallModal";
+import { FeaturedBadge } from "@/components/FeaturedBadge";
+import { usePartFeatured, useBoostPart, FEATURED_PRICE_PHP, FEATURED_DURATION_DAYS } from "@/hooks/useFeatured";
+import { Star } from "lucide-react";
 import { useSession } from "@/hooks/useAuth";
 import { useMyShop } from "@/hooks/useShop";
 import { usePart, useSavePart } from "@/hooks/useParts";
@@ -31,6 +35,9 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [tag, setTag] = useState("");
   const [models, setModels] = useState<string[]>([]);
+  const [paywall, setPaywall] = useState(false);
+  const { data: featured } = usePartFeatured(id);
+  const boost = useBoostPart(shop?.id);
 
   const { register, handleSubmit, setValue, watch, reset, formState: { errors } } = useForm({
     resolver: zodResolver(partSchema),
@@ -102,13 +109,53 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       toast.success(mode === "create" ? "Part added" : "Part updated");
       navigate({ to: "/inventory" });
     } catch (e: unknown) {
-      toast.error(e instanceof Error ? e.message : "Failed to save");
+      const msg = e instanceof Error ? e.message : "Failed to save";
+      if (/free plan limit/i.test(msg)) {
+        setPaywall(true);
+      } else {
+        toast.error(msg);
+      }
     }
   }
 
   return (
     <AppShell title={mode === "create" ? "Add part" : "Edit part"} showBack bottomNav={false}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
+        {mode === "edit" && id && (
+          <div className="rounded-xl border border-border bg-card p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <p className="text-sm font-semibold">Boost this listing</p>
+                  {featured && <FeaturedBadge />}
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {featured
+                    ? `Featured until ${new Date(featured.ends_at).toLocaleDateString("en-PH", { dateStyle: "medium" })}`
+                    : `₱${FEATURED_PRICE_PHP} for ${FEATURED_DURATION_DAYS} days of priority placement`}
+                </p>
+              </div>
+              <Button
+                type="button"
+                size="sm"
+                variant={featured ? "outline" : "default"}
+                disabled={!!featured || boost.isPending}
+                onClick={async () => {
+                  try {
+                    await boost.mutateAsync(id);
+                    toast.success("Listing boosted!");
+                  } catch (err) {
+                    toast.error(err instanceof Error ? err.message : "Failed");
+                  }
+                }}
+                className="shrink-0 gap-1"
+              >
+                <Star className="h-3.5 w-3.5" />
+                {featured ? "Boosted" : "Boost"}
+              </Button>
+            </div>
+          </div>
+        )}
         <FormField label="Photos">
           <PhotoUploader photos={photos} onChange={setPhotos} max={4} />
         </FormField>
@@ -187,6 +234,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
           </Button>
         </div>
       </form>
+      <PaywallModal open={paywall} onOpenChange={setPaywall} />
     </AppShell>
   );
 }

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { LogOut, Store, Trash2, KeyRound, Loader2 } from "lucide-react";
+import { LogOut, Store, Trash2, KeyRound, Loader2, Crown, Bell } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -110,14 +110,22 @@ function Settings() {
         {profile?.role === "shop_owner" && (
           <Card className="p-4">
             <p className="text-xs font-semibold uppercase text-muted-foreground">Shop</p>
-            <Button asChild variant="outline" className="mt-3 w-full justify-start gap-2">
-              <Link to="/shop"><Store className="h-4 w-4" /> Edit shop profile</Link>
-            </Button>
+            <div className="mt-3 space-y-2">
+              <Button asChild variant="outline" className="w-full justify-start gap-2">
+                <Link to="/shop"><Store className="h-4 w-4" /> Edit shop profile</Link>
+              </Button>
+              <Button asChild variant="outline" className="w-full justify-start gap-2">
+                <Link to="/pricing"><Crown className="h-4 w-4" /> My plan</Link>
+              </Button>
+            </div>
           </Card>
         )}
 
         <Card className="p-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">Notifications</p>
+          <Button asChild variant="outline" className="mt-3 w-full justify-start gap-2">
+            <Link to="/notifications"><Bell className="h-4 w-4" /> View notifications</Link>
+          </Button>
           <div className="mt-3 flex items-center justify-between">
             <div>
               <p className="text-sm font-medium">Low stock alerts</p>

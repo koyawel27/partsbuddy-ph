@@ -1,6 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { LogOut, KeyRound, Loader2 } from "lucide-react";
+import { Bell, KeyRound, Loader2, LogOut } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { useUnreadCount } from "@/hooks/useNotifications";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -35,6 +37,7 @@ function CustomerProfile() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [notify, setNotify] = useState(true);
+  const unread = useUnreadCount();
 
   useEffect(() => {
     if (profile) setNotify(profile.low_stock_notifications);
@@ -105,6 +108,15 @@ function CustomerProfile() {
             <p className="text-xs text-muted-foreground">New stock from favorite shops</p>
           </div>
           <Switch checked={notify} onCheckedChange={onToggleNotify} />
+        </Card>
+
+        <Card className="p-4">
+          <Button asChild variant="outline" className="w-full justify-start gap-2">
+            <Link to="/notifications">
+              <Bell className="h-4 w-4" />
+              Notifications {unread > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-[10px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>}
+            </Link>
+          </Button>
         </Card>
 
         <Card className="p-4">

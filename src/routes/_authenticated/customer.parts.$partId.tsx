@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { ChevronLeft, MessageCircle, Navigation, Phone, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { StockBadge, DistanceBadge } from "@/components/customer/DistanceBadge";
 import { usePublicPart } from "@/hooks/useCustomerShop";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { formatPeso } from "@/lib/validation";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
 
 export const Route = createFileRoute("/_authenticated/customer/parts/$partId")({
   head: () => ({
@@ -37,6 +38,11 @@ function PartDetail() {
   const router = useRouter();
   const { data, isLoading } = usePublicPart(partId);
   const loc = useUserLocation();
+  const track = useTrackEvent();
+  useEffect(() => {
+    if (data?.id) track({ eventType: "part_view", partId: data.id, shopId: data.shops?.id ?? null });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data?.id]);
 
   const km = useMemo(() => {
     if (!loc.location || !data?.shops?.latitude || !data?.shops?.longitude) return null;
@@ -126,7 +132,7 @@ function PartDetail() {
 
         {shop && (
           <Button asChild variant="outline" className="w-full gap-2">
-            <a href={directionsHref} target="_blank" rel="noopener noreferrer">
+            <a href={directionsHref} target="_blank" rel="noopener noreferrer" onClick={() => track({ eventType: "direction_click", shopId: shop.id })}>
               <Navigation className="h-4 w-4" /> Get directions
             </a>
           </Button>
@@ -136,12 +142,15 @@ function PartDetail() {
       {shop && (
         <div className="fixed bottom-14 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-border bg-card p-3">
           <Button asChild disabled={!shop.phone} className="gap-2">
-            <a href={shop.phone ? `tel:${shop.phone}` : "#"}>
+            <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId: shop.id })}>
               <Phone className="h-4 w-4" /> Call
             </a>
           </Button>
           <Button asChild variant="outline" disabled={!shop.viber_number} className="gap-2">
-            <a href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}>
+            <a
+              href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}
+              onClick={() => shop.viber_number && track({ eventType: "viber_click", shopId: shop.id })}
+            >
               <MessageCircle className="h-4 w-4" /> Viber
             </a>
           </Button>

@@ -23,6 +23,8 @@ export type SearchRow = {
   shop_logo_url: string | null;
   shop_is_verified: boolean;
   distance_km: number | null;
+  is_featured?: boolean;
+  shop_tier?: string | null;
 };
 
 export type SearchParams = {

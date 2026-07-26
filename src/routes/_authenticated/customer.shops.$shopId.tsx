@@ -14,6 +14,8 @@ import { SearchBar } from "@/components/customer/SearchBar";
 import { usePublicShop, usePublicShopParts } from "@/hooks/useCustomerShop";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { DAY_LABELS, DAYS, type DayKey } from "@/lib/validation";
+import { useTrackEvent } from "@/hooks/useTrackEvent";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
   head: ({ params }) => ({
@@ -44,6 +46,11 @@ function ShopProfile() {
   const partsQuery = usePublicShopParts(shopId);
   const loc = useUserLocation();
   const [search, setSearch] = useState("");
+  const track = useTrackEvent();
+  useEffect(() => {
+    if (shopId) track({ eventType: "shop_view", shopId });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shopId]);
 
   const shop = shopQuery.data;
   const km = useMemo(() => {
@@ -141,17 +148,20 @@ function ShopProfile() {
 
         <div className="mt-4 grid grid-cols-3 gap-2">
           <Button asChild variant="default" className="gap-1">
-            <a href={directionsHref} target="_blank" rel="noopener noreferrer">
+            <a href={directionsHref} target="_blank" rel="noopener noreferrer" onClick={() => track({ eventType: "direction_click", shopId })}>
               <Navigation className="h-4 w-4" /> Directions
             </a>
           </Button>
           <Button asChild variant="outline" className="gap-1" disabled={!shop.phone}>
-            <a href={shop.phone ? `tel:${shop.phone}` : "#"}>
+            <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId })}>
               <Phone className="h-4 w-4" /> Call
             </a>
           </Button>
           <Button asChild variant="outline" className="gap-1" disabled={!shop.viber_number}>
-            <a href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}>
+            <a
+              href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}
+              onClick={() => shop.viber_number && track({ eventType: "viber_click", shopId })}
+            >
               <MessageCircle className="h-4 w-4" /> Viber
             </a>
           </Button>
