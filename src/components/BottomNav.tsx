@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, Box, LayoutDashboard, Plus, User } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useUnreadCount } from "@/hooks/useNotifications";
 
 type NavItem = {
-  to: "/dashboard" | "/inventory" | "/parts/new" | "/alerts" | "/settings";
+  to: "/dashboard" | "/inventory" | "/parts/new" | "/notifications" | "/settings";
   label: string;
   icon: typeof LayoutDashboard;
   primary?: boolean;
@@ -12,12 +13,14 @@ const items: NavItem[] = [
   { to: "/dashboard", label: "Home", icon: LayoutDashboard },
   { to: "/inventory", label: "Inventory", icon: Box },
   { to: "/parts/new", label: "Add", icon: Plus, primary: true },
-  { to: "/alerts", label: "Alerts", icon: Bell },
+  { to: "/notifications", label: "Alerts", icon: Bell },
   { to: "/settings", label: "Profile", icon: User },
 ];
 
 export function BottomNav({ alertCount = 0 }: { alertCount?: number }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const unread = useUnreadCount();
+  const badge = Math.max(alertCount, unread);
   return (
     <nav className="fixed bottom-0 left-1/2 z-40 h-14 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card">
       <ul className="grid h-full grid-cols-5">
@@ -48,9 +51,9 @@ export function BottomNav({ alertCount = 0 }: { alertCount?: number }) {
               >
                 <Icon className="h-5 w-5" />
                 <span>{it.label}</span>
-                {it.to === "/alerts" && alertCount > 0 && (
+                {it.to === "/notifications" && badge > 0 && (
                   <span className="absolute right-4 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">
-                    {alertCount > 9 ? "9+" : alertCount}
+                    {badge > 9 ? "9+" : badge}
                   </span>
                 )}
               </Link>

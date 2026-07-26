@@ -14,6 +14,7 @@ import { useSearchParts } from "@/hooks/useSearchParts";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { CATEGORIES } from "@/lib/validation";
 import { cn } from "@/lib/utils";
+import { useTrackSearchAppearances } from "@/hooks/useTrackEvent";
 
 const searchSchema = z.object({
   q: z.string().catch(""),
@@ -70,6 +71,12 @@ function SearchPage() {
   });
 
   const rows = query.data?.pages.flat() ?? [];
+  const trackAppearances = useTrackSearchAppearances();
+  useEffect(() => {
+    if (rows.length > 0) trackAppearances(rows.map((r) => r.shop_id));
+    // fire once per result set
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debounced, search.category, search.condition, search.radius, sortBy]);
 
   const pins: MapPinType[] = (() => {
     const map = new Map<string, MapPinType>();
@@ -226,6 +233,7 @@ function SearchPage() {
                     shopName={r.shop_name}
                     distanceKm={r.distance_km}
                     condition={r.part_condition}
+                    isFeatured={r.is_featured}
                   />
                 ))}
               </div>
