@@ -22,7 +22,9 @@ export function Confetti() {
       });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();
-    return () => confetti.reset();
+    return () => {
+      confetti.reset();
+    };
   }, []);
   return null;
 }
