@@ -106,7 +106,7 @@ function Pricing() {
         )}
 
         <p className="pt-2 text-center text-[11px] text-muted-foreground">
-          You can cancel anytime. Payments are simulated in this build.
+          Demo only — no payment will be collected. You can cancel anytime.
         </p>
       </div>
 
