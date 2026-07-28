@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PartEditor } from "@/components/PartEditor";
+import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/parts/$id")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Edit part — PartsPH" },

@@ -18,8 +18,10 @@ import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours }
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { useSession } from "@/hooks/useAuth";
 import { getSignedUrl, uploadUserFile } from "@/lib/storage";
+import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/shop")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Shop profile — PartsPH" },

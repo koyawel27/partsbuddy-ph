@@ -13,8 +13,10 @@ import {
   useCancelSubscription,
   useSubscription,
 } from "@/hooks/useSubscription";
+import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/pricing")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Plans & Pricing — PartsPH" },

@@ -9,7 +9,8 @@ import { useMyShop } from "@/hooks/useShop";
 import { useShopParts } from "@/hooks/useParts";
 
 export const Route = createFileRoute("/_authenticated/alerts")({
-  beforeLoad: () => {
+  beforeLoad: ({ context }) => {
+    if (context.role !== "shop_owner") throw redirect({ to: "/customer" });
     throw redirect({ to: "/notifications" });
   },
   head: () => ({
