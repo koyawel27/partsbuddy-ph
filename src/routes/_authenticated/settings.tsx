@@ -96,6 +96,8 @@ function Settings() {
       <div className="space-y-5 px-4 py-4">
         <Card className="p-4">
           <p className="text-xs font-semibold uppercase text-muted-foreground">Profile</p>
+          <p className="mt-2 text-xs uppercase tracking-wide text-muted-foreground">Account type</p>
+          <p className="mt-1 text-sm font-medium">{profile?.role === "shop_owner" ? "Shop Owner" : "Rider"}</p>
           <form onSubmit={handleSubmit(saveName)} className="mt-3 space-y-3">
             <FormField label="Display name" htmlFor="fn" error={errors.full_name?.message}>
               <Input id="fn" {...register("full_name")} />
