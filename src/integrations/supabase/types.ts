@@ -441,6 +441,8 @@ export type Database = {
           shop_viber_number: string
         }[]
       }
+      simulate_demo_cancel_subscription: { Args: never; Returns: undefined }
+      simulate_demo_premium_upgrade: { Args: never; Returns: Json }
     }
     Enums: {
       [_ in never]: never
