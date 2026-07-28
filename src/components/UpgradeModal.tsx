@@ -55,7 +55,7 @@ export function UpgradeModal({
             <DialogHeader>
               <DialogTitle>Start Premium?</DialogTitle>
               <DialogDescription>
-                Confirm to activate your Premium plan for ₱{PREMIUM_PRICE_PHP}/month. You can cancel anytime.
+                Demo only — no payment will be collected. Confirm to activate a 30-day Premium demo (₱{PREMIUM_PRICE_PHP}/month equivalent).
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
