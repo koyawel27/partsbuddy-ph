@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { requireShopOwner } from "@/lib/route-guards";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -17,6 +18,7 @@ import { useSession } from "@/hooks/useAuth";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Set up your shop — PartsPH" },

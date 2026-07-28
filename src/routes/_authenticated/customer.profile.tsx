@@ -76,8 +76,10 @@ function CustomerProfile() {
   }
 
   async function onSignOut() {
+    await qc.cancelQueries();
+    qc.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/", replace: true });
+    navigate({ to: "/auth", search: { mode: "login" }, replace: true });
   }
 
   return (
@@ -89,6 +91,8 @@ function CustomerProfile() {
         <Card className="p-4">
           <p className="text-xs uppercase tracking-wide text-muted-foreground">Email</p>
           <p className="mt-1 text-sm font-medium">{user?.email}</p>
+          <p className="mt-3 text-xs uppercase tracking-wide text-muted-foreground">Account type</p>
+          <p className="mt-1 text-sm font-medium">Rider</p>
         </Card>
 
         <Card className="p-4">

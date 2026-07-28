@@ -233,7 +233,7 @@ function GoogleButton() {
   return (
     <Button variant="outline" size="lg" className="h-12 w-full gap-2" onClick={onClick} disabled={busy}>
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-      Continue with Google
+      Continue with Google (Rider)
     </Button>
   );
 }

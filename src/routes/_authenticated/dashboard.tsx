@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { requireShopOwner } from "@/lib/route-guards";
 import { useEffect, useMemo, useState } from "react";
 import { AlertTriangle, Box, DollarSign, Eye, Heart, MousePointerClick, Phone, Search, TrendingUp } from "lucide-react";
 
@@ -22,6 +23,7 @@ import { PremiumCrown } from "@/components/FeaturedBadge";
 import { FREE_PART_LIMIT, useSubscription } from "@/hooks/useSubscription";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Dashboard — PartsPH" },

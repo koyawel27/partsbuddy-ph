@@ -18,8 +18,10 @@ import {
 import { useMyShop } from "@/hooks/useShop";
 import { useDeletePart, useShopParts, useUpdateQuantity } from "@/hooks/useParts";
 import { cn } from "@/lib/utils";
+import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/inventory")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Inventory — PartsPH" },

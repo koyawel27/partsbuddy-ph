@@ -10,8 +10,10 @@ import {
   useNotifications,
   useUnreadCount,
 } from "@/hooks/useNotifications";
+import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/notifications")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Notifications — PartsPH" },
