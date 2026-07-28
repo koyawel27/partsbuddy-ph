@@ -35,27 +35,9 @@ export function useUpgrade(shopId: string | undefined) {
   return useMutation({
     mutationFn: async () => {
       if (!shopId) throw new Error("No shop");
-      // TODO: replace with real Stripe Checkout Session in production.
-      // For now we simulate a successful payment and record the local subscription.
-      const now = new Date();
-      const periodEnd = new Date(now.getTime() + 30 * 24 * 3600 * 1000).toISOString();
-      const { error } = await supabase
-        .from("subscriptions")
-        .update({
-          tier: "premium",
-          status: "active",
-          started_at: now.toISOString(),
-          current_period_end: periodEnd,
-          cancel_at_period_end: false,
-        })
-        .eq("shop_id", shopId);
+      // Demo-only upgrade via server-side RPC. No payment is collected.
+      const { error } = await supabase.rpc("simulate_demo_premium_upgrade");
       if (error) throw error;
-      await supabase.from("notifications").insert({
-        user_id: (await supabase.auth.getUser()).data.user!.id,
-        type: "subscription",
-        title: "Welcome to Premium!",
-        body: "Your shop is now on the Premium plan. Enjoy unlimited listings and priority placement.",
-      } as never);
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["subscription", shopId] });
@@ -69,10 +51,7 @@ export function useCancelSubscription(shopId: string | undefined) {
   return useMutation({
     mutationFn: async () => {
       if (!shopId) throw new Error("No shop");
-      const { error } = await supabase
-        .from("subscriptions")
-        .update({ cancel_at_period_end: true })
-        .eq("shop_id", shopId);
+      const { error } = await supabase.rpc("simulate_demo_cancel_subscription");
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["subscription", shopId] }),
