@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/FormField";
 import { forgotSchema } from "@/lib/validation";
 import type { z } from "zod";
+import { clearLockout } from "@/lib/lockout";
 
 export const Route = createFileRoute("/auth/forgot")({
   head: () => ({
@@ -36,7 +37,7 @@ function ForgotPage() {
     });
     setBusy(false);
     if (error) setError(error.message);
-    else setSent(true);
+    else { clearLockout(); setSent(true); }
   }
 
   return (
