@@ -20,10 +20,12 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
+import { requireShopOwner } from "@/lib/route-guards";
 
 const nameSchema = z.object({ full_name: z.string().trim().min(2).max(50) });
 
 export const Route = createFileRoute("/_authenticated/settings")({
+  beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Settings — PartsPH" },

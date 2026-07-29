@@ -11,7 +11,11 @@ export const signUpSchema = z.object({
   full_name: z.string().trim().min(2, "Name is too short").max(50, "Max 50 characters"),
   email: z.string().trim().email("Invalid email").max(255),
   password: passwordSchema,
-  role: z.enum(["shop_owner", "customer"]),
+  confirm_password: z.string().min(1, "Confirm your password"),
+  role: z.enum(["shop_owner", "customer"], { required_error: "Choose an account type" }),
+}).refine((v) => v.password === v.confirm_password, {
+  message: "Passwords do not match",
+  path: ["confirm_password"],
 });
 
 export const loginSchema = z.object({

@@ -1,5 +1,7 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -15,5 +17,36 @@ export const Route = createFileRoute("/_authenticated")({
       profile?.role === "shop_owner" ? "shop_owner" : "customer";
     return { userId: data.user.id, role, profileMissing: !profile };
   },
-  component: () => <Outlet />,
+  component: AuthenticatedLayout,
 });
+
+function AuthenticatedLayout() {
+  const { profileMissing } = Route.useRouteContext();
+  const router = useRouter();
+  const qc = useQueryClient();
+
+  if (profileMissing) {
+    async function signOut() {
+      await qc.cancelQueries();
+      qc.clear();
+      await supabase.auth.signOut();
+      router.navigate({ to: "/auth", search: { mode: "login" }, replace: true });
+    }
+    return (
+      <div className="app-container flex min-h-screen items-center justify-center px-5">
+        <div className="max-w-sm rounded-xl border bg-card p-6 text-center">
+          <h1 className="text-lg font-semibold">Account profile could not be loaded</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            We couldn't load your PartsPH profile. Try again, or sign out and back in.
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            <Button size="sm" onClick={() => router.invalidate()}>Retry</Button>
+            <Button size="sm" variant="outline" onClick={signOut}>Sign out</Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return <Outlet />;
+}
