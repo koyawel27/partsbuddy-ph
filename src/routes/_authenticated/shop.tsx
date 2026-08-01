@@ -41,6 +41,11 @@ function ShopEditor() {
   const [logo, setLogo] = useState<PhotoItem[]>([]);
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
   const [isActive, setIsActive] = useState(true);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    if (typeof window !== "undefined") setOrigin(window.location.origin);
+  }, []);
+  const publicShopUrl = shop ? `${origin}/customer/shops/${shop.id}` : "";
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
