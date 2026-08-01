@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, Search } from "lucide-react";
+import { MapPin, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchBar } from "@/components/customer/SearchBar";
 import { CategoryChips } from "@/components/customer/CategoryChips";
@@ -28,6 +28,12 @@ function CustomerHome() {
   const lng = loc.location?.lng ?? null;
   const shops = useNearbyShops(lat, lng);
   const recent = useRecentParts(lat, lng);
+  const refreshing = shops.isFetching || recent.isFetching;
+
+  function refreshDiscovery() {
+    shops.refetch();
+    recent.refetch();
+  }
 
   return (
     <div className="flex flex-col gap-5 pb-6">
@@ -79,11 +85,23 @@ function CustomerHome() {
       <section>
         <div className="mb-2 flex items-center justify-between px-4">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Nearby shops
+            Shops with available parts
           </h2>
-          <Link to="/customer/map" className="text-xs font-medium text-primary">
-            Map view
-          </Link>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={refreshDiscovery}
+              disabled={refreshing}
+              aria-label="Refresh discovery results"
+              className="inline-flex items-center gap-1 text-xs font-medium text-primary disabled:opacity-60"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              Refresh
+            </button>
+            <Link to="/customer/map" className="text-xs font-medium text-primary">
+              Map view
+            </Link>
+          </div>
         </div>
         {shops.isLoading ? (
           <SkeletonRow />
@@ -102,7 +120,14 @@ function CustomerHome() {
             ))}
           </div>
         ) : (
-          <p className="px-4 text-xs text-muted-foreground">No nearby shops yet.</p>
+          <div className="px-4">
+            <p className="text-xs text-muted-foreground">
+              No shops with available parts were found nearby.
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Try again later or expand your search.
+            </p>
+          </div>
         )}
       </section>
 
