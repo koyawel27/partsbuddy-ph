@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ExternalLink } from "lucide-react";
+import { Loader2, ExternalLink, Copy, MapPinOff } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -41,6 +41,11 @@ function ShopEditor() {
   const [logo, setLogo] = useState<PhotoItem[]>([]);
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
   const [isActive, setIsActive] = useState(true);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => {
+    if (typeof window !== "undefined") setOrigin(window.location.origin);
+  }, []);
+  const publicShopUrl = shop ? `${origin}/customer/shops/${shop.id}` : "";
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
@@ -92,6 +97,18 @@ function ShopEditor() {
         <div className="space-y-3 p-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
+          {shop && (shop.latitude == null || shop.longitude == null) && (
+            <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
+              <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">Shop location not confirmed</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Confirm your shop location so Riders can find you accurately on the map.
+                </p>
+              </div>
+            </div>
+          )}
+
           <div className="flex items-center justify-between rounded-xl border bg-card p-3">
             <div>
               <p className="text-sm font-medium">Shop status</p>
@@ -148,11 +165,31 @@ function ShopEditor() {
 
           {shop && (
             <div className="rounded-xl border bg-secondary/50 p-3">
-              <p className="text-xs font-medium text-muted-foreground">Public shop URL (Phase 2)</p>
-              <p className="mt-1 flex items-center gap-1 truncate text-sm font-medium">
-                <ExternalLink className="h-3.5 w-3.5" />
-                partsph.app/shop/{shop.id.slice(0, 8)}
-              </p>
+              <p className="text-xs font-medium text-muted-foreground">Public shop link</p>
+              <p className="mt-1 break-all text-sm font-medium">{publicShopUrl}</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 gap-1.5"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(publicShopUrl);
+                      toast.success("Link copied");
+                    } catch {
+                      toast.error("Could not copy link");
+                    }
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy link
+                </Button>
+                <Button asChild type="button" variant="outline" size="sm" className="h-9 gap-1.5">
+                  <a href={publicShopUrl} target="_blank" rel="noreferrer">
+                    <ExternalLink className="h-3.5 w-3.5" /> Open public shop
+                  </a>
+                </Button>
+              </div>
             </div>
           )}
 

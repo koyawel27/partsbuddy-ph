@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus, Search } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { PartCard } from "@/components/PartCard";
@@ -116,11 +116,11 @@ function Inventory() {
           </div>
         </div>
 
-        <div className="mt-4 space-y-2 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0">
+        <div className="mt-4 flex flex-col gap-3">
           {isLoading ? (
-            [1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)
+            [1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)
           ) : filtered.length === 0 ? (
-            <div className="col-span-2">
+            <div>
               <EmptyState
                 title={parts.length === 0 ? "No parts yet" : "No matches"}
                 description={parts.length === 0 ? "Tap + to add your first listing." : "Try a different search or filter."}
@@ -147,15 +147,6 @@ function Inventory() {
             <Button variant="outline" onClick={() => setVisible((v) => v + 20)}>Load more</Button>
           </div>
         )}
-
-        <button
-          type="button"
-          aria-label="Add part"
-          onClick={() => navigate({ to: "/parts/new" })}
-          className="fixed bottom-20 right-[max(1rem,calc((100vw-480px)/2+1rem))] z-40 grid h-14 w-14 place-items-center rounded-full bg-accent text-accent-foreground shadow-lg transition-transform active:scale-95"
-        >
-          <Plus className="h-6 w-6" />
-        </button>
       </div>
 
       <AlertDialog open={!!deleteId} onOpenChange={(o) => !o && setDeleteId(null)}>

@@ -19,7 +19,7 @@ export const SearchBar = forwardRef<HTMLInputElement, Props>(function SearchBar(
 ) {
   return (
     <div className={cn("relative", className)}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/70" />
       <Input
         ref={ref}
         value={value}
@@ -27,7 +27,7 @@ export const SearchBar = forwardRef<HTMLInputElement, Props>(function SearchBar(
         onFocus={onFocus}
         autoFocus={autoFocus}
         placeholder={placeholder}
-        className="h-11 rounded-full pl-9 pr-10"
+        className="h-11 rounded-full border-border bg-card pl-9 pr-10 text-foreground shadow-sm placeholder:text-muted-foreground"
       />
       {loading ? (
         <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />

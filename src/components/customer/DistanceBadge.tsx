@@ -1,11 +1,24 @@
-import { MapPin } from "lucide-react";
+import { MapPin, MapPinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function DistanceBadge({ km, className }: { km: number | null | undefined; className?: string }) {
+  if (km == null) {
+    return (
+      <span
+        className={cn(
+          "inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground",
+          className,
+        )}
+      >
+        <MapPinOff className="h-3 w-3 shrink-0" />
+        Shop location not confirmed
+      </span>
+    );
+  }
   return (
     <span className={cn("inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-secondary-foreground", className)}>
       <MapPin className="h-3 w-3" />
-      {km == null ? "—" : km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}
+      {km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}
     </span>
   );
 }

@@ -149,3 +149,13 @@
 @utility app-container {
   @apply mx-auto w-full max-w-[480px] min-h-screen bg-background;
 }
+
+/* Space reserved for the fixed bottom navigation, including device safe area. */
+@utility pb-bottom-nav {
+  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+}
+
+@utility bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(3.5rem + env(safe-area-inset-bottom));
+}

@@ -13,7 +13,7 @@ function CustomerLayout() {
   const { data: favs } = useFavorites();
 
   return (
-    <div className="app-container flex min-h-screen flex-col pb-16">
+    <div className="app-container pb-bottom-nav flex min-h-screen flex-col">
       <OfflineBanner />
       <main className="flex-1">
         <Outlet />

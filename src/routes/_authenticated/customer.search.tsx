@@ -71,6 +71,8 @@ function SearchPage() {
   });
 
   const rows = query.data?.pages.flat() ?? [];
+  const distanceVerified =
+    loc.hasLocation && rows.length > 0 && rows.every((r) => r.distance_km != null);
   const trackAppearances = useTrackSearchAppearances();
   useEffect(() => {
     if (rows.length > 0) trackAppearances(rows.map((r) => r.shop_id));
@@ -205,8 +207,17 @@ function SearchPage() {
           <p className="mb-3 text-xs text-muted-foreground">
             {query.isLoading
               ? "Searching..."
-              : `${rows.length} part${rows.length === 1 ? "" : "s"} found${loc.hasLocation ? ` within ${search.radius}km` : ""}`}
+              : distanceVerified
+                ? `${rows.length} part${rows.length === 1 ? "" : "s"} found within ${search.radius}km`
+                : `${rows.length} available part${rows.length === 1 ? "" : "s"} found`}
           </p>
+          {!query.isLoading && rows.length > 0 && !distanceVerified && (
+            <p className="mb-3 text-[11px] text-muted-foreground">
+              {loc.hasLocation
+                ? "Some shops have not confirmed their location, so distance cannot be verified."
+                : "Distance cannot be verified until you enable location."}
+            </p>
+          )}
           {query.isLoading ? (
             <div className="flex flex-col gap-3">
               {Array.from({ length: 5 }).map((_, i) => (
