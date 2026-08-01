@@ -33,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 
 function Onboarding() {
   const [step, setStep] = useState<1 | 2>(1);
+  const [done, setDone] = useState(false);
   const [logo, setLogo] = useState<PhotoItem[]>([]);
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
   const [step1Data, setStep1Data] = useState<null | Record<string, string>>(null);
@@ -42,8 +43,8 @@ function Onboarding() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (shop) navigate({ to: "/dashboard", replace: true });
-  }, [shop, navigate]);
+    if (shop && !done) navigate({ to: "/dashboard", replace: true });
+  }, [shop, done, navigate]);
 
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
@@ -69,10 +70,37 @@ function Onboarding() {
         logo_url: logoPath,
       });
       toast.success("Shop launched!");
-      navigate({ to: "/dashboard", replace: true });
+      setDone(true);
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to save shop");
     }
+  }
+
+  if (done) {
+    return (
+      <div className="app-container px-5 py-10">
+        <h1 className="text-2xl font-bold">Your shop profile is ready</h1>
+        <p className="mt-3 text-sm text-muted-foreground">
+          Add your first available part so Riders can find your shop. Shops only appear in Rider
+          discovery once they have at least one available part with a quantity greater than zero.
+        </p>
+        <Button
+          size="lg"
+          className="mt-6 h-12 w-full"
+          onClick={() => navigate({ to: "/parts/new" })}
+        >
+          Add First Part
+        </Button>
+        <Button
+          size="lg"
+          variant="outline"
+          className="mt-3 h-12 w-full"
+          onClick={() => navigate({ to: "/dashboard", replace: true })}
+        >
+          Go to dashboard
+        </Button>
+      </div>
+    );
   }
 
   return (
