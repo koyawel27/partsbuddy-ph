@@ -29,6 +29,7 @@ export function MapView({
 }) {
   const [active, setActive] = useState<MapPin | null>(null);
   const mapCenter = center ?? userLocation ?? (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : { lat: 14.5995, lng: 120.9842 });
+  const isEmpty = pins.length === 0;
 
   if (!API_KEY) {
     return (
@@ -55,6 +56,15 @@ export function MapView({
             </AdvancedMarker>
           )}
           <ClusteredPins pins={pins} onSelect={setActive} />
+          {isEmpty && (
+            <div className="pointer-events-none absolute inset-x-4 top-4 z-10 rounded-xl border border-border bg-card/95 p-3 text-center shadow-md backdrop-blur">
+              <p className="text-sm font-semibold">No shop locations to show</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                No shops in these results have confirmed map coordinates yet. They may still be listed
+                in search results.
+              </p>
+            </div>
+          )}
           {active && (
             <InfoWindow position={{ lat: active.lat, lng: active.lng }} onCloseClick={() => setActive(null)}>
               <div className="min-w-[180px] p-1">

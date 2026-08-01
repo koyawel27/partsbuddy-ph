@@ -71,6 +71,8 @@ function SearchPage() {
   });
 
   const rows = query.data?.pages.flat() ?? [];
+  const distanceVerified =
+    loc.hasLocation && rows.length > 0 && rows.every((r) => r.distance_km != null);
   const trackAppearances = useTrackSearchAppearances();
   useEffect(() => {
     if (rows.length > 0) trackAppearances(rows.map((r) => r.shop_id));
