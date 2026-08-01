@@ -22,8 +22,8 @@ export function BottomNav({ alertCount = 0 }: { alertCount?: number }) {
   const unread = useUnreadCount();
   const badge = Math.max(alertCount, unread);
   return (
-    <nav className="fixed bottom-0 left-1/2 z-40 h-14 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card">
-      <ul className="grid h-full grid-cols-5">
+    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card">
+      <ul className="grid h-14 grid-cols-5">
         {items.map((it) => {
           const active = pathname === it.to || pathname.startsWith(it.to + "/");
           const Icon = it.icon;

@@ -21,7 +21,7 @@ export function AppShell({
 }) {
   const router = useRouter();
   return (
-    <div className="app-container flex flex-col pb-16">
+    <div className={`app-container flex flex-col ${bottomNav ? "pb-bottom-nav" : "pb-6"}`}>
       <OfflineBanner />
       {title && (
         <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-card/95 px-3 backdrop-blur">
