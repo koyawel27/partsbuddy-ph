@@ -31,80 +31,82 @@ export function PartCard({
   const out = part.quantity === 0;
 
   return (
-    <Card className="overflow-hidden p-3 shadow-sm">
-      <div className="flex gap-3">
-        <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+    <Card className="w-full overflow-hidden p-3 shadow-sm">
+      <div className="flex w-full gap-3">
+        <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-muted">
           {thumb ? (
             <img src={thumb} alt={part.name} className="h-full w-full object-cover" loading="lazy" />
           ) : (
-            <div className="grid h-full w-full place-items-center text-xs text-muted-foreground">No photo</div>
+            <div className="grid h-full w-full place-items-center px-1 text-center text-[10px] text-muted-foreground">
+              No photo
+            </div>
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="line-clamp-2 text-sm font-semibold leading-tight">{part.name}</h3>
-            <span className="shrink-0 text-sm font-bold text-primary tabular-nums">
-              {formatPeso(part.price)}
-            </span>
-          </div>
+          <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug">{part.name}</h3>
+          <p className="mt-1 text-base font-bold text-primary tabular-nums">{formatPeso(part.price)}</p>
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             <Badge variant="secondary" className="rounded-full text-[10px] capitalize">
               {part.category}
             </Badge>
+            <Badge variant="outline" className="rounded-full text-[10px] capitalize">
+              {part.condition}
+            </Badge>
+          </div>
+          <div className="mt-1.5">
             {out ? (
-              <Badge className="rounded-full bg-destructive text-destructive-foreground text-[10px]">
+              <Badge className="rounded-full bg-destructive text-[10px] text-destructive-foreground">
                 Out of stock
               </Badge>
             ) : low ? (
-              <Badge className="rounded-full bg-warning text-warning-foreground text-[10px]">
-                Low: {part.quantity}
+              <Badge className="rounded-full bg-warning text-[10px] text-warning-foreground">
+                Low stock · {part.quantity} left
               </Badge>
             ) : (
               <Badge variant="outline" className="rounded-full text-[10px]">
-                Qty {part.quantity}
+                In stock · {part.quantity}
               </Badge>
             )}
           </div>
-          <div className="mt-2 flex items-center justify-between">
-            <div className="flex items-center gap-1">
-              <Button
-                size="icon"
-                variant="outline"
-                className="h-8 w-8"
-                onClick={() => onQuantity(Math.max(0, part.quantity - 1))}
-                aria-label="Decrease quantity"
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </Button>
-              <span className="min-w-[2ch] text-center text-sm font-medium tabular-nums">
-                {part.quantity}
-              </span>
-              <Button
-                size="icon"
-                variant="outline"
-                className="h-8 w-8"
-                onClick={() => onQuantity(part.quantity + 1)}
-                aria-label="Increase quantity"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-            <div className="flex items-center gap-1">
-              <Button size="icon" variant="ghost" className="h-8 w-8" onClick={onEdit} aria-label="Edit">
-                <Pencil className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-8 w-8 text-destructive hover:text-destructive"
-                onClick={onDelete}
-                aria-label="Delete"
-              >
-                <Trash2 className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
         </div>
+      </div>
+
+      <div className="mt-3 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-border pt-3">
+        <div className="flex items-center gap-1">
+          <Button
+            size="icon"
+            variant="outline"
+            className="h-9 w-9"
+            onClick={() => onQuantity(Math.max(0, part.quantity - 1))}
+            aria-label="Decrease quantity"
+          >
+            <Minus className="h-4 w-4" />
+          </Button>
+          <span className="min-w-[2.5ch] text-center text-sm font-semibold tabular-nums">
+            {part.quantity}
+          </span>
+          <Button
+            size="icon"
+            variant="outline"
+            className="h-9 w-9"
+            onClick={() => onQuantity(part.quantity + 1)}
+            aria-label="Increase quantity"
+          >
+            <Plus className="h-4 w-4" />
+          </Button>
+        </div>
+        <Button variant="outline" size="sm" className="h-9 w-full gap-1.5" onClick={onEdit}>
+          <Pencil className="h-3.5 w-3.5" /> Edit
+        </Button>
+        <Button
+          size="icon"
+          variant="ghost"
+          className="h-9 w-9 text-destructive hover:text-destructive"
+          onClick={onDelete}
+          aria-label="Delete"
+        >
+          <Trash2 className="h-4 w-4" />
+        </Button>
       </div>
     </Card>
   );
