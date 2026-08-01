@@ -64,9 +64,30 @@ function Inventory() {
     return out;
   }, [parts, q, filter, sort]);
 
+  const availableCount = parts.filter((p) => p.is_available && p.quantity > 0).length;
+
+  function warnIfLastAvailable(partId: string) {
+    const remaining = parts.filter(
+      (p) => p.id !== partId && p.is_available && p.quantity > 0,
+    ).length;
+    if (remaining === 0) {
+      toast.warning(
+        "Your shop will no longer appear in Rider discovery until another part is available with quantity above zero.",
+      );
+    }
+  }
+
   return (
     <AppShell title="Inventory">
       <div className="px-4 pt-3">
+        {!isLoading && availableCount === 0 && (
+          <div className="mb-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
+            <p className="text-sm font-semibold">Not visible in Rider discovery</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Add at least one available part with a quantity greater than zero.
+            </p>
+          </div>
+        )}
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search parts by name"
@@ -113,7 +134,10 @@ function Inventory() {
               <PartCard key={p.id} part={p}
                 onEdit={() => navigate({ to: "/parts/$id", params: { id: p.id } })}
                 onDelete={() => setDeleteId(p.id)}
-                onQuantity={(next) => qty.mutate({ id: p.id, quantity: next })}
+                onQuantity={(next) => {
+                  qty.mutate({ id: p.id, quantity: next });
+                  if (next === 0) warnIfLastAvailable(p.id);
+                }}
               />
             ))
           )}
@@ -147,6 +171,7 @@ function Inventory() {
                 if (!deleteId) return;
                 try {
                   await del.mutateAsync(deleteId);
+                  warnIfLastAvailable(deleteId);
                   toast.success("Part deleted");
                 } catch (e: unknown) {
                   toast.error(e instanceof Error ? e.message : "Failed to delete");

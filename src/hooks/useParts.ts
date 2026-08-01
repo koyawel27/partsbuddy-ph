@@ -67,6 +67,11 @@ export function useSavePart(shopId: string | undefined) {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["parts"] });
       qc.invalidateQueries({ queryKey: ["part"] });
+      qc.invalidateQueries({ queryKey: ["search-parts"] });
+      qc.invalidateQueries({ queryKey: ["recent-parts"] });
+      qc.invalidateQueries({ queryKey: ["nearby-shops"] });
+      qc.invalidateQueries({ queryKey: ["shop"] });
+      qc.invalidateQueries({ queryKey: ["my-shop"] });
     },
   });
 }
@@ -78,7 +83,12 @@ export function useDeletePart() {
       const { error } = await supabase.from("parts").delete().eq("id", id);
       if (error) throw error;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["parts"] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["parts"] });
+      qc.invalidateQueries({ queryKey: ["search-parts"] });
+      qc.invalidateQueries({ queryKey: ["recent-parts"] });
+      qc.invalidateQueries({ queryKey: ["nearby-shops"] });
+    },
   });
 }
 
@@ -103,6 +113,11 @@ export function useUpdateQuantity(shopId: string | undefined) {
     onError: (_e, _v, ctx) => {
       if (ctx?.prev) qc.setQueryData(["parts", shopId], ctx.prev);
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ["parts", shopId] }),
+    onSettled: () => {
+      qc.invalidateQueries({ queryKey: ["parts", shopId] });
+      qc.invalidateQueries({ queryKey: ["search-parts"] });
+      qc.invalidateQueries({ queryKey: ["recent-parts"] });
+      qc.invalidateQueries({ queryKey: ["nearby-shops"] });
+    },
   });
 }

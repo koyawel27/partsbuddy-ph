@@ -22,13 +22,14 @@ import { usePartFeatured, useBoostPart, FEATURED_PRICE_PHP, FEATURED_DURATION_DA
 import { Star } from "lucide-react";
 import { useSession } from "@/hooks/useAuth";
 import { useMyShop } from "@/hooks/useShop";
-import { usePart, useSavePart } from "@/hooks/useParts";
+import { usePart, useSavePart, useShopParts } from "@/hooks/useParts";
 import { getSignedUrl, uploadUserFile } from "@/lib/storage";
 
 export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string }) {
   const { user } = useSession();
   const { data: shop } = useMyShop();
   const { data: part } = usePart(id);
+  const { data: shopParts = [] } = useShopParts(shop?.id);
   const save = useSavePart(shop?.id);
   const navigate = useNavigate();
 
@@ -86,6 +87,10 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
   async function onSubmit(values: PartFormValues) {
     if (!shop || !user) return;
     try {
+      const willBeAvailable = values.quantity > 0;
+      const otherAvailable = shopParts.filter(
+        (p) => p.id !== id && p.is_available && p.quantity > 0,
+      ).length;
       const existing = photos.filter((p) => p.existingPath).map((p) => p.existingPath!);
       const uploaded: string[] = [];
       for (const p of photos) {
@@ -104,9 +109,17 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
         low_stock_threshold: values.low_stock_threshold,
         compatible_models: values.compatible_models,
         photo_urls,
-        is_available: values.quantity > 0,
+        is_available: willBeAvailable,
       });
-      toast.success(mode === "create" ? "Part added" : "Part updated");
+      if (willBeAvailable && otherAvailable === 0) {
+        toast.success("Part added. Your shop can now appear in Rider discovery.");
+      } else if (!willBeAvailable && otherAvailable === 0) {
+        toast.warning(
+          "Your shop will no longer appear in Rider discovery until a part is available with quantity above zero.",
+        );
+      } else {
+        toast.success(mode === "create" ? "Part added" : "Part updated");
+      }
       navigate({ to: "/inventory" });
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "Failed to save";

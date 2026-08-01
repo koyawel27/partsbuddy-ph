@@ -62,6 +62,8 @@ function Dashboard() {
 
   const lowStock = parts.filter((p) => p.quantity <= p.low_stock_threshold);
   const alertCount = lowStock.length;
+  const availableCount = parts.filter((p) => p.is_available && p.quantity > 0).length;
+  const notDiscoverable = !partsLoading && availableCount === 0;
 
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => {
@@ -101,6 +103,23 @@ function Dashboard() {
           <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
           <StatCard label="Value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
         </div>
+
+        {notDiscoverable && (
+          <Card className="mt-3 border-warning/40 bg-warning/10 p-3">
+            <div className="flex items-start gap-3">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">Your shop is not yet visible in Rider discovery</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Add at least one available part with a quantity greater than zero.
+                </p>
+                <Button asChild size="sm" className="mt-3 h-8">
+                  <Link to="/parts/new">Add Part</Link>
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {tier === "free" && stats.total >= FREE_PART_LIMIT - 5 && (
           <Card className="mt-3 flex items-center gap-3 border-warning/40 bg-warning/10 p-3 text-xs">
