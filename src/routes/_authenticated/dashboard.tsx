@@ -98,11 +98,30 @@ function Dashboard() {
           </Link>
         </div>
 
-        <div className="mt-5 grid grid-cols-3 gap-2">
+        <div className="mt-5 grid grid-cols-2 gap-2">
           <StatCard label="Parts" value={stats.total} icon={Box} />
           <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
-          <StatCard label="Value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
+          <div className="col-span-2">
+            <StatCard label="Inventory value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
+          </div>
         </div>
+
+        {shop && (shop.latitude == null || shop.longitude == null) && (
+          <Card className="mt-3 border-warning/40 bg-warning/10 p-3">
+            <div className="flex items-start gap-3">
+              <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">Shop location not confirmed</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Confirm your shop location so Riders can find you accurately on the map.
+                </p>
+                <Button asChild size="sm" variant="outline" className="mt-3 h-8">
+                  <Link to="/shop">Confirm location</Link>
+                </Button>
+              </div>
+            </div>
+          </Card>
+        )}
 
         {notDiscoverable && (
           <Card className="mt-3 border-warning/40 bg-warning/10 p-3">

@@ -56,15 +56,6 @@ export function MapView({
             </AdvancedMarker>
           )}
           <ClusteredPins pins={pins} onSelect={setActive} />
-          {isEmpty && (
-            <div className="pointer-events-none absolute inset-x-4 top-4 z-10 rounded-xl border border-border bg-card/95 p-3 text-center shadow-md backdrop-blur">
-              <p className="text-sm font-semibold">No shop locations to show</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                No shops in these results have confirmed map coordinates yet. They may still be listed
-                in search results.
-              </p>
-            </div>
-          )}
           {active && (
             <InfoWindow position={{ lat: active.lat, lng: active.lng }} onCloseClick={() => setActive(null)}>
               <div className="min-w-[180px] p-1">
@@ -80,6 +71,15 @@ export function MapView({
             </InfoWindow>
           )}
         </Map>
+        {isEmpty && (
+          <div className="pointer-events-none absolute inset-x-4 top-4 z-10 rounded-xl border border-border bg-card/95 p-3 text-center shadow-md backdrop-blur">
+            <p className="text-sm font-semibold">No shop locations to show</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              No shops in these results have confirmed map coordinates yet. They may still appear in
+              search results.
+            </p>
+          </div>
+        )}
       </div>
     </APIProvider>
   );
