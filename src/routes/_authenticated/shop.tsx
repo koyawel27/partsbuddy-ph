@@ -127,17 +127,98 @@ function ShopEditor() {
         <div className="space-y-3 p-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
-          {shop && (shop.latitude == null || shop.longitude == null) && (
-            <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
-              <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Shop location not confirmed</p>
+          <section id="location" className="scroll-mt-20 rounded-xl border bg-card p-3">
+            <div className="flex items-start gap-3">
+              {coords ? (
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+              ) : (
+                <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {coords ? "Shop location confirmed" : "Shop location not confirmed"}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Confirm your shop location so Riders can find you accurately on the map.
+                  {coords
+                    ? confirmedAddress
+                    : "Confirm your location so Riders can see your shop on the map and get accurate distance results."}
                 </p>
               </div>
             </div>
-          )}
+
+            {addressChanged && (
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                <p className="text-xs">The address changed. Confirm the new map location before saving.</p>
+              </div>
+            )}
+
+            {coords && !pickerOpen && (
+              <>
+                <ShopLocationPreview coords={coords} className="mt-3 h-40 w-full overflow-hidden rounded-xl border" />
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Map point: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                </p>
+              </>
+            )}
+
+            {pickerOpen ? (
+              <div className="mt-3">
+                <ShopLocationPicker
+                  initial={coords}
+                  addressHint={addressValue}
+                  onCancel={() => setPickerOpen(false)}
+                  onConfirm={({ lat, lng, formattedAddress }) => {
+                    if (!isValidCoords(lat, lng)) {
+                      toast.error("That location is not valid. Try again.");
+                      return;
+                    }
+                    setCoords({ lat, lng });
+                    const addr = formattedAddress ?? addressValue;
+                    if (formattedAddress) setValue("address", formattedAddress, { shouldValidate: true });
+                    setConfirmedAddress(addr);
+                    setPickerOpen(false);
+                    toast.success("Location confirmed — save your changes to publish it.");
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button type="button" variant={coords ? "outline" : "default"} size="sm" className="h-9"
+                  onClick={() => setPickerOpen(true)}>
+                  {coords ? "Edit location" : "Confirm shop location"}
+                </Button>
+                {coords && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="outline" size="sm" className="h-9">Remove location</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove shop location?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Riders will no longer see your shop on the map or get distance results until you
+                          confirm a location again.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Keep it</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => {
+                            setCoords(null);
+                            setConfirmedAddress("");
+                            toast.message("Location cleared — save your changes to apply it.");
+                          }}
+                        >
+                          Remove
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+              </div>
+            )}
+          </section>
 
           <div className="flex items-center justify-between rounded-xl border bg-card p-3">
             <div>
