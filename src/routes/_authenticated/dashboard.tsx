@@ -113,10 +113,10 @@ function Dashboard() {
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold">Shop location not confirmed</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Confirm your shop location so Riders can find you accurately on the map.
+                  Add a map location so Riders can see accurate distance and map results.
                 </p>
                 <Button asChild size="sm" variant="outline" className="mt-3 h-8">
-                  <Link to="/shop">Confirm location</Link>
+                  <Link to="/shop" hash="location">Confirm location</Link>
                 </Button>
               </div>
             </div>

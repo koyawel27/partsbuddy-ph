@@ -1,0 +1,327 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+export type Coords = { lat: number; lng: number };
+
+const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
+const MANILA: Coords = { lat: 14.5995, lng: 120.9842 };
+
+export function isValidCoords(lat: unknown, lng: unknown): boolean {
+  return (
+    typeof lat === "number" &&
+    typeof lng === "number" &&
+    Number.isFinite(lat) &&
+    Number.isFinite(lng) &&
+    lat >= -90 &&
+    lat <= 90 &&
+    lng >= -180 &&
+    lng <= 180
+  );
+}
+
+export function ShopLocationPicker({
+  initial,
+  addressHint,
+  onConfirm,
+  onCancel,
+}: {
+  initial?: Coords | null;
+  addressHint?: string;
+  onConfirm: (result: { lat: number; lng: number; formattedAddress?: string }) => void;
+  onCancel?: () => void;
+}) {
+  if (!API_KEY) {
+    return (
+      <div className="rounded-xl border bg-muted p-4 text-sm text-muted-foreground">
+        Map is unavailable right now, so location can&apos;t be confirmed. Try again later.
+      </div>
+    );
+  }
+  return (
+    <APIProvider apiKey={API_KEY}>
+      <PickerInner initial={initial} addressHint={addressHint} onConfirm={onConfirm} onCancel={onCancel} />
+    </APIProvider>
+  );
+}
+
+function PickerInner({
+  initial,
+  addressHint,
+  onConfirm,
+  onCancel,
+}: {
+  initial?: Coords | null;
+  addressHint?: string;
+  onConfirm: (result: { lat: number; lng: number; formattedAddress?: string }) => void;
+  onCancel?: () => void;
+}) {
+  const [pin, setPin] = useState<Coords | null>(initial ?? null);
+  const [formatted, setFormatted] = useState<string | undefined>(undefined);
+  const [locating, setLocating] = useState(false);
+  const [geoError, setGeoError] = useState<string | null>(null);
+  const center = pin ?? MANILA;
+
+  const useMyLocation = useCallback(() => {
+    setGeoError(null);
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoError("Your browser does not support location access.");
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        const next = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        if (!isValidCoords(next.lat, next.lng)) {
+          setGeoError("Received an invalid location. Place the pin manually.");
+          return;
+        }
+        setPin(next);
+        setFormatted(undefined);
+      },
+      (err) => {
+        setLocating(false);
+        setGeoError(
+          err.code === 1
+            ? "Location permission denied. Place the pin manually instead."
+            : "Could not get your location. Place the pin manually instead.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 0 },
+    );
+  }, []);
+
+  return (
+    <div className="space-y-3">
+      <AddressSearch
+        initialQuery={addressHint ?? ""}
+        onPick={(c, addr) => {
+          setPin(c);
+          setFormatted(addr);
+        }}
+      />
+
+      <Button type="button" variant="outline" className="h-10 w-full gap-2" onClick={useMyLocation} disabled={locating}>
+        {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
+        Use my current location
+      </Button>
+      {geoError && <p className="text-xs text-destructive">{geoError}</p>}
+
+      <div className="h-64 w-full overflow-hidden rounded-xl border">
+        <Map
+          defaultCenter={center}
+          defaultZoom={pin ? 16 : 12}
+          mapId="partsph_map"
+          gestureHandling="greedy"
+          disableDefaultUI={false}
+          className="h-full w-full"
+          onClick={(e) => {
+            const ll = e.detail.latLng;
+            if (!ll) return;
+            setPin({ lat: ll.lat, lng: ll.lng });
+            setFormatted(undefined);
+          }}
+        >
+          <Recenter target={pin} />
+          {pin && (
+            <AdvancedMarker
+              position={pin}
+              draggable
+              onDragEnd={(e) => {
+                const ll = e.latLng;
+                if (!ll) return;
+                setPin({ lat: ll.lat(), lng: ll.lng() });
+                setFormatted(undefined);
+              }}
+            >
+              <div className="grid h-9 w-9 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-lg">
+                <MapPin className="h-4 w-4" />
+              </div>
+            </AdvancedMarker>
+          )}
+        </Map>
+      </div>
+
+      <p className="text-xs text-muted-foreground">
+        Tap the map to place your shop pin, or drag it to fine-tune the exact spot.
+      </p>
+
+      {pin && (
+        <p className="text-[11px] text-muted-foreground">
+          Selected point: {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
+        </p>
+      )}
+
+      <div className="flex gap-2">
+        {onCancel && (
+          <Button type="button" variant="outline" className="h-11 flex-1" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+        <Button
+          type="button"
+          className="h-11 flex-1"
+          disabled={!pin || !isValidCoords(pin.lat, pin.lng)}
+          onClick={() => pin && onConfirm({ lat: pin.lat, lng: pin.lng, formattedAddress: formatted })}
+        >
+          Confirm this location
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function Recenter({ target }: { target: Coords | null }) {
+  const map = useMap();
+  const last = useRef<string>("");
+  useEffect(() => {
+    if (!map || !target) return;
+    const key = `${target.lat},${target.lng}`;
+    if (key === last.current) return;
+    last.current = key;
+    map.panTo(target);
+  }, [map, target]);
+  return null;
+}
+
+export function ShopLocationPreview({ coords, className }: { coords: Coords; className?: string }) {
+  if (!API_KEY) return null;
+  return (
+    <div className={className ?? "h-40 w-full overflow-hidden rounded-xl border"}>
+      <APIProvider apiKey={API_KEY}>
+        <Map
+          defaultCenter={coords}
+          defaultZoom={16}
+          mapId="partsph_map"
+          gestureHandling="none"
+          disableDefaultUI
+          className="h-full w-full"
+        >
+          <AdvancedMarker position={coords}>
+            <div className="grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md">
+              <MapPin className="h-4 w-4" />
+            </div>
+          </AdvancedMarker>
+        </Map>
+      </APIProvider>
+    </div>
+  );
+}
+
+type Suggestion = { id: string; label: string; place: google.maps.places.Place };
+
+function AddressSearch({
+  initialQuery,
+  onPick,
+}: {
+  initialQuery: string;
+  onPick: (c: Coords, formattedAddress?: string) => void;
+}) {
+  const placesLib = useMapsLibrary("places");
+  const [q, setQ] = useState(initialQuery);
+  const [items, setItems] = useState<Suggestion[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [unsupported, setUnsupported] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!placesLib) return;
+    if (!("AutocompleteSuggestion" in placesLib)) setUnsupported(true);
+  }, [placesLib]);
+
+  useEffect(() => {
+    if (!placesLib || unsupported) return;
+    if (timer.current) clearTimeout(timer.current);
+    const text = q.trim();
+    if (text.length < 3) {
+      setItems([]);
+      return;
+    }
+    timer.current = setTimeout(async () => {
+      setBusy(true);
+      try {
+        const { AutocompleteSuggestion, AutocompleteSessionToken } = placesLib;
+        const token = new AutocompleteSessionToken();
+        const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+          input: text,
+          sessionToken: token,
+          region: "ph",
+        });
+        setItems(
+          suggestions
+            .map((s) => s.placePrediction)
+            .filter((p): p is google.maps.places.PlacePrediction => !!p)
+            .slice(0, 5)
+            .map((p) => ({ id: p.placeId, label: p.text.toString(), place: p.toPlace() })),
+        );
+      } catch {
+        setUnsupported(true);
+        setItems([]);
+      } finally {
+        setBusy(false);
+      }
+    }, 350);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, [q, placesLib, unsupported]);
+
+  async function choose(s: Suggestion) {
+    setBusy(true);
+    try {
+      await s.place.fetchFields({ fields: ["location", "formattedAddress"] });
+      const loc = s.place.location;
+      if (loc && isValidCoords(loc.lat(), loc.lng())) {
+        onPick({ lat: loc.lat(), lng: loc.lng() }, s.place.formattedAddress ?? s.label);
+        setQ(s.place.formattedAddress ?? s.label);
+        setItems([]);
+      } else {
+        setUnsupported(true);
+      }
+    } catch {
+      setUnsupported(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="Search your shop address"
+          className="h-11 pl-9"
+          disabled={unsupported}
+        />
+        {busy && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+      </div>
+      {unsupported ? (
+        <p className="text-xs text-muted-foreground">
+          Search suggestions are unavailable. Place the pin manually or use your current location.
+        </p>
+      ) : (
+        items.length > 0 && (
+          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+            {items.map((s) => (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  onClick={() => choose(s)}
+                  className="w-full px-3 py-2.5 text-left text-sm hover:bg-secondary"
+                >
+                  {s.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+    </div>
+  );
+}

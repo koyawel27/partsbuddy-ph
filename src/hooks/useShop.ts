@@ -51,6 +51,17 @@ export function useUpsertShop() {
       if (error) throw error;
       return data as unknown as Shop;
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["shop"] }),
+    onSuccess: () => {
+      for (const key of [
+        ["shop"],
+        ["my-shop"],
+        ["public-shop"],
+        ["search-parts"],
+        ["nearby-shops"],
+        ["recent-parts"],
+      ]) {
+        qc.invalidateQueries({ queryKey: key });
+      }
+    },
   });
 }

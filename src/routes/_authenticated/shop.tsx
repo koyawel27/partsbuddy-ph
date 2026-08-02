@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ExternalLink, Copy, MapPinOff } from "lucide-react";
+import { Loader2, ExternalLink, Copy, MapPinOff, MapPin, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -13,6 +13,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } from "@/components/shop/ShopLocationPicker";
 
 import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
@@ -42,14 +48,24 @@ function ShopEditor() {
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
   const [isActive, setIsActive] = useState(true);
   const [origin, setOrigin] = useState("");
+  const [coords, setCoords] = useState<Coords | null>(null);
+  const [confirmedAddress, setConfirmedAddress] = useState<string>("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   useEffect(() => {
     if (typeof window !== "undefined") setOrigin(window.location.origin);
   }, []);
   const publicShopUrl = shop ? `${origin}/customer/shops/${shop.id}` : "";
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
   });
+
+  const addressValue = watch("address") ?? "";
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  const addressChanged = useMemo(
+    () => !!coords && !!confirmedAddress && norm(addressValue) !== norm(confirmedAddress),
+    [addressValue, confirmedAddress, coords],
+  );
 
   useEffect(() => {
     if (!shop) return;
@@ -62,6 +78,13 @@ function ShopEditor() {
     });
     setHours({ ...DEFAULT_HOURS, ...(shop.operating_hours as OperatingHours) });
     setIsActive(shop.is_active);
+    if (shop.latitude != null && shop.longitude != null) {
+      setCoords({ lat: shop.latitude, lng: shop.longitude });
+      setConfirmedAddress(shop.address);
+    } else {
+      setCoords(null);
+      setConfirmedAddress("");
+    }
     if (shop.logo_url) {
       getSignedUrl("shop-logos", shop.logo_url).then((u) => {
         if (u) setLogo([{ id: shop.logo_url!, url: u, existingPath: shop.logo_url! }]);
@@ -71,6 +94,11 @@ function ShopEditor() {
 
   async function onSubmit(values: Record<string, string>) {
     if (!user) return;
+    if (addressChanged) {
+      toast.error("The address changed. Confirm the new map location before saving.");
+      setPickerOpen(true);
+      return;
+    }
     try {
       let logoPath: string | null = shop?.logo_url ?? null;
       if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
@@ -84,6 +112,8 @@ function ShopEditor() {
         operating_hours: hours,
         logo_url: logoPath,
         is_active: isActive,
+        latitude: coords ? coords.lat : null,
+        longitude: coords ? coords.lng : null,
       });
       toast.success("Shop updated");
     } catch (e: unknown) {
@@ -97,17 +127,98 @@ function ShopEditor() {
         <div className="space-y-3 p-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
-          {shop && (shop.latitude == null || shop.longitude == null) && (
-            <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
-              <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-              <div className="min-w-0">
-                <p className="text-sm font-semibold">Shop location not confirmed</p>
+          <section id="location" className="scroll-mt-20 rounded-xl border bg-card p-3">
+            <div className="flex items-start gap-3">
+              {coords ? (
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+              ) : (
+                <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">
+                  {coords ? "Shop location confirmed" : "Shop location not confirmed"}
+                </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Confirm your shop location so Riders can find you accurately on the map.
+                  {coords
+                    ? confirmedAddress
+                    : "Confirm your location so Riders can see your shop on the map and get accurate distance results."}
                 </p>
               </div>
             </div>
-          )}
+
+            {addressChanged && (
+              <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                <p className="text-xs">The address changed. Confirm the new map location before saving.</p>
+              </div>
+            )}
+
+            {coords && !pickerOpen && (
+              <>
+                <ShopLocationPreview coords={coords} className="mt-3 h-40 w-full overflow-hidden rounded-xl border" />
+                <p className="mt-2 text-[11px] text-muted-foreground">
+                  Map point: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+                </p>
+              </>
+            )}
+
+            {pickerOpen ? (
+              <div className="mt-3">
+                <ShopLocationPicker
+                  initial={coords}
+                  addressHint={addressValue}
+                  onCancel={() => setPickerOpen(false)}
+                  onConfirm={({ lat, lng, formattedAddress }) => {
+                    if (!isValidCoords(lat, lng)) {
+                      toast.error("That location is not valid. Try again.");
+                      return;
+                    }
+                    setCoords({ lat, lng });
+                    const addr = formattedAddress ?? addressValue;
+                    if (formattedAddress) setValue("address", formattedAddress, { shouldValidate: true });
+                    setConfirmedAddress(addr);
+                    setPickerOpen(false);
+                    toast.success("Location confirmed — save your changes to publish it.");
+                  }}
+                />
+              </div>
+            ) : (
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button type="button" variant={coords ? "outline" : "default"} size="sm" className="h-9"
+                  onClick={() => setPickerOpen(true)}>
+                  {coords ? "Edit location" : "Confirm shop location"}
+                </Button>
+                {coords && (
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="outline" size="sm" className="h-9">Remove location</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Remove shop location?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Riders will no longer see your shop on the map or get distance results until you
+                          confirm a location again.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Keep it</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => {
+                            setCoords(null);
+                            setConfirmedAddress("");
+                            toast.message("Location cleared — save your changes to apply it.");
+                          }}
+                        >
+                          Remove
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                )}
+              </div>
+            )}
+          </section>
 
           <div className="flex items-center justify-between rounded-xl border bg-card p-3">
             <div>

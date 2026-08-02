@@ -16,15 +16,16 @@ import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours }
 import { uploadUserFile } from "@/lib/storage";
 import { useSession } from "@/hooks/useAuth";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
+import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } from "@/components/shop/ShopLocationPicker";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
   beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
       { title: "Set up your shop — PartsPH" },
-      { name: "description", content: "Set up your PartsPH shop profile in two quick steps." },
+      { name: "description", content: "Set up your PartsPH shop profile in three quick steps." },
       { property: "og:title", content: "Set up your shop — PartsPH" },
-      { property: "og:description", content: "Set up your PartsPH shop profile in two quick steps." },
+      { property: "og:description", content: "Set up your PartsPH shop profile in three quick steps." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -32,7 +33,8 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 });
 
 function Onboarding() {
-  const [step, setStep] = useState<1 | 2>(1);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [coords, setCoords] = useState<Coords | null>(null);
   const [done, setDone] = useState(false);
   const [logo, setLogo] = useState<PhotoItem[]>([]);
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
@@ -68,6 +70,8 @@ function Onboarding() {
         viber_number: step1Data.viber_number || null,
         operating_hours: hours,
         logo_url: logoPath,
+        latitude: coords ? coords.lat : null,
+        longitude: coords ? coords.lng : null,
       });
       toast.success("Shop launched!");
       setDone(true);
@@ -80,6 +84,16 @@ function Onboarding() {
     return (
       <div className="app-container px-5 py-10">
         <h1 className="text-2xl font-bold">Your shop profile is ready</h1>
+        {coords ? (
+          <p className="mt-3 rounded-xl border border-success/40 bg-success/10 p-3 text-sm">
+            Shop location confirmed. Riders will see your shop on the map with accurate distance.
+          </p>
+        ) : (
+          <p className="mt-3 rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
+            Shop location is still unconfirmed. Your shop can appear in part search, but distance and map
+            placement will remain unavailable until you confirm its location.
+          </p>
+        )}
         <p className="mt-3 text-sm text-muted-foreground">
           Add your first available part so Riders can find your shop. Shops only appear in Rider
           discovery once they have at least one available part with a quantity greater than zero.
@@ -106,17 +120,55 @@ function Onboarding() {
   return (
     <div className="app-container px-5 py-6">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        Step {step} of 2
+        Step {step} of 3
       </p>
       <div className="mt-2 flex gap-2">
         <div className="h-1 flex-1 rounded-full bg-primary" />
-        <div className={`h-1 flex-1 rounded-full ${step === 2 ? "bg-primary" : "bg-border"}`} />
+        <div className={`h-1 flex-1 rounded-full ${step >= 2 ? "bg-primary" : "bg-border"}`} />
+        <div className={`h-1 flex-1 rounded-full ${step === 3 ? "bg-primary" : "bg-border"}`} />
       </div>
       <h1 className="mt-4 text-2xl font-bold">
-        {step === 1 ? "Tell us about your shop" : "Logo & hours"}
+        {step === 1 ? "Tell us about your shop" : step === 2 ? "Confirm shop location" : "Logo & hours"}
       </h1>
 
-      {step === 1 ? (
+      {step === 2 ? (
+        <div className="mt-6 space-y-4">
+          <p className="text-sm text-muted-foreground">
+            Confirm where your shop is on the map so Riders get accurate distance results. You can skip this
+            and add it later from your Shop profile.
+          </p>
+          {coords ? (
+            <div className="space-y-2 rounded-xl border bg-card p-3">
+              <p className="text-sm font-semibold">Shop location confirmed</p>
+              <ShopLocationPreview coords={coords} />
+              <p className="text-[11px] text-muted-foreground">
+                Map point: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
+              </p>
+              <Button type="button" variant="outline" size="sm" className="h-9" onClick={() => setCoords(null)}>
+                Change location
+              </Button>
+            </div>
+          ) : (
+            <ShopLocationPicker
+              addressHint={step1Data?.address ?? ""}
+              onConfirm={({ lat, lng }) => {
+                if (!isValidCoords(lat, lng)) {
+                  toast.error("That location is not valid. Try again.");
+                  return;
+                }
+                setCoords({ lat, lng });
+                toast.success("Location confirmed");
+              }}
+            />
+          )}
+          <div className="flex gap-2">
+            <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
+            <Button className="flex-1" onClick={() => setStep(3)}>
+              {coords ? "Continue" : "Skip for now"}
+            </Button>
+          </div>
+        </div>
+      ) : step === 1 ? (
         <form onSubmit={handleSubmit(onStep1)} className="mt-6 space-y-4">
           <FormField label="Shop name" htmlFor="name" required error={errors.name?.message}>
             <Input id="name" {...register("name")} />
@@ -169,7 +221,7 @@ function Onboarding() {
             </div>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" className="flex-1" onClick={() => setStep(1)}>Back</Button>
+            <Button variant="outline" className="flex-1" onClick={() => setStep(2)}>Back</Button>
             <Button className="flex-1" onClick={onFinish} disabled={upsert.isPending}>
               {upsert.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
               Launch My Shop
