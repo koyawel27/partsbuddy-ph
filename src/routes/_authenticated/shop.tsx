@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ExternalLink, Copy, MapPinOff } from "lucide-react";
+import { Loader2, ExternalLink, Copy, MapPinOff, MapPin, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -13,6 +13,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } from "@/components/shop/ShopLocationPicker";
 
 import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
@@ -42,14 +48,24 @@ function ShopEditor() {
   const [hours, setHours] = useState<OperatingHours>(DEFAULT_HOURS);
   const [isActive, setIsActive] = useState(true);
   const [origin, setOrigin] = useState("");
+  const [coords, setCoords] = useState<Coords | null>(null);
+  const [confirmedAddress, setConfirmedAddress] = useState<string>("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   useEffect(() => {
     if (typeof window !== "undefined") setOrigin(window.location.origin);
   }, []);
   const publicShopUrl = shop ? `${origin}/customer/shops/${shop.id}` : "";
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
   });
+
+  const addressValue = watch("address") ?? "";
+  const norm = (v: string) => v.trim().replace(/\s+/g, " ").toLowerCase();
+  const addressChanged = useMemo(
+    () => !!coords && !!confirmedAddress && norm(addressValue) !== norm(confirmedAddress),
+    [addressValue, confirmedAddress, coords],
+  );
 
   useEffect(() => {
     if (!shop) return;
@@ -62,6 +78,13 @@ function ShopEditor() {
     });
     setHours({ ...DEFAULT_HOURS, ...(shop.operating_hours as OperatingHours) });
     setIsActive(shop.is_active);
+    if (shop.latitude != null && shop.longitude != null) {
+      setCoords({ lat: shop.latitude, lng: shop.longitude });
+      setConfirmedAddress(shop.address);
+    } else {
+      setCoords(null);
+      setConfirmedAddress("");
+    }
     if (shop.logo_url) {
       getSignedUrl("shop-logos", shop.logo_url).then((u) => {
         if (u) setLogo([{ id: shop.logo_url!, url: u, existingPath: shop.logo_url! }]);
@@ -71,6 +94,11 @@ function ShopEditor() {
 
   async function onSubmit(values: Record<string, string>) {
     if (!user) return;
+    if (addressChanged) {
+      toast.error("The address changed. Confirm the new map location before saving.");
+      setPickerOpen(true);
+      return;
+    }
     try {
       let logoPath: string | null = shop?.logo_url ?? null;
       if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
@@ -84,6 +112,8 @@ function ShopEditor() {
         operating_hours: hours,
         logo_url: logoPath,
         is_active: isActive,
+        latitude: coords ? coords.lat : null,
+        longitude: coords ? coords.lng : null,
       });
       toast.success("Shop updated");
     } catch (e: unknown) {
