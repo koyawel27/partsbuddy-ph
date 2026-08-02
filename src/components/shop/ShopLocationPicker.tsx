@@ -211,19 +211,6 @@ export function ShopLocationPreview({ coords, className }: { coords: Coords; cla
   );
 }
 
-function RecenterUnused({ target }: { target: Coords | null }) {
-  const map = useMap();
-  const last = useRef<string>("");
-  useEffect(() => {
-    if (!map || !target) return;
-    const key = `${target.lat},${target.lng}`;
-    if (key === last.current) return;
-    last.current = key;
-    map.panTo(target);
-  }, [map, target]);
-  return null;
-}
-
 type Suggestion = { id: string; label: string; place: google.maps.places.Place };
 
 function AddressSearch({
