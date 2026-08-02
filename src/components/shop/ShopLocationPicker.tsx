@@ -187,6 +187,43 @@ function Recenter({ target }: { target: Coords | null }) {
   return null;
 }
 
+export function ShopLocationPreview({ coords, className }: { coords: Coords; className?: string }) {
+  if (!API_KEY) return null;
+  return (
+    <div className={className ?? "h-40 w-full overflow-hidden rounded-xl border"}>
+      <APIProvider apiKey={API_KEY}>
+        <Map
+          defaultCenter={coords}
+          defaultZoom={16}
+          mapId="partsph_map"
+          gestureHandling="none"
+          disableDefaultUI
+          className="h-full w-full"
+        >
+          <AdvancedMarker position={coords}>
+            <div className="grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md">
+              <MapPin className="h-4 w-4" />
+            </div>
+          </AdvancedMarker>
+        </Map>
+      </APIProvider>
+    </div>
+  );
+}
+
+function RecenterUnused({ target }: { target: Coords | null }) {
+  const map = useMap();
+  const last = useRef<string>("");
+  useEffect(() => {
+    if (!map || !target) return;
+    const key = `${target.lat},${target.lng}`;
+    if (key === last.current) return;
+    last.current = key;
+    map.panTo(target);
+  }, [map, target]);
+  return null;
+}
+
 type Suggestion = { id: string; label: string; place: google.maps.places.Place };
 
 function AddressSearch({
