@@ -35,7 +35,7 @@ export const Route = createFileRoute("/_authenticated/customer/search")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (s) => searchSchema.parse(s),
+  validateSearch: (s: Partial<z.infer<typeof searchSchema>>) => searchSchema.parse(s),
   component: SearchPage,
 });
 
