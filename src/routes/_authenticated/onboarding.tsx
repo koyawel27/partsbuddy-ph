@@ -23,9 +23,9 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
       { title: "Set up your shop — PartsPH" },
-      { name: "description", content: "Set up your PartsPH shop profile in two quick steps." },
+      { name: "description", content: "Set up your PartsPH shop profile in three quick steps." },
       { property: "og:title", content: "Set up your shop — PartsPH" },
-      { property: "og:description", content: "Set up your PartsPH shop profile in two quick steps." },
+      { property: "og:description", content: "Set up your PartsPH shop profile in three quick steps." },
       { name: "robots", content: "noindex" },
     ],
   }),
