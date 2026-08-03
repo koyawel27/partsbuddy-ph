@@ -20,16 +20,20 @@ export function FormField({
   className?: string;
 }) {
   return (
-    <div className={cn("space-y-1.5", className)}>
-      <Label htmlFor={htmlFor} className="text-sm font-medium">
+    <div className={cn("space-y-2", className)}>
+      <Label htmlFor={htmlFor} className="text-[13px] font-semibold text-foreground">
         {label}
-        {required && <span className="ml-0.5 text-destructive">*</span>}
+        {required && (
+          <span className="ml-0.5 text-destructive" aria-hidden>
+            *
+          </span>
+        )}
       </Label>
       {children}
       {error ? (
-        <p className="text-xs font-medium text-destructive">{error}</p>
+        <p className="text-[13px] font-medium leading-relaxed text-destructive">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   );

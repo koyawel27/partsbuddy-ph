@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, Store, Bike } from "lucide-react";
 import { z } from "zod";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/FormField";
+import { Notice } from "@/components/Notice";
 import { loginSchema, signUpSchema } from "@/lib/validation";
 import { clearLockout, formatLockRemaining, getLockRemainingMs, recordFailedLogin } from "@/lib/lockout";
 import { useSession, useProfile } from "@/hooks/useAuth";
@@ -55,24 +56,55 @@ function AuthPage() {
   }
 
   return (
-    <div className="app-container flex flex-col px-5 py-6">
-      <Link to="/" className="text-sm text-muted-foreground">← Back</Link>
-      <h1 className="mt-4 text-2xl font-bold">Welcome to PartsPH</h1>
-      <p className="text-sm text-muted-foreground">Sign in or create a free account.</p>
+    <div className="app-container flex flex-col pb-10">
+      <header className="bg-primary px-5 pb-10 pt-6 text-primary-foreground">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
+        >
+          <ArrowLeft className="h-4 w-4" /> Back
+        </Link>
+        <div className="mt-6 flex items-center gap-2.5">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+            <Store className="h-5 w-5" />
+          </span>
+          <span className="text-xl font-bold tracking-tight">PartsPH</span>
+        </div>
+        <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight">
+          Motorcycle parts, found nearby.
+        </h1>
+        <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/80">
+          Sign in or create a free account to start searching or selling.
+        </p>
+      </header>
 
-      <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")} className="mt-6">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="login">Sign in</TabsTrigger>
-          <TabsTrigger value="signup">Create account</TabsTrigger>
-        </TabsList>
-        <TabsContent value="login" className="mt-4">
-          <LoginForm />
-          <GoogleBlock />
-        </TabsContent>
-        <TabsContent value="signup" className="mt-4">
-          <SignUpForm />
-        </TabsContent>
-      </Tabs>
+      <div className="-mt-6 px-5">
+        <div className="surface-card p-4 shadow-[var(--shadow-raised)]">
+          <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")}>
+            <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl bg-surface-muted p-1">
+              <TabsTrigger
+                value="login"
+                className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
+              >
+                Sign in
+              </TabsTrigger>
+              <TabsTrigger
+                value="signup"
+                className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
+              >
+                Create account
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="login" className="mt-5">
+              <LoginForm />
+              <GoogleBlock />
+            </TabsContent>
+            <TabsContent value="signup" className="mt-5">
+              <SignUpForm />
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
     </div>
   );
 }
@@ -143,28 +175,32 @@ function LoginForm() {
       </FormField>
       <FormField label="Password" htmlFor="password" required error={errors.password?.message}>
         <div className="relative">
-          <Input id="password" type={show ? "text" : "password"} autoComplete="current-password" {...register("password")} />
+          <Input id="password" type={show ? "text" : "password"} autoComplete="current-password" className="pr-12" {...register("password")} />
           <button type="button" onClick={() => setShow((s) => !s)}
-            className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center text-muted-foreground"
+            className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={show ? "Hide password" : "Show password"}>
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
       </FormField>
       <div className="flex justify-end">
-        <Link to="/auth/forgot" className="text-xs font-medium text-primary">Forgot password?</Link>
+        <Link to="/auth/forgot" className="text-[13px] font-semibold text-primary hover:underline">
+          Forgot password?
+        </Link>
       </div>
-      {error && <p className="rounded-md bg-destructive/10 p-2 text-xs font-medium text-destructive">{error}</p>}
+      {error && <Notice tone="error" title="Unable to sign in" description={error} />}
       {locked && (
-        <p className="rounded-md bg-warning/20 p-2 text-xs font-medium text-warning-foreground">
-          Too many attempts on this device. Try again in {formatLockRemaining(lockMs)}.
-        </p>
+        <Notice
+          tone="warning"
+          title="Too many attempts on this device"
+          description={`Try again in ${formatLockRemaining(lockMs)}.`}
+        />
       )}
-      <Button type="submit" size="lg" className="h-12 w-full" disabled={busy || locked}>
+      <Button type="submit" size="lg" className="w-full" disabled={busy || locked}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         Sign in
       </Button>
-      <p className="text-center text-xs text-muted-foreground">
+      <p className="text-center text-[13px] text-muted-foreground">
         Previously used Google? Continue with Google below instead.
       </p>
     </form>
@@ -230,25 +266,29 @@ function SignUpForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <FormField label="Account type" required error={errors.role?.message}>
-        <div className="grid gap-2">
+        <div className="grid gap-2.5">
           <RoleCard
             selected={role === "shop_owner"}
             onSelect={() => setValue("role", "shop_owner", { shouldValidate: true })}
+            icon={Store}
             title="Shop Owner"
             desc="I sell motorcycle parts."
           />
           <RoleCard
             selected={role === "customer"}
             onSelect={() => setValue("role", "customer", { shouldValidate: true })}
+            icon={Bike}
             title="Rider"
             desc="I am looking for motorcycle parts."
           />
         </div>
       </FormField>
       {role === "shop_owner" && (
-        <p className="rounded-md bg-primary/5 p-2 text-xs text-muted-foreground">
-          Shop owners must create an account using email and password.
-        </p>
+        <Notice
+          tone="info"
+          title="Shop owners sign up with email and password"
+          description="Google sign-in is reserved for Rider accounts."
+        />
       )}
       <FormField label="Full name" htmlFor="full_name" required error={errors.full_name?.message}>
         <Input id="full_name" autoComplete="name" {...register("full_name")} />
@@ -259,9 +299,9 @@ function SignUpForm() {
       <FormField label="Password" htmlFor="su_password" required error={errors.password?.message}
         hint="8+ characters with an uppercase letter, number, and symbol.">
         <div className="relative">
-          <Input id="su_password" type={show ? "text" : "password"} autoComplete="new-password" {...register("password")} />
+          <Input id="su_password" type={show ? "text" : "password"} autoComplete="new-password" className="pr-12" {...register("password")} />
           <button type="button" onClick={() => setShow((s) => !s)}
-            className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center text-muted-foreground"
+            className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             aria-label={show ? "Hide password" : "Show password"}>
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
@@ -270,8 +310,8 @@ function SignUpForm() {
       <FormField label="Confirm password" htmlFor="su_password2" required error={errors.confirm_password?.message}>
         <Input id="su_password2" type={show ? "text" : "password"} autoComplete="new-password" {...register("confirm_password")} />
       </FormField>
-      {error && <p className="rounded-md bg-destructive/10 p-2 text-xs font-medium text-destructive">{error}</p>}
-      <Button type="submit" size="lg" className="h-12 w-full" disabled={busy || !role}>
+      {error && <Notice tone="error" title="Could not create your account" description={error} />}
+      <Button type="submit" size="lg" className="w-full" disabled={busy || !role}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitLabel}
       </Button>
@@ -291,20 +331,47 @@ function SignUpForm() {
   );
 }
 
-function RoleCard({ selected, onSelect, title, desc }: { selected: boolean; onSelect: () => void; title: string; desc: string }) {
+function RoleCard({
+  selected,
+  onSelect,
+  title,
+  desc,
+  icon: Icon,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  title: string;
+  desc: string;
+  icon: typeof Store;
+}) {
   return (
     <button
       type="button"
       onClick={onSelect}
       aria-pressed={selected}
-      className={`flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors ${selected ? "border-primary bg-primary/5 ring-2 ring-primary/30" : "border-border hover:bg-muted/50"}`}
+      className={`flex w-full items-center gap-3 rounded-xl border p-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+        selected
+          ? "border-primary bg-primary-soft"
+          : "border-border bg-card hover:border-input hover:bg-surface-muted"
+      }`}
     >
-      <span className={`mt-0.5 grid h-4 w-4 place-items-center rounded-full border ${selected ? "border-primary" : "border-muted-foreground/40"}`}>
-        {selected && <span className="h-2 w-2 rounded-full bg-primary" />}
+      <span
+        className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${
+          selected ? "bg-primary text-primary-foreground" : "bg-surface-muted text-muted-foreground"
+        }`}
+      >
+        <Icon className="h-5 w-5" />
       </span>
-      <span>
-        <p className="text-sm font-semibold">{title}</p>
-        <p className="text-xs text-muted-foreground">{desc}</p>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-foreground">{title}</span>
+        <span className="block text-[13px] text-muted-foreground">{desc}</span>
+      </span>
+      <span
+        className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${
+          selected ? "border-primary" : "border-input"
+        }`}
+      >
+        {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
       </span>
     </button>
   );
@@ -330,12 +397,12 @@ function ConfirmEmailPanel({ email, onBack }: { email: string; onBack: () => voi
   }
 
   return (
-    <div className="rounded-xl border bg-card p-5">
-      <h2 className="text-lg font-semibold">Check your email</h2>
-      <p className="mt-1 text-sm text-muted-foreground">
+    <div className="rounded-2xl border border-border bg-surface-muted p-5">
+      <h2 className="text-lg font-bold tracking-tight">Check your email</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
         We sent a confirmation link to <span className="font-medium text-foreground">{maskEmail(email)}</span>. Confirm your email before signing in.
       </p>
-      {msg && <p className="mt-3 text-xs font-medium text-muted-foreground">{msg}</p>}
+      {msg && <p className="mt-3 text-[13px] font-medium text-foreground">{msg}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
         <Button onClick={resend} disabled={busy || cooldown > 0} size="sm">
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
@@ -349,14 +416,14 @@ function ConfirmEmailPanel({ email, onBack }: { email: string; onBack: () => voi
 
 function GoogleBlock() {
   return (
-    <div className="mt-6">
-      <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground">
+    <div className="mt-5">
+      <div className="my-4 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
         <div className="h-px flex-1 bg-border" />
-        or continue with
+        or
         <div className="h-px flex-1 bg-border" />
       </div>
       <GoogleButton />
-      <p className="mt-2 text-center text-xs text-muted-foreground">
+      <p className="mt-2.5 text-center text-[13px] text-muted-foreground">
         Google sign-in is currently available for Rider accounts only.
       </p>
     </div>
@@ -374,7 +441,7 @@ function GoogleButton() {
     if (result.error) toast.error("Google sign-in failed.");
   }
   return (
-    <Button variant="outline" size="lg" className="h-12 w-full gap-2" onClick={onClick} disabled={busy}>
+    <Button variant="outline" size="lg" className="w-full gap-2 text-foreground" onClick={onClick} disabled={busy}>
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
       Continue with Google
     </Button>

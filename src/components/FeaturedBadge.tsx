@@ -5,7 +5,7 @@ export function FeaturedBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-warning/90 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-warning-foreground",
+        "inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent-foreground",
         className,
       )}
     >
@@ -19,7 +19,7 @@ export function PremiumCrown({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={cn("h-3.5 w-3.5 text-warning", className)}
+      className={cn("h-3.5 w-3.5 text-accent", className)}
       fill="currentColor"
       aria-hidden
     >
