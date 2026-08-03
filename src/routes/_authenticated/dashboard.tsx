@@ -6,6 +6,7 @@ import { AlertTriangle, Box, DollarSign, Eye, Heart, MapPinOff, MousePointerClic
 import { AppShell } from "@/components/AppShell";
 import { StatCard } from "@/components/StatCard";
 import { EmptyState } from "@/components/EmptyState";
+import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -74,31 +75,39 @@ function Dashboard() {
 
   return (
     <AppShell alertCount={alertCount}>
-      <section className="px-4 pt-5">
-        <div className="flex items-center gap-3">
-          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-secondary">
-            {logo ? <img src={logo} alt="" className="h-full w-full object-cover" /> : (
-              <div className="grid h-full w-full place-items-center text-sm font-bold text-primary">
+      <header className="bg-primary px-4 pb-8 pt-6 text-primary-foreground">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+          <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary-foreground/15 ring-1 ring-primary-foreground/25">
+            {logo ? (
+              <img src={logo} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <div className="grid h-full w-full place-items-center text-base font-bold">
                 {shop?.name?.[0] ?? "P"}
               </div>
             )}
           </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted-foreground">Welcome back</p>
-            <div className="flex items-center gap-1.5">
-              <h1 className="truncate text-lg font-bold">{shop?.name ?? "Your shop"}</h1>
-              {tier === "premium" && <PremiumCrown />}
+          <div className="min-w-0">
+            <p className="text-[12px] font-medium text-primary-foreground/75">Welcome back</p>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <h1 className="truncate text-xl font-bold tracking-tight">{shop?.name ?? "Your shop"}</h1>
+              {tier === "premium" && <PremiumCrown className="shrink-0" />}
             </div>
           </div>
           <Link
             to="/pricing"
-            className="rounded-full bg-secondary px-3 py-1 text-[11px] font-semibold text-foreground"
+            className={
+              tier === "premium"
+                ? "shrink-0 rounded-full bg-accent px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-accent-foreground"
+                : "shrink-0 rounded-full border border-primary-foreground/40 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-primary-foreground"
+            }
           >
             {tier === "premium" ? "Premium" : "Upgrade"}
           </Link>
         </div>
+      </header>
 
-        <div className="mt-5 grid grid-cols-2 gap-2">
+      <section className="-mt-5 px-4">
+        <div className="grid grid-cols-2 gap-2.5">
           <StatCard label="Parts" value={stats.total} icon={Box} />
           <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
           <div className="col-span-2">
@@ -107,72 +116,74 @@ function Dashboard() {
         </div>
 
         {shop && (shop.latitude == null || shop.longitude == null) && (
-          <Card className="mt-3 border-warning/40 bg-warning/10 p-3">
-            <div className="flex items-start gap-3">
-              <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Shop location not confirmed</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Add a map location so Riders can see accurate distance and map results.
-                </p>
-                <Button asChild size="sm" variant="outline" className="mt-3 h-8">
-                  <Link to="/shop" hash="location">Confirm location</Link>
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <Notice
+            className="mt-3"
+            tone="warning"
+            title="Shop location not confirmed"
+            description="Add a map location so Riders can see accurate distance and map results."
+            action={
+              <Button asChild size="sm" variant="outline">
+                <Link to="/shop" hash="location">
+                  <MapPinOff className="h-3.5 w-3.5" /> Confirm location
+                </Link>
+              </Button>
+            }
+          />
         )}
 
         {notDiscoverable && (
-          <Card className="mt-3 border-warning/40 bg-warning/10 p-3">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">Your shop is not yet visible in Rider discovery</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Add at least one available part with a quantity greater than zero.
-                </p>
-                <Button asChild size="sm" className="mt-3 h-8">
-                  <Link to="/parts/new">Add Part</Link>
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <Notice
+            className="mt-3"
+            tone="warning"
+            title="Your shop is not yet visible in Rider discovery"
+            description="Add at least one available part with a quantity greater than zero."
+            action={
+              <Button asChild size="sm">
+                <Link to="/parts/new">Add Part</Link>
+              </Button>
+            }
+          />
         )}
 
         {tier === "free" && stats.total >= FREE_PART_LIMIT - 5 && (
-          <Card className="mt-3 flex items-center gap-3 border-warning/40 bg-warning/10 p-3 text-xs">
-            <AlertTriangle className="h-4 w-4 shrink-0 text-warning" />
-            <p className="flex-1">
-              {stats.total >= FREE_PART_LIMIT
-                ? `You've reached the ${FREE_PART_LIMIT}-part free limit.`
-                : `${FREE_PART_LIMIT - stats.total} slots left on Free.`}
-            </p>
-            <Button asChild size="sm" className="h-7"><Link to="/pricing">Upgrade</Link></Button>
-          </Card>
+          <Notice
+            className="mt-3"
+            tone="warning"
+            title={
+              stats.total >= FREE_PART_LIMIT
+                ? `You've reached the ${FREE_PART_LIMIT}-part free limit`
+                : `${FREE_PART_LIMIT - stats.total} listing slots left on Free`
+            }
+            description="Premium removes the listing cap and gives your parts priority in Rider search."
+            action={
+              <Button asChild size="sm" variant="accent">
+                <Link to="/pricing">See Premium</Link>
+              </Button>
+            }
+          />
         )}
 
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button asChild size="lg" className="h-12"><Link to="/parts/new">+ Add Part</Link></Button>
-          <Button asChild size="lg" variant="outline" className="h-12"><Link to="/inventory">View Inventory</Link></Button>
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <Button asChild size="lg"><Link to="/parts/new">+ Add Part</Link></Button>
+          <Button asChild size="lg" variant="outline"><Link to="/inventory">View Inventory</Link></Button>
         </div>
 
         <div className="mt-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-primary" />
-            <h2 className="text-sm font-semibold">Performance</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <TrendingUp className="h-4 w-4 shrink-0 text-primary" />
+            <h2 className="section-title truncate">Performance</h2>
           </div>
           <PeriodSelector value={period} onChange={setPeriod} />
         </div>
         {analyticsLoading || !analytics ? (
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-3 grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-xl" />
+              <Skeleton key={i} className="h-24 rounded-2xl" />
             ))}
           </div>
         ) : (
           <>
-            <div className="mt-2 grid grid-cols-2 gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
               <AnalyticsCard
                 label="Shop views"
                 value={analytics.total_views}
@@ -204,21 +215,21 @@ function Dashboard() {
                 )}
               />
             </div>
-            <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+            <div className="mt-2.5 grid grid-cols-3 gap-2.5 text-center">
               <MiniStat icon={Phone} label="Calls" value={analytics.call_clicks} />
               <MiniStat icon={MousePointerClick} label="Viber" value={analytics.viber_clicks} />
               <MiniStat icon={Heart} label="Saves" value={analytics.favorites_added} />
             </div>
 
-            <h2 className="mb-2 mt-6 text-sm font-semibold">Top parts</h2>
+            <h2 className="section-title mb-3 mt-6">Top parts</h2>
             <TopPartsList items={analytics.top_parts} />
           </>
         )}
 
         <div className="mt-6">
-          <h2 className="mb-2 text-sm font-semibold">Low stock alerts</h2>
+          <h2 className="section-title mb-3">Low stock alerts</h2>
           {partsLoading ? (
-            <Skeleton className="h-20 w-full rounded-xl" />
+            <Skeleton className="h-20 w-full rounded-2xl" />
           ) : parts.length === 0 ? (
             <EmptyState
               title="No parts yet"
@@ -226,19 +237,21 @@ function Dashboard() {
               action={<Button asChild><Link to="/parts/new">Add first part</Link></Button>}
             />
           ) : lowStock.length === 0 ? (
-            <Card className="p-4 text-sm text-muted-foreground">All stock levels are healthy.</Card>
+            <Notice tone="success" title="All stock levels are healthy" />
           ) : (
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {lowStock.slice(0, 5).map((p) => (
                 <Card key={p.id} className="flex items-center gap-3 p-3">
-                  <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-warning-soft text-warning">
+                    <AlertTriangle className="h-4 w-4" />
+                  </span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium">{p.name}</p>
+                    <p className="truncate text-sm font-semibold">{p.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {p.quantity === 0 ? "Out of stock" : `Only ${p.quantity} left`}
                     </p>
                   </div>
-                  <Button size="sm" variant="ghost" asChild>
+                  <Button size="sm" variant="secondary" asChild className="shrink-0">
                     <Link to="/parts/$id" params={{ id: p.id }}>Manage</Link>
                   </Button>
                 </Card>
@@ -253,10 +266,10 @@ function Dashboard() {
 
 function MiniStat({ icon: Icon, label, value }: { icon: typeof Eye; label: string; value: number }) {
   return (
-    <Card className="flex flex-col items-center gap-0.5 p-2">
-      <Icon className="h-3.5 w-3.5 text-muted-foreground" />
-      <p className="text-sm font-bold tabular-nums">{value}</p>
-      <p className="text-[10px] uppercase tracking-wide text-muted-foreground">{label}</p>
+    <Card className="flex flex-col items-center gap-0.5 p-2.5">
+      <Icon className="h-3.5 w-3.5 text-primary" />
+      <p className="text-base font-bold tabular-nums text-foreground">{value}</p>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
     </Card>
   );
 }
