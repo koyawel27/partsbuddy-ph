@@ -20,7 +20,7 @@ const items: Item[] = [
 export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   return (
-    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card">
+    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)]">
       <ul className="grid h-14 grid-cols-5">
         {items.map((it) => {
           const active = it.exact ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
@@ -29,15 +29,23 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
             <li key={it.to} className="flex">
               <Link
                 to={it.to}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
+                  "relative flex flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className="h-5 w-5" />
-                <span>{it.label}</span>
+                <span
+                  className={cn(
+                    "grid h-6 w-11 place-items-center rounded-full transition-colors",
+                    active && "bg-primary-soft",
+                  )}
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                </span>
+                <span className="max-w-full truncate">{it.label}</span>
                 {it.to === "/customer/favorites" && favCount > 0 && (
-                  <span className="absolute right-4 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                  <span className="absolute right-2 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
                     {favCount > 9 ? "9+" : favCount}
                   </span>
                 )}
