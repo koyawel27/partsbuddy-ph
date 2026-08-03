@@ -28,13 +28,13 @@ export function AppShell({
           {showBack && (
             <button
               onClick={() => router.history.back()}
-              className="grid h-9 w-9 place-items-center rounded-full hover:bg-secondary"
+              className="grid h-11 w-11 place-items-center rounded-full text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Go back"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
           )}
-          <h1 className="flex-1 truncate text-base font-semibold">{title}</h1>
+          <h1 className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight">{title}</h1>
           {right}
         </header>
       )}
