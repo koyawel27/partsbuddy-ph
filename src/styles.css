@@ -188,7 +188,7 @@
   html, body, #root { height: 100%; }
 
   /* Long shop/part names must wrap instead of blowing out mobile layouts. */
-  h1, h2, h3, h4, p, span, a, button, li { overflow-wrap: anywhere; }
+  h1, h2, h3, h4, p { overflow-wrap: break-word; }
 }
 
 @utility app-container {
