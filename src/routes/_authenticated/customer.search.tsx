@@ -8,7 +8,7 @@ import { MapView, type MapPin as MapPinType } from "@/components/customer/MapVie
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Select, SelectContent, SelectItem, SelectTrigger,
 } from "@/components/ui/select";
 import { useSearchParts } from "@/hooks/useSearchParts";
 import { useUserLocation } from "@/hooks/useUserLocation";

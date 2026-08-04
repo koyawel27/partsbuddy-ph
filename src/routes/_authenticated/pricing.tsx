@@ -49,7 +49,7 @@ function Pricing() {
           </Card>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
           <PlanCard
             name="Free"
             price="₱0"

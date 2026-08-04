@@ -168,12 +168,14 @@ function Dashboard() {
           <Button asChild size="lg" variant="outline"><Link to="/inventory">View Inventory</Link></Button>
         </div>
 
-        <div className="mt-6 flex items-center justify-between">
+        <div className="mt-6">
           <div className="flex min-w-0 items-center gap-2">
             <TrendingUp className="h-4 w-4 shrink-0 text-primary" />
             <h2 className="section-title truncate">Performance</h2>
           </div>
-          <PeriodSelector value={period} onChange={setPeriod} />
+          <div className="no-scrollbar mt-2 -mx-1 overflow-x-auto px-1 sm:mt-0">
+            <PeriodSelector value={period} onChange={setPeriod} />
+          </div>
         </div>
         {analyticsLoading || !analytics ? (
           <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -215,7 +217,7 @@ function Dashboard() {
                 )}
               />
             </div>
-            <div className="mt-2.5 grid grid-cols-3 gap-2.5 text-center">
+            <div className="mt-2.5 grid grid-cols-3 items-stretch gap-2.5 text-center">
               <MiniStat icon={Phone} label="Calls" value={analytics.call_clicks} />
               <MiniStat icon={MousePointerClick} label="Viber" value={analytics.viber_clicks} />
               <MiniStat icon={Heart} label="Saves" value={analytics.favorites_added} />

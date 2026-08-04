@@ -15,14 +15,15 @@ export function PeriodSelector({
   onChange: (v: AnalyticsPeriod) => void;
 }) {
   return (
-    <div className="inline-flex rounded-full bg-secondary p-0.5">
+    <div className="inline-flex w-max rounded-full bg-secondary p-0.5">
       {PERIODS.map((p) => (
         <button
           key={p.value}
           type="button"
+          aria-pressed={value === p.value}
           onClick={() => onChange(p.value)}
           className={cn(
-            "rounded-full px-3 py-1 text-[11px] font-medium transition-colors",
+            "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors",
             value === p.value ? "bg-card text-foreground shadow" : "text-muted-foreground",
           )}
         >

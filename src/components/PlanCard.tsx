@@ -33,16 +33,18 @@ export function PlanCard({
         <p className="text-sm font-bold">{name}</p>
         <p className="text-lg font-bold tabular-nums">{price}</p>
       </div>
-      <ul className="flex-1 space-y-2 text-xs">
+      <ul className="flex-1 space-y-2 text-[13px] leading-relaxed">
         {features.map((f) => (
           <li key={f} className="flex items-start gap-1.5">
-            <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success" />
+            <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-success" />
             <span>{f}</span>
           </li>
         ))}
       </ul>
       {current && (
-        <p className="mt-3 text-center text-[11px] font-medium text-primary">Current plan</p>
+        <p className="mt-3 rounded-full bg-primary-soft px-3 py-1.5 text-center text-xs font-bold text-primary">
+          Current plan
+        </p>
       )}
       {footer && <div className="mt-3">{footer}</div>}
     </Card>
