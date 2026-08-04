@@ -200,7 +200,7 @@ function LoginForm() {
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         Sign in
       </Button>
-      <p className="text-center text-[13px] text-muted-foreground">
+      <p className="text-center text-[13px] font-medium text-foreground/80">
         Previously used Google? Continue with Google below instead.
       </p>
     </form>
