@@ -37,10 +37,10 @@ function CustomerHome() {
 
   return (
     <div className="flex flex-col gap-5 pb-6">
-      <header className="bg-primary px-4 pb-6 pt-6 text-primary-foreground">
-        <div className="flex items-center gap-2 text-xs opacity-90">
-          <MapPin className="h-3.5 w-3.5" />
-          <span>
+      <header className="bg-primary px-4 pb-5 pt-5 text-primary-foreground">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/80">
+          <MapPin className="h-3.5 w-3.5 shrink-0" />
+          <span className="truncate">
             {loc.hasLocation
               ? "Near you"
               : loc.status === "prompting"
@@ -48,8 +48,8 @@ function CustomerHome() {
                 : "Location not set"}
           </span>
         </div>
-        <h1 className="mt-2 text-2xl font-bold leading-tight">Find parts near you</h1>
-        <div className="mt-4">
+        <h1 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight">Find parts near you</h1>
+        <div className="mt-3">
           <Link
             to="/customer/search"
             search={{ q: "", view: "list" }}
@@ -76,29 +76,30 @@ function CustomerHome() {
       )}
 
       <section className="px-4">
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-          Categories
-        </h2>
+        <h2 className="meta-label mb-2 block">Categories</h2>
         <CategoryChips />
       </section>
 
       <section>
-        <div className="mb-2 flex items-center justify-between px-4">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Shops with available parts
-          </h2>
-          <div className="flex items-center gap-3">
+        <div className="mb-2 px-4">
+          <h2 className="meta-label block">Shops with available parts</h2>
+          <div className="mt-1.5 flex items-center gap-2">
             <button
               type="button"
               onClick={refreshDiscovery}
               disabled={refreshing}
               aria-label="Refresh discovery results"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary disabled:opacity-60"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-xs font-semibold text-primary disabled:opacity-60"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
               Refresh
             </button>
-            <Link to="/customer/map" className="text-xs font-medium text-primary">
+            <Link
+              to="/customer/map"
+              aria-label="Open map view"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-xs font-semibold text-primary"
+            >
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
               Map view
             </Link>
           </div>
@@ -106,7 +107,7 @@ function CustomerHome() {
         {shops.isLoading ? (
           <SkeletonRow />
         ) : shops.data && shops.data.length > 0 ? (
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
             {shops.data.map((s) => (
               <ShopCard
                 key={s.shop_id}
@@ -132,11 +133,13 @@ function CustomerHome() {
       </section>
 
       <section className="px-4">
-        <div className="mb-2 flex items-center justify-between">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-            Recently added
-          </h2>
-          <Link to="/customer/search" search={{ q: "", view: "list" }} className="text-xs font-medium text-primary">
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="meta-label min-w-0 truncate">Recently added</h2>
+          <Link
+            to="/customer/search"
+            search={{ q: "", view: "list" }}
+            className="shrink-0 text-xs font-semibold text-primary"
+          >
             See all
           </Link>
         </div>
@@ -173,7 +176,7 @@ function CustomerHome() {
 
 function SkeletonRow() {
   return (
-    <div className="-mx-4 flex gap-3 overflow-x-hidden px-4">
+    <div className="flex gap-3 overflow-x-hidden px-4">
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="h-24 w-36 shrink-0 animate-pulse rounded-xl bg-muted" />
       ))}
