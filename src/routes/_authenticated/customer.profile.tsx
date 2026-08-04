@@ -89,10 +89,10 @@ function CustomerProfile() {
       </header>
       <div className="flex flex-col gap-4 p-4">
         <Card className="p-4">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">Email</p>
-          <p className="mt-1 text-sm font-medium">{user?.email}</p>
-          <p className="mt-3 text-xs uppercase tracking-wide text-muted-foreground">Account type</p>
-          <p className="mt-1 text-sm font-medium">Rider</p>
+          <p className="meta-label">Email</p>
+          <p className="mt-1 break-all text-sm font-semibold">{user?.email}</p>
+          <p className="meta-label mt-3">Account type</p>
+          <p className="mt-1 text-sm font-semibold">Rider</p>
         </Card>
 
         <Card className="p-4">
@@ -106,30 +106,31 @@ function CustomerProfile() {
           </form>
         </Card>
 
-        <Card className="flex items-center justify-between p-4">
-          <div>
-            <p className="text-sm font-medium">Stock alerts</p>
-            <p className="text-xs text-muted-foreground">New stock from favorite shops</p>
+        <Card className="flex items-center justify-between gap-3 p-4">
+          <div className="min-w-0">
+            <p className="text-sm font-semibold">Stock alerts</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">New stock from favorite shops</p>
           </div>
-          <Switch checked={notify} onCheckedChange={onToggleNotify} />
+          <Switch checked={notify} onCheckedChange={onToggleNotify} className="shrink-0" />
         </Card>
 
-        <Card className="p-4">
+        <div className="flex flex-col gap-2">
           <Button asChild variant="outline" className="w-full justify-start gap-2">
             <Link to="/notifications">
               <Bell className="h-4 w-4" />
               Notifications {unread > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-[10px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>}
             </Link>
           </Button>
-        </Card>
-
-        <Card className="p-4">
-          <Button variant="outline" className="w-full gap-2" onClick={onSendReset}>
+          <Button variant="outline" className="w-full justify-start gap-2" onClick={onSendReset}>
             <KeyRound className="h-4 w-4" /> Change password
           </Button>
-        </Card>
+        </div>
 
-        <Button variant="ghost" className="gap-2 text-destructive hover:text-destructive" onClick={onSignOut}>
+        <Button
+          variant="outline"
+          className="w-full justify-center gap-2 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
+          onClick={onSignOut}
+        >
           <LogOut className="h-4 w-4" /> Sign out
         </Button>
       </div>

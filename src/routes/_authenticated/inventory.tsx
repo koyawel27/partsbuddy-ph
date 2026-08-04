@@ -93,17 +93,18 @@ function Inventory() {
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search parts by name"
             className="pl-9" />
         </div>
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar -mx-1 mt-3 flex items-center gap-2 overflow-x-auto px-1 pb-1">
           {FILTERS.map((f) => (
             <button key={f} onClick={() => setFilter(f)}
+              aria-pressed={filter === f}
               className={cn(
-                "shrink-0 rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
                 filter === f ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card text-muted-foreground",
               )}>
               {FILTER_LABEL[f]}
             </button>
           ))}
-          <div className="ml-auto shrink-0">
+          <div className="ml-auto shrink-0 pr-1">
             <Select value={sort} onValueChange={(v) => setSort(v as Sort)}>
               <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
               <SelectContent>

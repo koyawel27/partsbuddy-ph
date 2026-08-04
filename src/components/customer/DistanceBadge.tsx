@@ -23,9 +23,20 @@ export function DistanceBadge({ km, className }: { km: number | null | undefined
       )}
     >
       <MapPin className="h-3 w-3 shrink-0" />
-      {km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`}
+      {formatDistance(km)}
     </span>
   );
+}
+
+/**
+ * Display formatting only — the underlying distance value is never altered.
+ * Anything that would round below 100 m reads as "Under 100 m" instead of "0 m".
+ */
+export function formatDistance(km: number) {
+  const metres = km * 1000;
+  if (metres < 100) return "Under 100 m";
+  if (km < 1) return `${Math.round(metres / 10) * 10} m`;
+  return `${km.toFixed(1)} km`;
 }
 
 /**

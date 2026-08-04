@@ -99,8 +99,10 @@
   --success: #287a4a;
   --success-soft: #e5f3ea;
   --success-foreground: #ffffff;
-  --warning: #b76e00;
-  --warning-soft: #fff3da;
+  /* Darkened so white text on --warning and --warning text on --warning-soft
+     both clear WCAG AA. */
+  --warning: #8a5200;
+  --warning-soft: #fdf0d8;
   --warning-foreground: #ffffff;
   --destructive: #b63b3b;
   --destructive-soft: #fbe9e9;
@@ -221,4 +223,16 @@
 @utility bottom-nav-safe {
   padding-bottom: env(safe-area-inset-bottom);
   height: calc(3.5rem + env(safe-area-inset-bottom));
+}
+
+/* Horizontal scrolling stays available to touch and keyboard; only the
+   native scrollbar chrome is hidden. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }

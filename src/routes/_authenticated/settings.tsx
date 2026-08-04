@@ -97,9 +97,9 @@ function Settings() {
     <AppShell title="Settings">
       <div className="space-y-5 px-4 py-4">
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">Profile</p>
-          <p className="mt-2 text-xs uppercase tracking-wide text-muted-foreground">Account type</p>
-          <p className="mt-1 text-sm font-medium">{profile?.role === "shop_owner" ? "Shop Owner" : "Rider"}</p>
+          <p className="meta-label">Profile</p>
+          <p className="meta-label mt-2">Account type</p>
+          <p className="mt-1 text-sm font-semibold">{profile?.role === "shop_owner" ? "Shop Owner" : "Rider"}</p>
           <form onSubmit={handleSubmit(saveName)} className="mt-3 space-y-3">
             <FormField label="Display name" htmlFor="fn" error={errors.full_name?.message}>
               <Input id="fn" {...register("full_name")} />
@@ -113,7 +113,7 @@ function Settings() {
 
         {profile?.role === "shop_owner" && (
           <Card className="p-4">
-            <p className="text-xs font-semibold uppercase text-muted-foreground">Shop</p>
+            <p className="meta-label">Shop</p>
             <div className="mt-3 space-y-2">
               <Button asChild variant="outline" className="w-full justify-start gap-2">
                 <Link to="/shop"><Store className="h-4 w-4" /> Edit shop profile</Link>
@@ -126,21 +126,21 @@ function Settings() {
         )}
 
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">Notifications</p>
+          <p className="meta-label">Notifications</p>
           <Button asChild variant="outline" className="mt-3 w-full justify-start gap-2">
             <Link to="/notifications"><Bell className="h-4 w-4" /> View notifications</Link>
           </Button>
-          <div className="mt-3 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Low stock alerts</p>
-              <p className="text-xs text-muted-foreground">Get notified when parts run low.</p>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-sm font-semibold">Low stock alerts</p>
+              <p className="mt-0.5 text-[13px] text-muted-foreground">Get notified when parts run low.</p>
             </div>
-            <Switch checked={notify} onCheckedChange={toggleNotify} />
+            <Switch checked={notify} onCheckedChange={toggleNotify} className="shrink-0" />
           </div>
         </Card>
 
         <Card className="p-4">
-          <p className="text-xs font-semibold uppercase text-muted-foreground">Account</p>
+          <p className="meta-label">Account</p>
           <div className="mt-3 space-y-2">
             <Button variant="outline" className="w-full justify-start gap-2" onClick={sendResetEmail}>
               <KeyRound className="h-4 w-4" /> Change password
@@ -148,14 +148,14 @@ function Settings() {
             <Button variant="outline" className="w-full justify-start gap-2" onClick={signOut}>
               <LogOut className="h-4 w-4" /> Log out
             </Button>
-            <Button variant="ghost" className="w-full justify-start gap-2 text-destructive hover:text-destructive"
+            <Button variant="outline" className="w-full justify-start gap-2 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
               onClick={() => setConfirmDelete(true)}>
               <Trash2 className="h-4 w-4" /> Delete account
             </Button>
           </div>
         </Card>
 
-        <p className="pt-4 text-center text-xs text-muted-foreground">PartsPH · v0.1.0</p>
+        <p className="text-center text-xs text-muted-foreground">PartsPH · v0.1.0</p>
       </div>
 
       <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
