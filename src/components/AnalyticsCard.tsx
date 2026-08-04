@@ -20,7 +20,7 @@ export function AnalyticsCard({
 }) {
   const bg =
     tone === "warning"
-      ? "bg-warning/15 text-warning-foreground"
+      ? "bg-warning-soft text-warning"
       : tone === "success"
         ? "bg-success/10 text-success"
         : tone === "muted"

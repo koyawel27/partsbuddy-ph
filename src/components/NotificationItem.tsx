@@ -7,7 +7,7 @@ import { useMarkNotification } from "@/hooks/useNotifications";
 function iconFor(type: NotificationType) {
   switch (type) {
     case "low_stock":
-      return { Icon: Bell, className: "bg-warning/20 text-warning-foreground" };
+      return { Icon: Bell, className: "bg-warning-soft text-warning" };
     case "new_stock":
       return { Icon: Box, className: "bg-success/10 text-success" };
     case "subscription":

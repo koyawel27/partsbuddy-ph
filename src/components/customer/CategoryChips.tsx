@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 export function CategoryChips({ active }: { active?: string }) {
   return (
     <div className="relative">
-      <div className="-mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex w-max gap-2 pr-8">
+      <div className="no-scrollbar -mx-4 overflow-x-auto overscroll-x-contain scroll-smooth px-4">
+        <div className="flex w-max gap-2 pr-10">
         {CATEGORIES.map((c) => {
           const isActive = active === c.value;
           return (
