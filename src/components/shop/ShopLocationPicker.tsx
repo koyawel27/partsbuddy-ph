@@ -3,6 +3,7 @@ import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.g
 import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Notice } from "@/components/Notice";
 
 export type Coords = { lat: number; lng: number };
 
@@ -35,9 +36,11 @@ export function ShopLocationPicker({
 }) {
   if (!API_KEY) {
     return (
-      <div className="rounded-xl border bg-muted p-4 text-sm text-muted-foreground">
-        Map is unavailable right now, so location can&apos;t be confirmed. Try again later.
-      </div>
+      <Notice
+        tone="warning"
+        title="Map unavailable"
+        description="Map is unavailable right now, so location can't be confirmed. Try again later."
+      />
     );
   }
   return (
@@ -104,13 +107,16 @@ function PickerInner({
         }}
       />
 
-      <Button type="button" variant="outline" className="h-10 w-full gap-2" onClick={useMyLocation} disabled={locating}>
+      <Button type="button" variant="outline" className="h-11 w-full gap-2" onClick={useMyLocation} disabled={locating}>
         {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
         Use my current location
       </Button>
-      {geoError && <p className="text-xs text-destructive">{geoError}</p>}
+      {geoError && <Notice tone="error" title="Location unavailable" description={geoError} />}
 
-      <div className="h-64 w-full overflow-hidden rounded-xl border">
+      <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-border">
+        <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-card/90 px-2.5 py-1 text-[12px] font-semibold text-foreground shadow-sm">
+          Tap or drag the pin
+        </span>
         <Map
           defaultCenter={center}
           defaultZoom={pin ? 16 : 12}
@@ -145,17 +151,23 @@ function PickerInner({
         </Map>
       </div>
 
-      <p className="text-xs text-muted-foreground">
+      <p className="text-[13px] leading-relaxed text-muted-foreground">
         Tap the map to place your shop pin, or drag it to fine-tune the exact spot.
       </p>
 
       {pin && (
-        <p className="text-[11px] text-muted-foreground">
-          Selected point: {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
-        </p>
+        <div className="rounded-xl border border-success/30 bg-success-soft p-3">
+          <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
+            <MapPin className="h-4 w-4 shrink-0 text-success" aria-hidden /> Location selected
+          </p>
+          {formatted && <p className="mt-1 break-words text-[13px] leading-relaxed text-muted-foreground">{formatted}</p>}
+          <p className="mt-1 text-[12px] text-muted-foreground">
+            {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
+          </p>
+        </div>
       )}
 
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2 min-[360px]:flex-row">
         {onCancel && (
           <Button type="button" variant="outline" className="h-11 flex-1" onClick={onCancel}>
             Cancel
@@ -290,9 +302,13 @@ function AddressSearch({
 
   return (
     <div className="space-y-2">
+      <label htmlFor="shop-address-search" className="block text-[13px] font-semibold text-foreground">
+        Search for your shop address
+      </label>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
+          id="shop-address-search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search your shop address"
@@ -302,18 +318,20 @@ function AddressSearch({
         {busy && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
       </div>
       {unsupported ? (
-        <p className="text-xs text-muted-foreground">
-          Search suggestions are unavailable. Place the pin manually or use your current location.
-        </p>
+        <Notice
+          tone="info"
+          title="Search suggestions unavailable"
+          description="Place the pin manually on the map or use your current location instead."
+        />
       ) : (
         items.length > 0 && (
-          <ul className="divide-y overflow-hidden rounded-xl border bg-card">
+          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm">
             {items.map((s) => (
               <li key={s.id}>
                 <button
                   type="button"
                   onClick={() => choose(s)}
-                  className="w-full px-3 py-2.5 text-left text-sm hover:bg-secondary"
+                  className="flex w-full min-h-11 items-center break-words px-3 py-3 text-left text-[14px] leading-relaxed transition-colors hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:bg-secondary"
                 >
                   {s.label}
                 </button>
