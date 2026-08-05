@@ -2,11 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2, ExternalLink, Copy, MapPinOff, MapPin, AlertTriangle } from "lucide-react";
+import { CheckCircle2, Clock, Copy, ExternalLink, Image as ImageIcon, Loader2, MapPin, MapPinOff, PauseCircle, Phone, Store } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { FormField } from "@/components/FormField";
+import { FormSection } from "@/components/FormSection";
+import { Notice } from "@/components/Notice";
+import { OperatingHoursEditor } from "@/components/shop/OperatingHoursEditor";
 import { PhotoUploader, type PhotoItem } from "@/components/PhotoUploader";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,7 +23,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } from "@/components/shop/ShopLocationPicker";
 
-import { shopStep1Schema, DAYS, DAY_LABELS, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
+import { shopStep1Schema, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { useSession } from "@/hooks/useAuth";
 import { getSignedUrl, uploadUserFile } from "@/lib/storage";
@@ -121,77 +124,113 @@ function ShopEditor() {
     }
   }
 
+  const linkPreview = publicShopUrl.replace(/^https?:\/\//, "");
+
   return (
     <AppShell title="Shop profile" showBack bottomNav>
       {isLoading ? (
-        <div className="space-y-3 p-4"><Skeleton className="h-40" /><Skeleton className="h-40" /></div>
+        <div className="space-y-3 p-4"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" /></div>
       ) : (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 px-4 py-4">
-          <section id="location" className="scroll-mt-20 rounded-xl border bg-card p-3">
-            <div className="flex items-start gap-3">
-              {coords ? (
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-success" />
-              ) : (
-                <MapPinOff className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">
-                  {coords ? "Shop location confirmed" : "Shop location not confirmed"}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {coords
-                    ? confirmedAddress
-                    : "Confirm your location so Riders can see your shop on the map and get accurate distance results."}
-                </p>
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-4 py-4">
+          <FormSection
+            title="Shop status"
+            icon={<Store className="h-4 w-4" />}
+            description="Turn this off to temporarily hide your shop from Riders. It does not change your operating hours."
+          >
+            <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background p-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {isActive ? (
+                  <CheckCircle2 className="h-4.5 w-4.5 shrink-0 text-success" aria-hidden />
+                ) : (
+                  <PauseCircle className="h-4.5 w-4.5 shrink-0 text-warning" aria-hidden />
+                )}
+                <div className="min-w-0">
+                  <p className="text-[15px] font-semibold">{isActive ? "Open" : "Temporarily closed"}</p>
+                  <p className="text-[13px] leading-relaxed text-muted-foreground">
+                    {isActive ? "Your shop is visible to Riders." : "Your shop is hidden from Riders."}
+                  </p>
+                </div>
               </div>
+              <Switch checked={isActive} onCheckedChange={setIsActive} aria-label="Shop open" />
             </div>
+          </FormSection>
+
+          <FormSection title="Shop identity" icon={<ImageIcon className="h-4 w-4" />}>
+            <FormField label="Shop logo">
+              <PhotoUploader photos={logo} onChange={setLogo} max={1} variant="logo" />
+            </FormField>
+            <FormField label="Shop name" htmlFor="name" required error={errors.name?.message}>
+              <Input id="name" className="h-12" {...register("name")} />
+            </FormField>
+            <FormField label="Description" htmlFor="description" hint="Max 500 characters.">
+              <Textarea id="description" rows={3} {...register("description")} />
+            </FormField>
+          </FormSection>
+
+          <FormSection id="location" title="Location" icon={<MapPin className="h-4 w-4" />}>
+            {coords ? (
+              <Notice
+                tone="success"
+                title="Shop location confirmed"
+                description={confirmedAddress || "Riders can see your shop on the map."}
+              />
+            ) : (
+              <Notice
+                tone="warning"
+                title="Shop location not confirmed"
+                description="Confirm your location so Riders can see your shop on the map and get accurate distance results."
+              />
+            )}
 
             {addressChanged && (
-              <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-2.5">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                <p className="text-xs">The address changed. Confirm the new map location before saving.</p>
-              </div>
+              <Notice
+                tone="warning"
+                title="Address changed"
+                description="Confirm the new map location before saving, otherwise your pin will not match your address."
+              />
             )}
 
             {coords && !pickerOpen && (
               <>
-                <ShopLocationPreview coords={coords} className="mt-3 h-40 w-full overflow-hidden rounded-xl border" />
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <ShopLocationPreview coords={coords} className="h-40 w-full overflow-hidden rounded-xl border border-border" />
+                <p className="text-[12px] text-muted-foreground">
                   Map point: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
                 </p>
               </>
             )}
 
             {pickerOpen ? (
-              <div className="mt-3">
-                <ShopLocationPicker
-                  initial={coords}
-                  addressHint={addressValue}
-                  onCancel={() => setPickerOpen(false)}
-                  onConfirm={({ lat, lng, formattedAddress }) => {
-                    if (!isValidCoords(lat, lng)) {
-                      toast.error("That location is not valid. Try again.");
-                      return;
-                    }
-                    setCoords({ lat, lng });
-                    const addr = formattedAddress ?? addressValue;
-                    if (formattedAddress) setValue("address", formattedAddress, { shouldValidate: true });
-                    setConfirmedAddress(addr);
-                    setPickerOpen(false);
-                    toast.success("Location confirmed — save your changes to publish it.");
-                  }}
-                />
-              </div>
+              <ShopLocationPicker
+                initial={coords}
+                addressHint={addressValue}
+                onCancel={() => setPickerOpen(false)}
+                onConfirm={({ lat, lng, formattedAddress }) => {
+                  if (!isValidCoords(lat, lng)) {
+                    toast.error("That location is not valid. Try again.");
+                    return;
+                  }
+                  setCoords({ lat, lng });
+                  const addr = formattedAddress ?? addressValue;
+                  if (formattedAddress) setValue("address", formattedAddress, { shouldValidate: true });
+                  setConfirmedAddress(addr);
+                  setPickerOpen(false);
+                  toast.success("Location confirmed — save your changes to publish it.");
+                }}
+              />
             ) : (
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <Button type="button" variant={coords ? "outline" : "default"} size="sm" className="h-9"
+              <div className="space-y-2">
+                <Button type="button" variant={coords ? "outline" : "default"} className="h-11 w-full gap-1.5"
                   onClick={() => setPickerOpen(true)}>
+                  <MapPin className="h-4 w-4" />
                   {coords ? "Edit location" : "Confirm shop location"}
                 </Button>
                 {coords && (
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <Button type="button" variant="outline" size="sm" className="h-9">Remove location</Button>
+                      <Button type="button" variant="ghost" size="sm"
+                        className="h-10 w-full gap-1.5 text-destructive hover:bg-destructive-soft hover:text-destructive">
+                        <MapPinOff className="h-3.5 w-3.5" /> Remove location
+                      </Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                       <AlertDialogHeader>
@@ -218,72 +257,40 @@ function ShopEditor() {
                 )}
               </div>
             )}
-          </section>
+          </FormSection>
 
-          <div className="flex items-center justify-between rounded-xl border bg-card p-3">
-            <div>
-              <p className="text-sm font-medium">Shop status</p>
-              <p className="text-xs text-muted-foreground">{isActive ? "Open" : "Temporarily closed"}</p>
-            </div>
-            <Switch checked={isActive} onCheckedChange={setIsActive} />
-          </div>
+          <FormSection title="Contact details" icon={<Phone className="h-4 w-4" />}>
+            <FormField label="Address" htmlFor="address" required error={errors.address?.message}
+              hint="Street, barangay, city.">
+              <Textarea id="address" rows={3} {...register("address")} />
+            </FormField>
+            <FormField label="Phone" htmlFor="phone" required error={errors.phone?.message}
+              hint="Philippine mobile format: 09XXXXXXXXX or +639XXXXXXXXX.">
+              <Input id="phone" inputMode="tel" className="h-12" {...register("phone")} />
+            </FormField>
+            <FormField label="Viber number" htmlFor="viber" error={errors.viber_number?.message}
+              hint="Optional. Riders can message you on Viber.">
+              <Input id="viber" inputMode="tel" className="h-12" {...register("viber_number")} />
+            </FormField>
+          </FormSection>
 
-          <FormField label="Shop logo">
-            <PhotoUploader photos={logo} onChange={setLogo} max={1} />
-          </FormField>
-          <FormField label="Shop name" htmlFor="name" required error={errors.name?.message}>
-            <Input id="name" {...register("name")} />
-          </FormField>
-          <FormField label="Description" htmlFor="description">
-            <Textarea id="description" rows={3} {...register("description")} />
-          </FormField>
-          <FormField label="Address" htmlFor="address" required error={errors.address?.message}>
-            <Textarea id="address" rows={2} {...register("address")} />
-          </FormField>
-          <FormField label="Phone" htmlFor="phone" required error={errors.phone?.message} hint="09XX or +639XX">
-            <Input id="phone" inputMode="tel" {...register("phone")} />
-          </FormField>
-          <FormField label="Viber number" htmlFor="viber" error={errors.viber_number?.message}>
-            <Input id="viber" inputMode="tel" {...register("viber_number")} />
-          </FormField>
-
-          <div>
-            <p className="mb-2 text-sm font-medium">Operating hours</p>
-            <div className="space-y-2">
-              {DAYS.map((d) => (
-                <div key={d} className="flex items-center gap-3 rounded-lg border p-2.5">
-                  <span className="w-10 text-sm font-medium">{DAY_LABELS[d]}</span>
-                  {hours[d].closed ? (
-                    <span className="flex-1 text-sm text-muted-foreground">Closed</span>
-                  ) : (
-                    <div className="flex flex-1 items-center gap-1.5">
-                      <Input type="time" value={hours[d].open}
-                        onChange={(e) => setHours({ ...hours, [d]: { ...hours[d], open: e.target.value } })}
-                        className="h-9 text-sm" />
-                      <span className="text-xs text-muted-foreground">to</span>
-                      <Input type="time" value={hours[d].close}
-                        onChange={(e) => setHours({ ...hours, [d]: { ...hours[d], close: e.target.value } })}
-                        className="h-9 text-sm" />
-                    </div>
-                  )}
-                  <Switch checked={!hours[d].closed}
-                    onCheckedChange={(v) => setHours({ ...hours, [d]: { ...hours[d], closed: !v } })}
-                    aria-label="Open" />
-                </div>
-              ))}
-            </div>
-          </div>
+          <FormSection title="Operating hours" icon={<Clock className="h-4 w-4" />}
+            description="Turn a day off to mark it closed.">
+            <OperatingHoursEditor hours={hours} onChange={setHours} />
+          </FormSection>
 
           {shop && (
-            <div className="rounded-xl border bg-secondary/50 p-3">
-              <p className="text-xs font-medium text-muted-foreground">Public shop link</p>
-              <p className="mt-1 break-all text-sm font-medium">{publicShopUrl}</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
+            <FormSection title="Public shop link" icon={<ExternalLink className="h-4 w-4" />}
+              description="Share this with Riders and customers.">
+              <p className="truncate rounded-xl border border-border bg-secondary/60 px-3 py-2.5 text-[13px] font-medium text-foreground"
+                title={publicShopUrl}>
+                {linkPreview}
+              </p>
+              <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2">
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
-                  className="h-9 gap-1.5"
+                  className="h-11 gap-1.5"
                   onClick={async () => {
                     try {
                       await navigator.clipboard.writeText(publicShopUrl);
@@ -293,21 +300,23 @@ function ShopEditor() {
                     }
                   }}
                 >
-                  <Copy className="h-3.5 w-3.5" /> Copy link
+                  <Copy className="h-4 w-4" /> Copy link
                 </Button>
-                <Button asChild type="button" variant="outline" size="sm" className="h-9 gap-1.5">
+                <Button asChild type="button" variant="outline" className="h-11 gap-1.5">
                   <a href={publicShopUrl} target="_blank" rel="noreferrer">
-                    <ExternalLink className="h-3.5 w-3.5" /> Open public shop
+                    <ExternalLink className="h-4 w-4" /> Open public shop
                   </a>
                 </Button>
               </div>
-            </div>
+            </FormSection>
           )}
 
-          <Button type="submit" size="lg" className="h-12 w-full" disabled={upsert.isPending}>
-            {upsert.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save changes
-          </Button>
+          <div className="pt-1">
+            <Button type="submit" size="lg" className="h-12 w-full" disabled={upsert.isPending}>
+              {upsert.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+              Save changes
+            </Button>
+          </div>
         </form>
       )}
     </AppShell>
