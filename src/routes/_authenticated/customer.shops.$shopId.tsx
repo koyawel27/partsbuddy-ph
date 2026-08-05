@@ -78,23 +78,27 @@ function ShopProfile() {
 
   return (
     <div className="flex flex-col pb-6">
-      <div className="relative h-32 bg-gradient-to-br from-primary to-primary/60">
+      <div className="relative z-0 h-32 overflow-visible bg-primary">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-primary to-primary/60"
+        />
         <button
           onClick={() => router.history.back()}
-          className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/30 text-white backdrop-blur"
+          className="absolute left-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/30 text-white backdrop-blur"
           aria-label="Back"
         >
           <ChevronLeft className="h-5 w-5" />
         </button>
-        <div className="absolute right-3 top-3">
+        <div className="absolute right-3 top-3 z-10">
           <FavoriteButton shopId={shop.id} className="bg-white/95" />
         </div>
       </div>
-      <div className="-mt-10 px-4">
+      <div className="relative z-20 -mt-10 px-4">
         <div className="flex items-end gap-3">
-          <div className="h-20 w-20 overflow-hidden rounded-2xl border-4 border-background bg-card">
+          <div className="relative z-20 grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border-4 border-background bg-card shadow-sm">
             {shop.logo_url ? (
-              <SignedImage bucket="shop-logos" path={shop.logo_url} alt={shop.name} className="h-full w-full object-cover" />
+              <SignedImage bucket="shop-logos" path={shop.logo_url} alt={shop.name} className="h-full w-full object-contain" />
             ) : (
               <div className="grid h-full w-full place-items-center bg-secondary text-muted-foreground">
                 <Store className="h-6 w-6" />
@@ -102,15 +106,15 @@ function ShopProfile() {
             )}
           </div>
         </div>
-        <div className="mt-3">
+        <div className="mt-4">
           <div className="flex items-center gap-2">
             <h1 className="text-xl font-bold">{shop.name}</h1>
             {shop.is_verified && <CheckCircle2 className="h-4 w-4 text-primary" />}
           </div>
-          {shop.description && <p className="mt-1 text-sm text-muted-foreground">{shop.description}</p>}
+          {shop.description && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{shop.description}</p>}
         </div>
 
-        <Card className="mt-4 space-y-2 p-4 text-sm">
+        <Card className="mt-5 space-y-2 p-4 text-sm">
           <div className="flex items-start gap-2">
             <MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />
             <span>{shop.address}</span>
