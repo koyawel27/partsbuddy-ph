@@ -75,8 +75,8 @@ function Dashboard() {
 
   return (
     <AppShell alertCount={alertCount}>
-      <header className="bg-primary px-4 pb-8 pt-6 text-primary-foreground">
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+      <header className="bg-primary px-4 pb-12 pt-6 text-primary-foreground">
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 sm:gap-3">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary-foreground/15 ring-1 ring-primary-foreground/25">
             {logo ? (
               <img src={logo} alt="" className="h-full w-full object-cover" />
@@ -106,7 +106,7 @@ function Dashboard() {
         </div>
       </header>
 
-      <section className="-mt-5 px-4">
+      <section className="-mt-4 px-4">
         <div className="grid grid-cols-2 gap-2.5">
           <StatCard label="Parts" value={stats.total} icon={Box} />
           <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
