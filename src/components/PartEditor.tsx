@@ -219,16 +219,18 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
           <FormField label="Condition" required>
             <RadioGroup value={condition}
               onValueChange={(v) => setValue("condition", v as PartFormValues["condition"])}
-              className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
+              className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3">
               {(["new", "used", "refurbished"] as const).map((c) => (
                 <Label key={c} htmlFor={`c-${c}`}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border p-3 text-[14px] font-semibold capitalize transition-colors ${
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-3 text-[14px] font-semibold capitalize transition-colors ${
+                    c === "refurbished" ? "col-span-2 min-[380px]:col-span-1" : ""
+                  } ${
                     condition === c
                       ? "border-primary bg-primary-soft text-primary"
                       : "border-border bg-background text-foreground hover:border-primary/40"
                   }`}>
-                  <RadioGroupItem id={`c-${c}`} value={c} />
-                  <span className="min-w-0 truncate">{c}</span>
+                  <RadioGroupItem id={`c-${c}`} value={c} className="shrink-0" />
+                  <span className="min-w-0 whitespace-nowrap">{c}</span>
                 </Label>
               ))}
             </RadioGroup>
