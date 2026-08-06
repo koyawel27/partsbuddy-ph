@@ -39,11 +39,12 @@ export function NotificationItem({ n }: { n: NotificationRow }) {
 
   function onClick() {
     if (!n.is_read) mark.mutate({ id: n.id, isRead: true });
-    const meta = n.metadata as { part_id?: string; shop_id?: string };
-    if (n.type === "low_stock" && meta.part_id) {
-      navigate({ to: "/parts/$id", params: { id: meta.part_id } });
-    } else if (n.type === "new_stock" && meta.part_id) {
-      navigate({ to: "/customer/parts/$partId", params: { partId: meta.part_id } });
+    const meta = (n.metadata ?? {}) as { part_id?: unknown };
+    const partId = typeof meta.part_id === "string" && meta.part_id ? meta.part_id : null;
+    if (n.type === "low_stock" && partId) {
+      navigate({ to: "/parts/$id", params: { id: partId } });
+    } else if (n.type === "new_stock" && partId) {
+      navigate({ to: "/customer/parts/$partId", params: { partId } });
     } else if (n.type === "subscription") {
       navigate({ to: "/pricing" });
     }
