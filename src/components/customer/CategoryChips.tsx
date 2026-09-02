@@ -13,7 +13,7 @@ export function CategoryChips({ active }: { active?: string }) {
             <Link
               key={c.value}
               to="/customer/search"
-              search={{ q: "", category: c.value, view: "list" }}
+              search={{ q: "", category: c.value, view: "list", radius: 25, sort: "nearest" }}
               className={cn(
                 "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
                 isActive

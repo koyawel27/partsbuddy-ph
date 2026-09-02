@@ -52,7 +52,7 @@ function CustomerHome() {
         <div className="mt-3">
           <Link
             to="/customer/search"
-            search={{ q: "", view: "list" }}
+            search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
             aria-label="Open search"
             className="block"
           >
@@ -137,7 +137,7 @@ function CustomerHome() {
           <h2 className="meta-label min-w-0 truncate">Recently added</h2>
           <Link
             to="/customer/search"
-            search={{ q: "", view: "list" }}
+            search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
             className="shrink-0 text-xs font-semibold text-primary"
           >
             See all

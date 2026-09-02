@@ -52,7 +52,7 @@ function MapPage() {
       <MapView pins={pins} userLocation={loc.location} />
       <div className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2">
         <Button asChild variant="secondary" size="sm" className="pointer-events-auto shadow-lg">
-          <Link to="/customer/search" search={{ q: "", view: "list" }}>Back to list</Link>
+          <Link to="/customer/search" search={{ q: "", view: "list", radius: 25, sort: "nearest" }}>Back to list</Link>
         </Button>
       </div>
     </div>
