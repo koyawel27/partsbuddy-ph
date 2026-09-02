@@ -323,8 +323,6 @@ function SignUpForm() {
           <GoogleBlock />
         </>
       )}
-      {/* getValues used only to preserve fields on error via RHF defaults; suppress unused warning */}
-      <span className="hidden">{JSON.stringify(getValues())}</span>
     </form>
   );
 }
