@@ -213,7 +213,7 @@ function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [confirmSent, setConfirmSent] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors }, setValue, watch, getValues } = useForm({
+  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { role: undefined as unknown as "shop_owner" | "customer" },
   });
@@ -257,11 +257,9 @@ function SignUpForm() {
     return <ConfirmEmailPanel email={confirmSent} onBack={() => setConfirmSent(null)} />;
   }
 
-  const submitLabel = useMemo(() => {
-    if (role === "shop_owner") return "Create Shop Owner Account";
-    if (role === "customer") return "Create Rider Account";
-    return "Create account";
-  }, [role]);
+  let submitLabel = "Create account";
+  if (role === "shop_owner") submitLabel = "Create Shop Owner Account";
+  if (role === "customer") submitLabel = "Create Rider Account";
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -315,7 +313,7 @@ function SignUpForm() {
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitLabel}
       </Button>
-      {role !== "shop_owner" && (
+      {role === "customer" && (
         <>
           <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="h-px flex-1 bg-border" />

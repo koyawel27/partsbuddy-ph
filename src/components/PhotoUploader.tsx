@@ -151,6 +151,14 @@ export function PhotoUploader({
           </button>
         )}
       </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/jpeg,image/png,image/webp"
+        multiple
+        hidden
+        onChange={(e) => pick(e.target.files)}
+      />
       {error && <p className="mt-2 text-[13px] font-medium text-destructive">{error}</p>}
       <p className="mt-2 text-[13px] leading-relaxed text-muted-foreground">
         Up to {max} photos. JPEG, PNG or WebP, 5MB each. The first photo is used as the main listing image.
