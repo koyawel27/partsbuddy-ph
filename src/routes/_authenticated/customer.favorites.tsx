@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Heart, Search } from "lucide-react";
 import { ShopCard } from "@/components/customer/ShopCard";
-import { EmptyState } from "@/components/EmptyState";
+import { Button } from "@/components/ui/button";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useUserLocation } from "@/hooks/useUserLocation";
 
@@ -35,25 +35,57 @@ function FavoritesPage() {
   const loc = useUserLocation();
 
   return (
-    <div className="flex flex-col">
-      <header className="border-b border-border bg-card px-4 py-4">
-        <h1 className="text-xl font-bold">Saved shops</h1>
+    <div className="flex flex-col pb-6">
+      <header className="border-b border-border bg-card px-4 pb-4 pt-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Your shortlist</p>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight">Saved shops</h1>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              Keep useful motorcycle parts shops close at hand.
+            </p>
+          </div>
+          {data && data.length > 0 && (
+            <span className="shrink-0 text-[11px] font-bold text-muted-foreground">
+              {data.length} saved
+            </span>
+          )}
+        </div>
       </header>
-      <div className="p-4">
+
+      <div className="px-4 py-4">
         {isLoading ? (
-          <div className="flex flex-col gap-3">
+          <div className="border-y border-border">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="h-20 animate-pulse rounded-xl bg-muted" />
+              <div
+                key={i}
+                className="h-[76px] animate-pulse border-b border-border bg-muted/60 last:border-b-0"
+              />
             ))}
           </div>
         ) : !data || data.length === 0 ? (
-          <EmptyState
-            icon={<Heart className="h-8 w-8" />}
-            title="No saved shops yet"
-            description="Tap the heart on any shop to save it here."
-          />
+          <div className="flex min-h-[340px] flex-col items-center justify-center px-5 text-center">
+            <div className="relative grid h-20 w-20 place-items-center">
+              <span aria-hidden className="absolute inset-0 rounded-full border border-primary/15" />
+              <span aria-hidden className="absolute inset-3 rounded-full bg-primary-soft" />
+              <Heart className="relative h-7 w-7 text-primary" />
+            </div>
+            <h2 className="mt-5 text-[18px] font-extrabold">No saved shops yet</h2>
+            <p className="mt-2 max-w-[290px] text-[13px] leading-relaxed text-muted-foreground">
+              Save shops you want to compare, revisit, or check for new motorcycle parts later.
+            </p>
+            <Button asChild className="mt-5 min-h-11 rounded-lg px-5">
+              <Link
+                to="/customer/search"
+                search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
+              >
+                <Search className="h-4 w-4" />
+                Find parts
+              </Link>
+            </Button>
+          </div>
         ) : (
-          <div className="flex flex-col gap-3">
+          <div className="border-t border-border">
             {data.map((f) => {
               const km =
                 loc.location && f.shops.latitude != null && f.shops.longitude != null

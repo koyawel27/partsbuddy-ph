@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Filter, LayoutList, MapPin } from "lucide-react";
+import { Filter, LayoutList, MapPin, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 import { SearchBar } from "@/components/customer/SearchBar";
 import { PartListCard } from "@/components/customer/PartListCard";
@@ -119,9 +119,11 @@ function SearchPage() {
     ? (CATEGORIES.find((c) => c.value === search.category)?.label ?? "Category")
     : "Category";
 
+  const activeFilterCount = Number(!!search.category) + Number(!!search.condition);
+
   return (
     <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
-      <div className="sticky top-0 z-20 space-y-3 border-b border-border bg-card px-4 pb-3 pt-3">
+      <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur-md">
         <SearchBar
           ref={inputRef}
           value={term}
@@ -131,16 +133,59 @@ function SearchPage() {
           }}
           loading={query.isFetching}
         />
-        <div className="grid grid-cols-3 gap-2">
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+              Filters
+            </p>
+            {activeFilterCount > 0 && (
+              <span className="text-[10px] font-bold text-primary">
+                {activeFilterCount} active
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => updateSearch({ view: "list" })}
+              aria-pressed={search.view === "list"}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 border-b-2 px-1 text-[11px] font-bold transition-colors",
+                search.view === "list"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground",
+              )}
+            >
+              <LayoutList className="h-3.5 w-3.5" /> List
+            </button>
+            <button
+              type="button"
+              onClick={() => updateSearch({ view: "map" })}
+              aria-pressed={search.view === "map"}
+              className={cn(
+                "inline-flex min-h-9 items-center gap-1.5 border-b-2 px-1 text-[11px] font-bold transition-colors",
+                search.view === "map"
+                  ? "border-primary text-primary"
+                  : "border-transparent text-muted-foreground",
+              )}
+            >
+              <MapPin className="h-3.5 w-3.5" /> Map
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-2 grid grid-cols-2 gap-2">
           <Select
             value={search.category ?? "__all"}
             onValueChange={(v) => updateSearch({ category: v === "__all" ? undefined : v })}
           >
             <SelectTrigger
               aria-label="Filter by category"
-              className="h-9 w-full min-w-0 rounded-full px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-10 w-full min-w-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
             >
-              <Filter className="h-3.5 w-3.5 shrink-0" />
+              <Filter className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 truncate text-left">{categoryLabel}</span>
             </SelectTrigger>
             <SelectContent>
@@ -150,13 +195,14 @@ function SearchPage() {
               ))}
             </SelectContent>
           </Select>
+
           <Select
             value={search.condition ?? "__any"}
             onValueChange={(v) => updateSearch({ condition: v === "__any" ? undefined : v })}
           >
             <SelectTrigger
               aria-label="Filter by condition"
-              className="h-9 w-full min-w-0 rounded-full px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-10 w-full min-w-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
             >
               <span className="min-w-0 flex-1 truncate text-left">
                 {search.condition ? (CONDITION_LABEL[search.condition] ?? search.condition) : "Condition"}
@@ -169,10 +215,13 @@ function SearchPage() {
               <SelectItem value="refurbished">Refurbished</SelectItem>
             </SelectContent>
           </Select>
+        </div>
+
+        <div className="mt-2 flex items-center gap-3">
           <Select value={sortBy} onValueChange={(v) => updateSearch({ sort: v as z.infer<typeof searchSchema>["sort"] })}>
             <SelectTrigger
               aria-label="Sort results"
-              className="h-9 w-full min-w-0 rounded-full px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-10 w-[132px] shrink-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
             >
               <span className="min-w-0 flex-1 truncate text-left">{SORT_LABEL[sortBy] ?? "Sort"}</span>
             </SelectTrigger>
@@ -183,10 +232,9 @@ function SearchPage() {
               <SelectItem value="price_desc">Price: High → Low</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
+
           <div
-            className="no-scrollbar -mx-1 flex max-w-full gap-1 overflow-x-auto px-1"
+            className="no-scrollbar flex min-w-0 flex-1 gap-3 overflow-x-auto"
             role="group"
             aria-label="Search radius"
           >
@@ -197,37 +245,15 @@ function SearchPage() {
                 aria-pressed={search.radius === r}
                 onClick={() => updateSearch({ radius: r })}
                 className={cn(
-                  "shrink-0 rounded-full px-2.5 py-1.5 text-[11px] font-semibold transition-colors",
-                  search.radius === r ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground",
+                  "min-h-10 shrink-0 border-b-2 px-0.5 text-[11px] font-bold transition-colors",
+                  search.radius === r
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 {r} km
               </button>
             ))}
-          </div>
-          <div className="flex shrink-0 gap-1 rounded-full bg-secondary p-0.5">
-            <button
-              type="button"
-              onClick={() => updateSearch({ view: "list" })}
-              aria-pressed={search.view === "list"}
-              className={cn(
-                "flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold",
-                search.view === "list" ? "bg-card text-foreground shadow" : "text-muted-foreground",
-              )}
-            >
-              <LayoutList className="h-3.5 w-3.5 shrink-0" /> List
-            </button>
-            <button
-              type="button"
-              onClick={() => updateSearch({ view: "map" })}
-              aria-pressed={search.view === "map"}
-              className={cn(
-                "flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold",
-                search.view === "map" ? "bg-card text-foreground shadow" : "text-muted-foreground",
-              )}
-            >
-              <MapPin className="h-3.5 w-3.5 shrink-0" /> Map
-            </button>
           </div>
         </div>
       </div>
@@ -238,63 +264,71 @@ function SearchPage() {
         </div>
       ) : (
         <div className="px-4 pb-4 pt-4">
-          <p className="text-xs font-medium text-foreground">
-            {query.isLoading
-              ? "Searching..."
-              : distanceVerified
-                ? `${rows.length} part${rows.length === 1 ? "" : "s"} found within ${search.radius}km`
-                : `${rows.length} available part${rows.length === 1 ? "" : "s"} found`}
-          </p>
-          {!query.isLoading && rows.length > 0 && !distanceVerified && (
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
-              {loc.hasLocation
-                ? "Some shops have not confirmed their location, so distance cannot be verified."
-                : "Distance cannot be verified until you enable location."}
-            </p>
-          )}
-          <div className="mt-4">
-          {query.isLoading ? (
-            <div className="flex flex-col gap-3">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />
-              ))}
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <p className="text-[13px] font-bold text-foreground">
+                {query.isLoading
+                  ? "Searching..."
+                  : distanceVerified
+                    ? `${rows.length} part${rows.length === 1 ? "" : "s"} within ${search.radius} km`
+                    : `${rows.length} available part${rows.length === 1 ? "" : "s"}`}
+              </p>
+              {!query.isLoading && rows.length > 0 && !distanceVerified && (
+                <p className="mt-1 max-w-[340px] text-[11px] leading-relaxed text-muted-foreground">
+                  {loc.hasLocation
+                    ? "Some shops have not confirmed their location, so distance cannot be verified."
+                    : "Enable location to verify distance."}
+                </p>
+              )}
             </div>
-          ) : rows.length === 0 ? (
-            <EmptyState
-              title="No parts found"
-              description="Try a broader search or increase your radius."
-            />
-          ) : (
-            <>
-              <div className="flex flex-col gap-3">
-                {rows.map((r) => (
-                  <PartListCard
-                    key={r.part_id}
-                    partId={r.part_id}
-                    name={r.part_name}
-                    brand={r.part_brand}
-                    category={r.part_category}
-                    price={r.part_price}
-                    photoPath={r.part_photo_urls[0]}
-                    shopName={r.shop_name}
-                    distanceKm={r.distance_km}
-                    condition={r.part_condition}
-                    isFeatured={r.is_featured}
+          </div>
+
+          <div className="mt-3">
+            {query.isLoading ? (
+              <div className="border-y border-border">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-[116px] animate-pulse border-b border-border bg-muted/60 last:border-b-0"
                   />
                 ))}
               </div>
-              {query.hasNextPage && (
-                <Button
-                  onClick={() => query.fetchNextPage()}
-                  disabled={query.isFetchingNextPage}
-                  variant="outline"
-                  className="mt-4 w-full"
-                >
-                  {query.isFetchingNextPage ? "Loading..." : "Load more"}
-                </Button>
-              )}
-            </>
-          )}
+            ) : rows.length === 0 ? (
+              <EmptyState
+                title="No parts found"
+                description="Try a broader search or increase your radius."
+              />
+            ) : (
+              <>
+                <div className="flex flex-col divide-y divide-border border-y border-border">
+                  {rows.map((r) => (
+                    <PartListCard
+                      key={r.part_id}
+                      partId={r.part_id}
+                      name={r.part_name}
+                      brand={r.part_brand}
+                      category={r.part_category}
+                      price={r.part_price}
+                      photoPath={r.part_photo_urls[0]}
+                      shopName={r.shop_name}
+                      distanceKm={r.distance_km}
+                      condition={r.part_condition}
+                      isFeatured={r.is_featured}
+                    />
+                  ))}
+                </div>
+                {query.hasNextPage && (
+                  <Button
+                    onClick={() => query.fetchNextPage()}
+                    disabled={query.isFetchingNextPage}
+                    variant="outline"
+                    className="mt-4 w-full rounded-lg"
+                  >
+                    {query.isFetchingNextPage ? "Loading..." : "Load more"}
+                  </Button>
+                )}
+              </>
+            )}
           </div>
         </div>
       )}
