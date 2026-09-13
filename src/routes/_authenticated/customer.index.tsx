@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MapPin, RefreshCw, Search } from "lucide-react";
+import { Bike, MapPin, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SearchBar } from "@/components/customer/SearchBar";
 import { CategoryChips } from "@/components/customer/CategoryChips";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { PartListCard } from "@/components/customer/PartListCard";
@@ -35,110 +34,183 @@ function CustomerHome() {
     recent.refetch();
   }
 
+  const discoveryLabel = shops.isLoading
+    ? "Checking nearby inventory"
+    : shops.data && shops.data.length > 0
+      ? `${shops.data.length} shop${shops.data.length === 1 ? "" : "s"} showing available parts`
+      : "No nearby shop inventory found yet";
+
   return (
-    <div className="flex flex-col gap-5 pb-6">
-      <header className="bg-primary px-4 pb-5 pt-5 text-primary-foreground">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/80">
-          <MapPin className="h-3.5 w-3.5 shrink-0" />
-          <span className="truncate">
-            {loc.hasLocation
-              ? "Near you"
-              : loc.status === "prompting"
-                ? "Detecting location..."
-                : "Location not set"}
-          </span>
-        </div>
-        <h1 className="mt-1.5 text-[22px] font-bold leading-tight tracking-tight">Find parts near you</h1>
-        <div className="mt-3">
-          <Link
-            to="/customer/search"
-            search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
-            aria-label="Open search"
-            className="block"
-          >
-            <SearchBar value="" onChange={() => {}} placeholder="Search parts, brands, or models..." />
-          </Link>
+    <div className="flex flex-col pb-7">
+      <header className="relative overflow-hidden bg-primary px-4 pb-12 pt-5 text-primary-foreground">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle_at_center,currentColor_1px,transparent_1px)] [background-size:18px_18px]"
+        />
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -right-16 top-10 h-44 w-44 rounded-full border border-white/10"
+        />
+
+        <div className="relative">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/10">
+                <Bike className="h-[18px] w-[18px]" />
+              </span>
+              <div>
+                <p className="text-[15px] font-extrabold leading-none tracking-tight">PartsPH</p>
+                <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.18em] text-primary-foreground/60">
+                  Rider parts finder
+                </p>
+              </div>
+            </div>
+
+            <div className="flex min-w-0 max-w-[48%] items-center gap-1.5 text-[11px] font-semibold text-primary-foreground/80">
+              <MapPin className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">
+                {loc.hasLocation
+                  ? "Near you"
+                  : loc.status === "prompting"
+                    ? "Detecting..."
+                    : "Location not set"}
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-7 border-l-2 border-primary-foreground/30 pl-3">
+            <h1 className="max-w-[330px] text-[27px] font-extrabold leading-[1.08] tracking-[-0.025em]">
+              What part are you looking for?
+            </h1>
+            <p className="mt-2 max-w-[340px] text-[13px] leading-relaxed text-primary-foreground/70">
+              Search available motorcycle parts from nearby local shops.
+            </p>
+          </div>
+
+          <div className="mt-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary-foreground/60">
+            <span className="h-px w-5 bg-primary-foreground/25" />
+            <span>{discoveryLabel}</span>
+          </div>
         </div>
       </header>
 
+      <div className="relative z-10 -mt-6 px-4">
+        <Link
+          to="/customer/search"
+          search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
+          aria-label="Search motorcycle parts"
+          className="flex min-h-[52px] items-center gap-3 rounded-xl border border-border bg-card px-3.5 text-muted-foreground shadow-[var(--shadow-raised)] transition-[border-color,box-shadow] hover:border-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+        >
+          <Search className="h-4 w-4 shrink-0 text-primary" />
+          <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
+          <span className="min-w-0 truncate text-[14px] font-medium">Search parts, brands, or models...</span>
+        </Link>
+      </div>
+
       {!loc.hasLocation && loc.status !== "prompting" && (
-        <section className="px-4">
-          <div className="rounded-xl border border-border bg-card p-4 shadow-sm">
-            <p className="text-sm font-semibold">Enable location</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              We use your location only to sort by distance. It's never stored.
-            </p>
-            <Button className="mt-3 h-9 w-full" onClick={loc.request}>
+        <section className="mt-5 px-4">
+          <div className="border-l-2 border-primary bg-primary-soft/55 px-3 py-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[13px] font-bold">Sort parts by real distance</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                  Your location is used for nearby sorting and is not stored.
+                </p>
+              </div>
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            </div>
+            <Button className="mt-3 h-9 rounded-lg px-4" onClick={loc.request}>
               Enable location
             </Button>
           </div>
         </section>
       )}
 
-      <section className="px-4">
-        <h2 className="meta-label mb-2 block">Categories</h2>
+      <section className="mt-7 px-4">
+        <div className="mb-3">
+          <h2 className="section-title">Browse by part type</h2>
+          <p className="mt-1 text-[12px] text-muted-foreground">Start with the category you need.</p>
+        </div>
         <CategoryChips />
       </section>
 
-      <section>
-        <div className="mb-2 px-4">
-          <h2 className="meta-label block">Shops with available parts</h2>
-          <div className="mt-1.5 flex items-center gap-2">
-            <button
-              type="button"
-              onClick={refreshDiscovery}
-              disabled={refreshing}
-              aria-label="Refresh discovery results"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-xs font-semibold text-primary disabled:opacity-60"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 shrink-0 ${refreshing ? "animate-spin" : ""}`} />
-              Refresh
-            </button>
-            <Link
-              to="/customer/map"
-              aria-label="Open map view"
-              className="inline-flex h-8 items-center gap-1.5 rounded-full bg-primary-soft px-3 text-xs font-semibold text-primary"
-            >
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
-              Map view
-            </Link>
+      <section className="mt-8">
+        <div className="mb-3 flex items-end justify-between gap-3 px-4">
+          <div className="min-w-0">
+            <h2 className="section-title">Available nearby</h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">Shops with parts currently listed in stock.</p>
           </div>
+          <Link
+            to="/customer/map"
+            aria-label="Open map view"
+            className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-1 text-[12px] font-bold text-primary"
+          >
+            <MapPin className="h-3.5 w-3.5" />
+            Map
+          </Link>
         </div>
+
         {shops.isLoading ? (
           <SkeletonRow />
         ) : shops.data && shops.data.length > 0 ? (
-          <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
-            {shops.data.map((s) => (
-              <ShopCard
-                key={s.shop_id}
-                shopId={s.shop_id}
-                name={s.shop_name}
-                logoUrl={s.shop_logo_url}
-                distanceKm={s.distance_km}
-                partCount={s.part_count}
-                isVerified={s.shop_is_verified}
-              />
-            ))}
-          </div>
+          <>
+            <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
+              {shops.data.map((s) => (
+                <ShopCard
+                  key={s.shop_id}
+                  shopId={s.shop_id}
+                  name={s.shop_name}
+                  logoUrl={s.shop_logo_url}
+                  distanceKm={s.distance_km}
+                  partCount={s.part_count}
+                  isVerified={s.shop_is_verified}
+                />
+              ))}
+            </div>
+            <div className="mt-2 px-4">
+              <button
+                type="button"
+                onClick={refreshDiscovery}
+                disabled={refreshing}
+                aria-label="Refresh discovery results"
+                className="inline-flex min-h-10 items-center gap-2 px-1 text-[12px] font-bold text-primary transition-opacity disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+                Refresh listings
+              </button>
+            </div>
+          </>
         ) : (
           <div className="px-4">
-            <p className="text-xs text-muted-foreground">
-              No shops with available parts were found nearby.
-            </p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Try again later or expand your search.
-            </p>
+            <div className="border-y border-border py-4">
+              <p className="text-[13px] font-bold">No nearby shop inventory yet</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                Refresh discovery or search with a wider radius.
+              </p>
+              <button
+                type="button"
+                onClick={refreshDiscovery}
+                disabled={refreshing}
+                className="mt-2 inline-flex min-h-10 items-center gap-2 text-[12px] font-bold text-primary disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
           </div>
         )}
       </section>
 
-      <section className="px-4">
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="meta-label min-w-0 truncate">Recently added</h2>
+      <section className="mt-8 px-4">
+        <div className="mb-3 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="section-title">Recently listed</h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">Fresh parts added by local shops.</p>
+          </div>
           <Link
             to="/customer/search"
             search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
-            className="shrink-0 text-xs font-semibold text-primary"
+            className="min-h-10 shrink-0 px-1 py-2 text-[12px] font-bold text-primary"
           >
             See all
           </Link>
@@ -146,7 +218,7 @@ function CustomerHome() {
         {recent.isLoading ? (
           <SkeletonList />
         ) : recent.data && recent.data.length > 0 ? (
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col divide-y divide-border border-y border-border">
             {recent.data.map((r) => (
               <PartListCard
                 key={r.part_id}
@@ -177,8 +249,8 @@ function CustomerHome() {
 function SkeletonRow() {
   return (
     <div className="flex gap-3 overflow-x-hidden px-4">
-      {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-24 w-36 shrink-0 animate-pulse rounded-xl bg-muted" />
+      {Array.from({ length: 3 }).map((_, i) => (
+        <div key={i} className="h-32 w-40 shrink-0 animate-pulse rounded-xl bg-muted" />
       ))}
     </div>
   );
@@ -186,9 +258,9 @@ function SkeletonRow() {
 
 function SkeletonList() {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="border-y border-border">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />
+        <div key={i} className="h-[116px] animate-pulse border-b border-border bg-muted/60 last:border-b-0" />
       ))}
     </div>
   );

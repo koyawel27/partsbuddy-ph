@@ -19,12 +19,17 @@ const items: Item[] = [
 
 export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
   return (
-    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)]">
+    <nav
+      className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card/95 shadow-[var(--shadow-raised)] backdrop-blur-md"
+      aria-label="Rider navigation"
+    >
       <ul className="grid h-14 grid-cols-5">
         {items.map((it) => {
           const active = it.exact ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
           const Icon = it.icon;
+
           return (
             <li key={it.to} className="flex">
               <Link
@@ -36,16 +41,22 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
                 )}
               >
                 <span
+                  aria-hidden
                   className={cn(
-                    "grid h-6 w-11 place-items-center rounded-full transition-colors",
-                    active && "bg-primary-soft",
+                    "absolute inset-x-3 top-0 h-0.5 origin-center bg-primary transition-transform duration-150",
+                    active ? "scale-x-100" : "scale-x-0",
                   )}
-                >
-                  <Icon className="h-[18px] w-[18px]" />
-                </span>
+                />
+                <Icon
+                  className={cn(
+                    "h-[19px] w-[19px] transition-transform duration-150",
+                    active && "stroke-[2.4] motion-safe:-translate-y-0.5",
+                  )}
+                />
                 <span className="max-w-full truncate">{it.label}</span>
+
                 {it.to === "/customer/favorites" && favCount > 0 && (
-                  <span className="absolute right-2 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground">
+                  <span className="absolute right-2 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground ring-2 ring-card">
                     {favCount > 9 ? "9+" : favCount}
                   </span>
                 )}
