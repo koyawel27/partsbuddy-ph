@@ -32,32 +32,45 @@ function timeAgo(iso: string) {
   return new Date(iso).toLocaleDateString("en-PH", { month: "short", day: "numeric" });
 }
 
-export function NotificationItem({ n }: { n: NotificationRow }) {
+export function NotificationItem({
+  n,
+  audience = "shop_owner",
+}: {
+  n: NotificationRow;
+  audience?: "customer" | "shop_owner";
+}) {
   const { Icon, className, label } = iconFor(n.type);
   const mark = useMarkNotification();
   const navigate = useNavigate();
 
   function onClick() {
     if (!n.is_read) mark.mutate({ id: n.id, isRead: true });
+
     const meta = (n.metadata ?? {}) as { part_id?: unknown };
     const partId = typeof meta.part_id === "string" && meta.part_id ? meta.part_id : null;
-    if (n.type === "low_stock" && partId) {
+
+    if (audience === "shop_owner" && n.type === "low_stock" && partId) {
       navigate({ to: "/parts/$id", params: { id: partId } });
-    } else if (n.type === "new_stock" && partId) {
+    } else if (audience === "customer" && n.type === "new_stock" && partId) {
       navigate({ to: "/customer/parts/$partId", params: { partId } });
-    } else if (n.type === "subscription") {
+    } else if (audience === "shop_owner" && n.type === "subscription") {
       navigate({ to: "/pricing" });
     }
   }
+
+  const customerStyle = audience === "customer";
 
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full min-h-[68px] items-start gap-3 rounded-2xl border p-3.5 text-left transition-colors",
+        "flex w-full min-h-[68px] items-start gap-3 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        n.is_read ? "border-border bg-card hover:bg-secondary/50" : "border-primary/25 bg-primary-soft hover:bg-primary-soft/80",
+        customerStyle ? "border-b border-border py-3.5" : "rounded-2xl border p-3.5",
+        customerStyle
+          ? (n.is_read ? "bg-card hover:bg-surface-muted/40" : "bg-primary-soft/45 hover:bg-primary-soft/65")
+          : (n.is_read ? "border-border bg-card hover:bg-secondary/50" : "border-primary/25 bg-primary-soft hover:bg-primary-soft/80"),
       )}
     >
       <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", className)} aria-hidden>

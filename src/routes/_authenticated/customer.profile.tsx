@@ -1,7 +1,6 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Bell, KeyRound, Loader2, LogOut } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Bell, ChevronRight, KeyRound, Loader2, LogOut, UserRound } from "lucide-react";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +8,6 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { FormField } from "@/components/FormField";
 import { supabase } from "@/integrations/supabase/client";
@@ -83,56 +81,99 @@ function CustomerProfile() {
   }
 
   return (
-    <div className="flex flex-col">
-      <header className="border-b border-border bg-card px-4 py-4">
-        <h1 className="text-xl font-bold">Profile</h1>
+    <div className="flex flex-col pb-6">
+      <header className="border-b border-border bg-card px-4 pb-4 pt-5">
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Rider account</p>
+        <h1 className="mt-1 text-xl font-extrabold tracking-tight">Profile</h1>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          Keep your account details and Rider updates in one place.
+        </p>
       </header>
-      <div className="flex flex-col gap-4 p-4">
-        <Card className="p-4">
-          <p className="meta-label">Email</p>
-          <p className="mt-1 break-all text-sm font-semibold">{user?.email}</p>
-          <p className="meta-label mt-3">Account type</p>
-          <p className="mt-1 text-sm font-semibold">Rider</p>
-        </Card>
 
-        <Card className="p-4">
+      <div className="px-4 py-4">
+        <section className="flex items-center gap-3 border-b border-border pb-5">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+            <UserRound className="h-6 w-6" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[16px] font-extrabold">{profile?.full_name || "Rider"}</p>
+            <p className="mt-1 break-all text-[12px] text-muted-foreground">{user?.email}</p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Rider</p>
+          </div>
+        </section>
+
+        <section className="py-5">
+          <div className="mb-3">
+            <h2 className="section-title">Personal details</h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">This name appears on your PartsPH account.</p>
+          </div>
           <form onSubmit={handleSubmit(onSaveName)} className="space-y-3">
             <FormField label="Full name" error={errors.full_name?.message}>
               <Input {...register("full_name")} />
             </FormField>
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save
+            <Button type="submit" disabled={isSubmitting} className="min-h-11 w-full rounded-lg">
+              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />} Save changes
             </Button>
           </form>
-        </Card>
+        </section>
 
-        <Card className="flex items-center justify-between gap-3 p-4">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">Stock alerts</p>
-            <p className="mt-0.5 text-[13px] text-muted-foreground">New stock from favorite shops</p>
+        <section className="border-y border-border py-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[14px] font-bold">Part availability alerts</p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                Get updates about new stock and part availability from shops you save.
+              </p>
+            </div>
+            <Switch
+              checked={notify}
+              onCheckedChange={onToggleNotify}
+              className="shrink-0"
+              aria-label="Part availability alerts"
+            />
           </div>
-          <Switch checked={notify} onCheckedChange={onToggleNotify} className="shrink-0" />
-        </Card>
+        </section>
 
-        <div className="flex flex-col gap-2">
-          <Button asChild variant="outline" className="w-full justify-start gap-2">
-            <Link to="/notifications">
-              <Bell className="h-4 w-4" />
-              Notifications {unread > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-[10px] font-bold text-primary-foreground">{unread > 9 ? "9+" : unread}</span>}
+        <section className="py-5">
+          <h2 className="section-title">Account</h2>
+          <div className="mt-3 border-y border-border">
+            <Link
+              to="/customer/notifications"
+              className="flex min-h-[58px] items-center gap-3 border-b border-border py-3 text-left transition-colors hover:bg-surface-muted/40 active:bg-primary-soft/40"
+            >
+              <Bell className="h-4.5 w-4.5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1 text-[14px] font-bold">Notifications</span>
+              {unread > 0 && (
+                <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
             </Link>
-          </Button>
-          <Button variant="outline" className="w-full justify-start gap-2" onClick={onSendReset}>
-            <KeyRound className="h-4 w-4" /> Change password
-          </Button>
-        </div>
 
-        <Button
-          variant="outline"
-          className="w-full justify-center gap-2 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
+            <button
+              type="button"
+              onClick={onSendReset}
+              className="flex min-h-[58px] w-full items-center gap-3 py-3 text-left transition-colors hover:bg-surface-muted/40 active:bg-primary-soft/40"
+            >
+              <KeyRound className="h-4.5 w-4.5 shrink-0 text-primary" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-[14px] font-bold">Change password</span>
+                <span className="mt-0.5 block text-[11px] text-muted-foreground">Send a reset link to your email</span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </button>
+          </div>
+        </section>
+
+        <button
+          type="button"
           onClick={onSignOut}
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-destructive/30 text-[13px] font-bold text-destructive transition-colors hover:bg-destructive-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <LogOut className="h-4 w-4" /> Sign out
-        </Button>
+          <LogOut className="h-4 w-4" />
+          Sign out
+        </button>
       </div>
     </div>
   );
