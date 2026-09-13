@@ -1,9 +1,8 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { ChevronLeft, MessageCircle, Navigation, Phone, Store } from "lucide-react";
+import { ChevronLeft, ChevronRight, MessageCircle, Navigation, Phone, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { PhotoCarousel } from "@/components/customer/PhotoCarousel";
 import { SignedImage } from "@/components/customer/SignedImage";
 import { StockBadge, DistanceBadge } from "@/components/customer/DistanceBadge";
@@ -65,7 +64,7 @@ function PartDetail() {
       <div className="relative">
         <button
           onClick={() => router.history.back()}
-          className="absolute left-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/40 text-white backdrop-blur"
+          className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur"
           aria-label="Back"
         >
           <ChevronLeft className="h-5 w-5" />
@@ -73,80 +72,105 @@ function PartDetail() {
         <PhotoCarousel paths={data.photo_urls} alt={data.name} />
       </div>
 
-      <div className="space-y-4 p-4">
-        <div>
+      <div className="px-4 py-4">
+        <section className="border-b border-border pb-5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge variant="secondary" className="rounded-full text-[10px] capitalize">{data.category}</Badge>
-            <Badge variant="outline" className="rounded-full text-[10px] capitalize">{data.condition}</Badge>
+            <Badge variant="secondary" className="rounded-md px-2 py-0.5 text-[10px] font-semibold capitalize">
+              {data.category}
+            </Badge>
+            <Badge variant="outline" className="rounded-md px-2 py-0.5 text-[10px] font-semibold capitalize">
+              {data.condition}
+            </Badge>
             <StockBadge quantity={data.quantity} threshold={data.low_stock_threshold} />
           </div>
-          <h1 className="mt-2 text-xl font-bold leading-tight">{data.name}</h1>
-          {data.brand && <p className="mt-0.5 text-sm text-muted-foreground">{data.brand}</p>}
-          <p className="mt-2 text-2xl font-bold text-primary">{formatPeso(data.price)}</p>
-        </div>
+
+          <h1 className="mt-3 text-[22px] font-extrabold leading-[1.12] tracking-[-0.02em]">{data.name}</h1>
+          {data.brand && (
+            <p className="mt-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
+              {data.brand}
+            </p>
+          )}
+          <p className="mt-4 text-[26px] font-extrabold leading-none tabular-nums text-primary">
+            {formatPeso(data.price)}
+          </p>
+        </section>
 
         {data.compatible_models.length > 0 && (
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Fits
-            </h2>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+          <section className="border-b border-border py-5">
+            <h2 className="section-title">Compatible models</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
               {data.compatible_models.map((m) => (
-                <Badge key={m} variant="outline" className="rounded-full">{m}</Badge>
+                <span
+                  key={m}
+                  className="inline-flex min-h-8 items-center rounded-md border border-border bg-card px-2.5 text-[11px] font-semibold"
+                >
+                  {m}
+                </span>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
         {data.description && (
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Description
-            </h2>
-            <p className="mt-1 whitespace-pre-line text-sm">{data.description}</p>
-          </div>
+          <section className="border-b border-border py-5">
+            <h2 className="section-title">Part details</h2>
+            <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-foreground/85">{data.description}</p>
+          </section>
         )}
 
-        <hr className="border-border" />
-
         {shop && (
-          <Card className="flex items-center gap-3 p-3">
-            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
-              {shop.logo_url ? (
-                <SignedImage bucket="shop-logos" path={shop.logo_url} alt={shop.name} className="h-12 w-12 object-cover" />
-              ) : (
-                <div className="grid h-full w-full place-items-center bg-secondary text-muted-foreground">
-                  <Store className="h-5 w-5" />
+          <section className="py-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Available from</p>
+            <Link
+              to="/customer/shops/$shopId"
+              params={{ shopId: shop.id }}
+              className="mt-3 flex min-h-[70px] items-center gap-3 border-y border-border py-3 transition-colors hover:bg-surface-muted/40 active:bg-primary-soft/40"
+            >
+              <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-card p-1">
+                {shop.logo_url ? (
+                  <SignedImage
+                    bucket="shop-logos"
+                    path={shop.logo_url}
+                    alt={shop.name}
+                    className="h-full w-full rounded-lg object-contain"
+                  />
+                ) : (
+                  <div className="grid h-full w-full place-items-center rounded-lg bg-primary-soft text-primary">
+                    <Store className="h-5 w-5" />
+                  </div>
+                )}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="line-clamp-2 text-[14px] font-extrabold">{shop.name}</p>
+                <div className="mt-1.5">
+                  <DistanceBadge km={km} />
                 </div>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold">{shop.name}</p>
-              <div className="mt-1"><DistanceBadge km={km} /></div>
-            </div>
-            <Button asChild size="sm" variant="outline">
-              <Link to="/customer/shops/$shopId" params={{ shopId: shop.id }}>View shop</Link>
-            </Button>
-          </Card>
-        )}
+              </div>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            </Link>
 
-        {shop && (
-          <Button asChild variant="outline" className="w-full gap-2">
-            <a href={directionsHref} target="_blank" rel="noopener noreferrer" onClick={() => track({ eventType: "direction_click", shopId: shop.id })}>
-              <Navigation className="h-4 w-4" /> Get directions
-            </a>
-          </Button>
+            <Button asChild variant="outline" className="mt-3 min-h-11 w-full rounded-lg gap-2">
+              <a
+                href={directionsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track({ eventType: "direction_click", shopId: shop.id })}
+              >
+                <Navigation className="h-4 w-4" /> Get directions
+              </a>
+            </Button>
+          </section>
         )}
       </div>
 
       {shop && (
-        <div className="fixed bottom-14 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-border bg-card p-3">
-          <Button asChild disabled={!shop.phone} className="gap-2">
+        <div className="fixed bottom-14 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-border bg-card/95 p-3 backdrop-blur-md">
+          <Button asChild disabled={!shop.phone} className="min-h-11 rounded-lg gap-2">
             <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId: shop.id })}>
               <Phone className="h-4 w-4" /> Call
             </a>
           </Button>
-          <Button asChild variant="outline" disabled={!shop.viber_number} className="gap-2">
+          <Button asChild variant="outline" disabled={!shop.viber_number} className="min-h-11 rounded-lg gap-2">
             <a
               href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}
               onClick={() => shop.viber_number && track({ eventType: "viber_click", shopId: shop.id })}

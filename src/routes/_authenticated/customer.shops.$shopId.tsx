@@ -4,7 +4,6 @@ import {
   ChevronLeft, CheckCircle2, MapPin, Phone, MessageCircle, Navigation, Store,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SignedImage } from "@/components/customer/SignedImage";
 import { FavoriteButton } from "@/components/customer/FavoriteButton";
@@ -114,32 +113,43 @@ function ShopProfile() {
           {shop.description && <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{shop.description}</p>}
         </div>
 
-        <Card className="mt-5 space-y-2 p-4 text-sm">
-          <div className="flex items-start gap-2">
-            <MapPin className="mt-0.5 h-4 w-4 text-muted-foreground" />
-            <span>{shop.address}</span>
-            {km != null && <span className="ml-auto text-xs text-muted-foreground">{km} km</span>}
+        <section className="mt-5 border-y border-border py-4 text-[13px]">
+          <div className="flex items-start gap-2.5">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <div className="min-w-0 flex-1">
+              <p className="leading-relaxed">{shop.address}</p>
+              {km != null && <p className="mt-1 text-[11px] font-semibold text-muted-foreground">{km} km away</p>}
+            </div>
           </div>
-          {shop.phone && (
-            <a href={`tel:${shop.phone}`} className="flex items-center gap-2 text-primary">
-              <Phone className="h-4 w-4" /> {shop.phone}
-            </a>
+
+          {(shop.phone || shop.viber_number) && (
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 pl-[26px]">
+              {shop.phone && (
+                <a href={`tel:${shop.phone}`} className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary">
+                  <Phone className="h-3.5 w-3.5" /> {shop.phone}
+                </a>
+              )}
+              {shop.viber_number && (
+                <a
+                  href={`viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}`}
+                  className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" /> Viber
+                </a>
+              )}
+            </div>
           )}
-          {shop.viber_number && (
-            <a href={`viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}`} className="flex items-center gap-2 text-primary">
-              <MessageCircle className="h-4 w-4" /> Viber: {shop.viber_number}
-            </a>
-          )}
+
           {openStatus && (
-            <details className="text-xs">
-              <summary className={openStatus.isOpen ? "cursor-pointer text-success" : "cursor-pointer text-destructive"}>
-                {openStatus.isOpen ? "Open now" : "Closed"} · Tap for hours
+            <details className="mt-3 border-t border-border pt-3 text-[12px]">
+              <summary className={openStatus.isOpen ? "cursor-pointer font-bold text-success" : "cursor-pointer font-bold text-destructive"}>
+                {openStatus.isOpen ? "Open now" : "Closed"} · View hours
               </summary>
-              <ul className="mt-2 space-y-0.5">
+              <ul className="mt-3 space-y-1.5 text-muted-foreground">
                 {DAYS.map((d) => {
                   const h = (shop.operating_hours as Record<DayKey, { closed: boolean; open: string; close: string }>)?.[d];
                   return (
-                    <li key={d} className="flex justify-between">
+                    <li key={d} className="flex justify-between gap-4">
                       <span>{DAY_LABELS[d]}</span>
                       <span>{!h || h.closed ? "Closed" : `${h.open}–${h.close}`}</span>
                     </li>
@@ -148,20 +158,20 @@ function ShopProfile() {
               </ul>
             </details>
           )}
-        </Card>
+        </section>
 
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          <Button asChild variant="default" className="gap-1">
+        <div className="mt-4 grid grid-cols-[1.35fr_1fr_1fr] gap-2">
+          <Button asChild variant="default" className="min-h-11 rounded-lg gap-1.5">
             <a href={directionsHref} target="_blank" rel="noopener noreferrer" onClick={() => track({ eventType: "direction_click", shopId })}>
               <Navigation className="h-4 w-4" /> Directions
             </a>
           </Button>
-          <Button asChild variant="outline" className="gap-1" disabled={!shop.phone}>
+          <Button asChild variant="outline" className="min-h-11 rounded-lg gap-1.5" disabled={!shop.phone}>
             <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId })}>
               <Phone className="h-4 w-4" /> Call
             </a>
           </Button>
-          <Button asChild variant="outline" className="gap-1" disabled={!shop.viber_number}>
+          <Button asChild variant="outline" className="min-h-11 rounded-lg gap-1.5" disabled={!shop.viber_number}>
             <a
               href={shop.viber_number ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}` : "#"}
               onClick={() => shop.viber_number && track({ eventType: "viber_click", shopId })}
@@ -171,20 +181,37 @@ function ShopProfile() {
           </Button>
         </div>
 
-        <div className="mt-6">
+        <div className="mt-7">
+          <div className="mb-3">
+            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Shop inventory</p>
+            <h2 className="mt-1 section-title">Available parts</h2>
+          </div>
+
           <Tabs defaultValue="all">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="all">All parts</TabsTrigger>
-              <TabsTrigger value="cat">Categories</TabsTrigger>
+            <TabsList className="grid h-auto w-full grid-cols-2 rounded-none border-b border-border bg-transparent p-0">
+              <TabsTrigger
+                value="all"
+                className="rounded-none border-b-2 border-transparent px-2 py-2.5 text-[12px] font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+              >
+                All parts
+              </TabsTrigger>
+              <TabsTrigger
+                value="cat"
+                className="rounded-none border-b-2 border-transparent px-2 py-2.5 text-[12px] font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
+              >
+                Categories
+              </TabsTrigger>
             </TabsList>
+
             <div className="mt-3">
               <SearchBar value={search} onChange={setSearch} placeholder="Search this shop..." />
             </div>
+
             <TabsContent value="all" className="mt-4">
               {partsQuery.isLoading ? (
                 <div className="grid grid-cols-2 gap-3">
                   {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="aspect-square animate-pulse rounded-xl bg-muted" />
+                    <div key={i} className="aspect-[4/5] animate-pulse rounded-lg bg-muted" />
                   ))}
                 </div>
               ) : filteredParts.length === 0 ? (
@@ -205,12 +232,15 @@ function ShopProfile() {
                 </div>
               )}
             </TabsContent>
-            <TabsContent value="cat" className="mt-4 space-y-4">
+
+            <TabsContent value="cat" className="mt-5 space-y-6">
               {Object.entries(groupedByCategory).map(([cat, list]) => (
-                <div key={cat}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <h3 className="text-sm font-semibold capitalize">{cat}</h3>
-                    <span className="text-xs text-muted-foreground">{list.length}</span>
+                <section key={cat}>
+                  <div className="mb-3 flex items-end justify-between border-b border-border pb-2">
+                    <h3 className="text-[14px] font-extrabold capitalize">{cat}</h3>
+                    <span className="text-[11px] font-semibold text-muted-foreground">
+                      {list.length} part{list.length === 1 ? "" : "s"}
+                    </span>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
                     {list.map((p) => (
@@ -225,7 +255,7 @@ function ShopProfile() {
                       />
                     ))}
                   </div>
-                </div>
+                </section>
               ))}
               {Object.keys(groupedByCategory).length === 0 && (
                 <EmptyState title="No parts yet" />
@@ -234,8 +264,8 @@ function ShopProfile() {
           </Tabs>
         </div>
 
-        <div className="mt-6 text-center">
-          <Link to="/customer" className="text-xs text-muted-foreground">Back to home</Link>
+        <div className="mt-7 border-t border-border py-5 text-center">
+          <Link to="/customer" className="text-[12px] font-semibold text-muted-foreground">Back to home</Link>
         </div>
       </div>
     </div>
