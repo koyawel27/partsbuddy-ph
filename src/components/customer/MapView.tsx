@@ -30,6 +30,24 @@ export function MapView({
   const [active, setActive] = useState<MapPin | null>(null);
   const mapCenter = center ?? userLocation ?? (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : { lat: 14.5995, lng: 120.9842 });
   const isEmpty = pins.length === 0;
+  const isLocalPreview =
+    import.meta.env.DEV &&
+    typeof window !== "undefined" &&
+    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+
+  if (isLocalPreview) {
+    return (
+      <div className="grid h-full w-full place-items-center bg-muted px-6 text-center">
+        <div className="max-w-sm">
+          <p className="text-sm font-bold text-foreground">Map preview is unavailable on localhost</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+            PartsPH uses the hosted Google Maps configuration in Lovable. Use List view for local testing,
+            then verify the live map in the hosted preview.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!API_KEY) {
     return (

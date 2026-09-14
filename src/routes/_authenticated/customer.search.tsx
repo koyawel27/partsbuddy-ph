@@ -80,6 +80,10 @@ function SearchPage() {
     category: search.category ?? null,
     condition: search.condition ?? null,
     sortBy,
+    // The list stays lightweight and paginated. Map mode asks for a wider
+    // first page so pins represent the active search rather than only the
+    // first 20 list rows.
+    pageSize: search.view === "map" ? 100 : 20,
   });
 
   const rows = query.data?.pages.flat() ?? [];
@@ -122,7 +126,22 @@ function SearchPage() {
   const activeFilterCount = Number(!!search.category) + Number(!!search.condition);
 
   return (
-    <div className="flex min-h-[calc(100vh-3.5rem)] flex-col">
+    <div
+      className={cn(
+        "flex flex-col",
+        search.view === "map"
+          ? "overflow-hidden"
+          : "min-h-[calc(100dvh-var(--rider-bottom-nav-height))]",
+      )}
+      style={
+        search.view === "map"
+          ? {
+              height:
+                "calc(100dvh - var(--rider-bottom-nav-height) - env(safe-area-inset-bottom))",
+            }
+          : undefined
+      }
+    >
       <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur-md">
         <SearchBar
           ref={inputRef}
@@ -176,14 +195,14 @@ function SearchPage() {
           </div>
         </div>
 
-        <div className="mt-2 grid grid-cols-2 gap-2">
+        <div className="mt-2 grid grid-cols-3 gap-2 sm:max-w-[560px]">
           <Select
             value={search.category ?? "__all"}
             onValueChange={(v) => updateSearch({ category: v === "__all" ? undefined : v })}
           >
             <SelectTrigger
               aria-label="Filter by category"
-              className="h-10 w-full min-w-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
             >
               <Filter className="h-3.5 w-3.5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1 truncate text-left">{categoryLabel}</span>
@@ -202,7 +221,7 @@ function SearchPage() {
           >
             <SelectTrigger
               aria-label="Filter by condition"
-              className="h-10 w-full min-w-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
             >
               <span className="min-w-0 flex-1 truncate text-left">
                 {search.condition ? (CONDITION_LABEL[search.condition] ?? search.condition) : "Condition"}
@@ -215,13 +234,11 @@ function SearchPage() {
               <SelectItem value="refurbished">Refurbished</SelectItem>
             </SelectContent>
           </Select>
-        </div>
 
-        <div className="mt-2 flex items-center gap-3">
           <Select value={sortBy} onValueChange={(v) => updateSearch({ sort: v as z.infer<typeof searchSchema>["sort"] })}>
             <SelectTrigger
               aria-label="Sort results"
-              className="h-10 w-[132px] shrink-0 rounded-lg bg-card px-3 text-xs [&>svg:last-child]:shrink-0"
+              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
             >
               <span className="min-w-0 flex-1 truncate text-left">{SORT_LABEL[sortBy] ?? "Sort"}</span>
             </SelectTrigger>
@@ -232,9 +249,14 @@ function SearchPage() {
               <SelectItem value="price_desc">Price: High → Low</SelectItem>
             </SelectContent>
           </Select>
+        </div>
 
+        <div className="mt-2 flex items-center gap-3 sm:max-w-[560px]">
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+            Distance
+          </span>
           <div
-            className="no-scrollbar flex min-w-0 flex-1 gap-3 overflow-x-auto"
+            className="grid min-w-0 flex-1 grid-cols-4 gap-1"
             role="group"
             aria-label="Search radius"
           >
@@ -245,7 +267,7 @@ function SearchPage() {
                 aria-pressed={search.radius === r}
                 onClick={() => updateSearch({ radius: r })}
                 className={cn(
-                  "min-h-10 shrink-0 border-b-2 px-0.5 text-[11px] font-bold transition-colors",
+                  "min-h-9 border-b-2 px-1 text-[11px] font-bold transition-colors",
                   search.radius === r
                     ? "border-primary text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground",
@@ -259,7 +281,7 @@ function SearchPage() {
       </div>
 
       {search.view === "map" ? (
-        <div className="relative h-[calc(100vh-14rem)] w-full">
+        <div className="relative min-h-0 flex-1 w-full">
           <MapView pins={pins} userLocation={loc.location} />
         </div>
       ) : (
