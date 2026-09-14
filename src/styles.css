@@ -67,6 +67,10 @@
   /* PartsPH — "Modern Garage Marketplace" design system */
   --radius: 1rem; /* 16px cards; inputs/buttons step down to 12px */
 
+  /* Rider shell geometry */
+  --rider-bottom-nav-height: 3.5rem;
+  --rider-action-dock-height: 4.25rem;
+
   /* Neutral surfaces */
   --background: #f6f8f9;
   --foreground: #17212b;
@@ -194,7 +198,7 @@
 }
 
 @utility app-container {
-  @apply mx-auto w-full max-w-[480px] min-h-screen bg-background;
+  @apply mx-auto w-full max-w-[480px] min-h-[100dvh] bg-background;
 }
 
 /* Section heading rhythm */
@@ -217,12 +221,31 @@
 
 /* Space reserved for the fixed bottom navigation, including device safe area. */
 @utility pb-bottom-nav {
-  padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(var(--rider-bottom-nav-height) + 1.5rem + env(safe-area-inset-bottom));
 }
 
 @utility bottom-nav-safe {
   padding-bottom: env(safe-area-inset-bottom);
-  height: calc(3.5rem + env(safe-area-inset-bottom));
+  height: calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+/* Space and safe-area handling for drill-down action surfaces. */
+@utility pb-rider-action-dock {
+  padding-bottom: calc(
+    var(--rider-action-dock-height) +
+    var(--rider-bottom-nav-height) +
+    env(safe-area-inset-bottom) +
+    1rem
+  );
+}
+
+@utility rider-action-dock-position {
+  bottom: calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom));
+}
+
+@utility rider-action-dock-safe {
+  min-height: var(--rider-action-dock-height);
+  padding-bottom: 0.75rem;
 }
 
 /* Horizontal scrolling stays available to touch and keyboard; only the

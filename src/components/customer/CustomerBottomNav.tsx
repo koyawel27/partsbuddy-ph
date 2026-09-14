@@ -22,7 +22,7 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
 
   return (
     <nav
-      className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card/95 shadow-[var(--shadow-raised)] backdrop-blur-md"
+      className="bottom-nav-safe fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[480px] border-t border-border bg-card/95 shadow-[var(--shadow-raised)] backdrop-blur-md"
       aria-label="Rider navigation"
     >
       <ul className="grid h-14 grid-cols-5">

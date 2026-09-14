@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { ChevronLeft, ChevronRight, MessageCircle, Navigation, Phone, Store } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +35,7 @@ function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 function PartDetail() {
   const { partId } = Route.useParams();
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { data, isLoading } = usePublicPart(partId);
   const loc = useUserLocation();
   const track = useTrackEvent();
@@ -42,6 +43,18 @@ function PartDetail() {
     if (data?.id) track({ eventType: "part_view", partId: data.id, shopId: data.shops?.id ?? null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data?.id]);
+
+  function goBack() {
+    if (canGoBack) {
+      router.history.back();
+      return;
+    }
+
+    router.navigate({
+      to: "/customer/search",
+      search: { q: "", radius: 25, sort: "nearest", view: "list" },
+    });
+  }
 
   const km = useMemo(() => {
     if (!loc.location || !data?.shops?.latitude || !data?.shops?.longitude) return null;
@@ -60,10 +73,10 @@ function PartDetail() {
         : "#";
 
   return (
-    <div className="flex flex-col pb-24">
+    <div className="pb-rider-action-dock flex flex-col">
       <div className="relative">
         <button
-          onClick={() => router.history.back()}
+          onClick={goBack}
           className="absolute left-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full bg-black/45 text-white backdrop-blur"
           aria-label="Back"
         >
@@ -164,7 +177,7 @@ function PartDetail() {
       </div>
 
       {shop && (
-        <div className="fixed bottom-14 left-1/2 z-30 grid w-full max-w-[480px] -translate-x-1/2 grid-cols-2 gap-2 border-t border-border bg-card/95 p-3 backdrop-blur-md">
+        <div className="rider-action-dock-position rider-action-dock-safe fixed inset-x-0 z-30 mx-auto grid w-full max-w-[480px] grid-cols-2 gap-2 border-t border-border bg-card/95 px-3 pt-3 backdrop-blur-md">
           <Button asChild disabled={!shop.phone} className="min-h-11 rounded-lg gap-2">
             <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId: shop.id })}>
               <Phone className="h-4 w-4" /> Call

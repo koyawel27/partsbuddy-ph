@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -127,6 +128,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+
+  const isCustomerRoute = pathname === "/customer" || pathname.startsWith("/customer/");
+  const isPartDetail = pathname.startsWith("/customer/parts/");
+
+  const toastBottomOffset = isPartDetail
+    ? "calc(var(--rider-action-dock-height) + var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem)"
+    : isCustomerRoute
+      ? "calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem)"
+      : "calc(env(safe-area-inset-bottom) + 1rem)";
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
@@ -141,7 +152,15 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
-      <Toaster position="bottom-center" />
+      <Toaster
+        position="bottom-center"
+        offset={{ bottom: toastBottomOffset }}
+        mobileOffset={{
+          bottom: toastBottomOffset,
+          left: "16px",
+          right: "16px",
+        }}
+      />
     </QueryClientProvider>
   );
 }

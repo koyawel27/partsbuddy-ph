@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   ChevronLeft, CheckCircle2, MapPin, Phone, MessageCircle, Navigation, Store,
@@ -41,6 +41,7 @@ function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 function ShopProfile() {
   const { shopId } = Route.useParams();
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const shopQuery = usePublicShop(shopId);
   const partsQuery = usePublicShopParts(shopId);
   const loc = useUserLocation();
@@ -50,6 +51,15 @@ function ShopProfile() {
     if (shopId) track({ eventType: "shop_view", shopId });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shopId]);
+
+  function goBack() {
+    if (canGoBack) {
+      router.history.back();
+      return;
+    }
+
+    router.navigate({ to: "/customer" });
+  }
 
   const shop = shopQuery.data;
   const km = useMemo(() => {
@@ -77,13 +87,13 @@ function ShopProfile() {
 
   return (
     <div className="flex flex-col pb-6">
-      <div className="relative z-0 h-32 overflow-visible bg-primary">
+      <div className="relative z-0 h-24 overflow-visible bg-primary">
         <div
           aria-hidden
           className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-primary to-primary/60"
         />
         <button
-          onClick={() => router.history.back()}
+          onClick={goBack}
           className="absolute left-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/30 text-white backdrop-blur"
           aria-label="Back"
         >
@@ -93,7 +103,7 @@ function ShopProfile() {
           <FavoriteButton shopId={shop.id} className="bg-white/95" />
         </div>
       </div>
-      <div className="relative z-20 -mt-10 px-4">
+      <div className="relative z-20 -mt-8 px-4">
         <div className="flex items-end gap-3">
           <div className="relative z-20 grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border-4 border-background bg-card shadow-sm">
             {shop.logo_url ? (

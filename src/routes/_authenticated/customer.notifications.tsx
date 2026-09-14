@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { BellOff, CheckCheck } from "lucide-react";
+import { createFileRoute, useCanGoBack, useRouter } from "@tanstack/react-router";
+import { BellOff, CheckCheck, ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/Notice";
@@ -24,15 +24,34 @@ export const Route = createFileRoute("/_authenticated/customer/notifications")({
 });
 
 function CustomerNotifications() {
+  const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { data, isLoading, isError, error, refetch, isFetching } = useNotifications();
   const unread = useUnreadCount();
   const markAll = useMarkAllNotifications();
+
+  function goBack() {
+    if (canGoBack) {
+      router.history.back();
+      return;
+    }
+    router.navigate({ to: "/customer/profile" });
+  }
 
   if (isError) console.error("[customer-notifications] query failed", error);
 
   return (
     <div className="flex flex-col pb-6">
       <header className="border-b border-border bg-card px-4 pb-4 pt-5">
+        <button
+          type="button"
+          onClick={goBack}
+          className="mb-3 inline-flex min-h-10 items-center gap-1.5 rounded-lg pr-2 text-[12px] font-bold text-primary transition-colors hover:bg-primary-soft/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          aria-label="Go back"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          Back
+        </button>
         <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Rider updates</p>
         <div className="mt-1 flex items-end justify-between gap-3">
           <div>
