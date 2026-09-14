@@ -121,14 +121,17 @@ function SearchPage() {
   });
 
   const rows = query.data?.pages.flat() ?? [];
+  const hasBlockingError = query.isError && rows.length === 0;
   const distanceVerified =
     loc.hasLocation && rows.length > 0 && rows.every((r) => r.distance_km != null);
   const trackAppearances = useTrackSearchAppearances();
   useEffect(() => {
-    if (rows.length > 0) trackAppearances(rows.map((r) => r.shop_id));
-    // fire once per result set
+    if (!query.isPlaceholderData && rows.length > 0) {
+      trackAppearances(rows.map((r) => r.shop_id));
+    }
+    // Fire only after the real result set for this Search state arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced, search.category, search.condition, search.radius, sortBy]);
+  }, [debounced, search.category, search.condition, search.radius, sortBy, query.isPlaceholderData]);
 
   const pins: MapPinType[] = (() => {
     const map = new Map<string, MapPinType>();
@@ -312,7 +315,30 @@ function SearchPage() {
 
       {search.view === "map" ? (
         <div className="relative min-h-0 flex-1 w-full">
-          <MapView pins={pins} userLocation={loc.location} />
+          {hasBlockingError ? (
+            <div
+              role="alert"
+              className="grid h-full min-h-[280px] place-items-center bg-background px-6 text-center"
+            >
+              <div className="max-w-sm">
+                <p className="text-sm font-bold text-foreground">Couldn't load map results</p>
+                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                  Check your connection and try loading the current Search again.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-4 rounded-lg"
+                  onClick={() => query.refetch()}
+                  disabled={query.isFetching}
+                >
+                  {query.isFetching ? "Retrying..." : "Try again"}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <MapView pins={pins} userLocation={loc.location} />
+          )}
         </div>
       ) : (
         <div className="px-4 pb-4 pt-4">
@@ -325,6 +351,14 @@ function SearchPage() {
                     ? `${rows.length} part${rows.length === 1 ? "" : "s"} within ${search.radius} km`
                     : `${rows.length} available part${rows.length === 1 ? "" : "s"}`}
               </p>
+              {query.isPlaceholderData && (
+                <p
+                  aria-live="polite"
+                  className="mt-1 text-[11px] font-medium text-muted-foreground"
+                >
+                  Updating results...
+                </p>
+              )}
               {!query.isLoading && rows.length > 0 && !distanceVerified && (
                 <p className="mt-1 max-w-[340px] text-[11px] leading-relaxed text-muted-foreground">
                   {loc.hasLocation
@@ -345,6 +379,22 @@ function SearchPage() {
                   />
                 ))}
               </div>
+            ) : hasBlockingError ? (
+              <div role="alert" className="border-y border-border py-5">
+                <p className="text-[13px] font-bold text-foreground">Couldn't load parts</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                  Check your connection and try this Search again.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="mt-3 rounded-lg"
+                  onClick={() => query.refetch()}
+                  disabled={query.isFetching}
+                >
+                  {query.isFetching ? "Retrying..." : "Try again"}
+                </Button>
+              </div>
             ) : rows.length === 0 ? (
               <EmptyState
                 title="No parts found"
@@ -352,6 +402,29 @@ function SearchPage() {
               />
             ) : (
               <>
+                {query.isError && (
+                  <div
+                    role="status"
+                    className="mb-3 border-l-2 border-destructive bg-destructive/5 px-3 py-2.5"
+                  >
+                    <p className="text-[12px] font-bold text-foreground">
+                      Couldn't refresh results
+                    </p>
+                    <div className="mt-1 flex items-center justify-between gap-3">
+                      <p className="text-[11px] leading-relaxed text-muted-foreground">
+                        Showing the last available results.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => query.refetch()}
+                        disabled={query.isFetching}
+                        className="min-h-9 shrink-0 px-1 text-[11px] font-bold text-destructive disabled:opacity-60"
+                      >
+                        {query.isFetching ? "Retrying..." : "Retry"}
+                      </button>
+                    </div>
+                  </div>
+                )}
                 <div className="flex flex-col divide-y divide-border border-y border-border">
                   {rows.map((r) => (
                     <PartListCard

@@ -70,6 +70,7 @@ export function useSearchParts(params: SearchParams) {
     initialPageParam: 1,
     queryFn: ({ pageParam }) => fetchPage({ ...params, page: pageParam as number }),
     getNextPageParam: (last, all) => (last.length < pageSize ? undefined : all.length + 1),
+    placeholderData: (previousData) => previousData,
     staleTime: 2 * 60_000,
   });
 }
