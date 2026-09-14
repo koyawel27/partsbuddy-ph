@@ -1,8 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, Search } from "lucide-react";
+import { toast } from "sonner";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { Button } from "@/components/ui/button";
-import { useFavorites } from "@/hooks/useFavorites";
+import {
+  useFavorites,
+  useToggleFavorite,
+  type FavoriteShop,
+} from "@/hooks/useFavorites";
 import { useUserLocation } from "@/hooks/useUserLocation";
 
 export const Route = createFileRoute("/_authenticated/customer/favorites")({
@@ -33,6 +38,42 @@ function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 function FavoritesPage() {
   const { data, isLoading } = useFavorites();
   const loc = useUserLocation();
+  const toggleFavorite = useToggleFavorite();
+
+  function removeSavedShop(favorite: FavoriteShop) {
+    if (toggleFavorite.isPending) return;
+
+    toggleFavorite.mutate(
+      { shopId: favorite.shop_id, isFav: true },
+      {
+        onSuccess: () => {
+          toast.success("Removed from saved", {
+            action: {
+              label: "Undo",
+              onClick: () => {
+                toggleFavorite.mutate(
+                  {
+                    shopId: favorite.shop_id,
+                    isFav: false,
+                    optimisticFavorite: favorite,
+                  },
+                  {
+                    onSuccess: () => toast.success("Shop restored"),
+                    onError: (err) =>
+                      toast.error(
+                        err instanceof Error ? err.message : "Couldn't restore shop",
+                      ),
+                  },
+                );
+              },
+            },
+          });
+        },
+        onError: (err) =>
+          toast.error(err instanceof Error ? err.message : "Couldn't remove shop"),
+      },
+    );
+  }
 
   return (
     <div className="flex flex-col pb-6">
@@ -91,16 +132,31 @@ function FavoritesPage() {
                 loc.location && f.shops.latitude != null && f.shops.longitude != null
                   ? Math.round(haversine(loc.location, { lat: f.shops.latitude, lng: f.shops.longitude }) * 10) / 10
                   : null;
+              const removePending =
+                toggleFavorite.isPending &&
+                toggleFavorite.variables?.shopId === f.shops.id;
+
               return (
-                <ShopCard
-                  key={f.id}
-                  shopId={f.shops.id}
-                  name={f.shops.name}
-                  logoUrl={f.shops.logo_url}
-                  distanceKm={km}
-                  isVerified={f.shops.is_verified}
-                  variant="row"
-                />
+                <div key={f.id} className="relative [&>a]:pr-14">
+                  <ShopCard
+                    shopId={f.shops.id}
+                    name={f.shops.name}
+                    logoUrl={f.shops.logo_url}
+                    distanceKm={km}
+                    isVerified={f.shops.is_verified}
+                    variant="row"
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Remove ${f.shops.name} from saved shops`}
+                    aria-busy={removePending || undefined}
+                    disabled={toggleFavorite.isPending}
+                    onClick={() => removeSavedShop(f)}
+                    className="absolute right-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-destructive/20 bg-card text-destructive transition-colors hover:bg-destructive/5 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <Heart className="h-5 w-5 fill-current" />
+                  </button>
+                </div>
               );
             })}
           </div>

@@ -9,13 +9,18 @@ export function FavoriteButton({ shopId, className }: { shopId: string; classNam
   const isFav = ids.has(shopId);
   const toggle = useToggleFavorite();
   const track = useTrackEvent();
+  const isOwnPending = toggle.isPending && toggle.variables?.shopId === shopId;
+  const displayedIsFav = isOwnPending ? !toggle.variables.isFav : isFav;
+
   return (
     <button
       type="button"
-      aria-label={isFav ? "Remove from favorites" : "Save shop"}
+      aria-label={displayedIsFav ? "Remove from favorites" : "Save shop"}
+      aria-busy={isOwnPending || undefined}
+      disabled={isOwnPending}
       className={cn(
-        "grid h-10 w-10 place-items-center rounded-full border border-border bg-card transition-colors",
-        isFav && "border-destructive/40 text-destructive",
+        "grid h-10 w-10 place-items-center rounded-full border border-border bg-card transition-colors disabled:cursor-not-allowed disabled:opacity-70",
+        displayedIsFav && "border-destructive/40 text-destructive",
         className,
       )}
       onClick={(e) => {
@@ -33,7 +38,7 @@ export function FavoriteButton({ shopId, className }: { shopId: string; classNam
         );
       }}
     >
-      <Heart className={cn("h-5 w-5", isFav && "fill-current")} />
+      <Heart className={cn("h-5 w-5", displayedIsFav && "fill-current")} />
     </button>
   );
 }
