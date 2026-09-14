@@ -177,7 +177,7 @@ function PartDetail() {
       </div>
 
       {shop && (
-        <div className="rider-action-dock-position rider-action-dock-safe fixed inset-x-0 z-30 mx-auto grid w-full max-w-[480px] grid-cols-2 gap-2 border-t border-border bg-card/95 px-3 pt-3 backdrop-blur-md">
+        <div className="rider-shell-width rider-action-dock-position rider-action-dock-safe fixed inset-x-0 z-30 grid grid-cols-2 gap-2 border-t border-border bg-card/95 px-3 pt-3 backdrop-blur-md">
           <Button asChild disabled={!shop.phone} className="min-h-11 rounded-lg gap-2">
             <a href={shop.phone ? `tel:${shop.phone}` : "#"} onClick={() => shop.phone && track({ eventType: "call_click", shopId: shop.id })}>
               <Phone className="h-4 w-4" /> Call

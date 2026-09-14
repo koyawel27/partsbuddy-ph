@@ -68,6 +68,7 @@
   --radius: 1rem; /* 16px cards; inputs/buttons step down to 12px */
 
   /* Rider shell geometry */
+  --rider-shell-max-width: 48rem;
   --rider-bottom-nav-height: 3.5rem;
   --rider-action-dock-height: 4.25rem;
 
@@ -199,6 +200,22 @@
 
 @utility app-container {
   @apply mx-auto w-full max-w-[480px] min-h-[100dvh] bg-background;
+}
+
+/* Rider-only responsive rail. Auth, onboarding, and owner surfaces keep the
+   original phone-width app container until their desktop layouts are designed. */
+@utility rider-app-container {
+  width: 100%;
+  max-width: var(--rider-shell-max-width);
+  min-height: 100dvh;
+  margin-inline: auto;
+  background-color: var(--color-background);
+}
+
+@utility rider-shell-width {
+  width: 100%;
+  max-width: var(--rider-shell-max-width);
+  margin-inline: auto;
 }
 
 /* Section heading rhythm */
