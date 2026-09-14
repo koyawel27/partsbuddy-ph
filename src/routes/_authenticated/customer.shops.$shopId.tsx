@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, Link, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
+import { useMemo } from "react";
 import {
   ChevronLeft, CheckCircle2, MapPin, Phone, MessageCircle, Navigation, Store,
 } from "lucide-react";
@@ -15,8 +15,15 @@ import { useUserLocation } from "@/hooks/useUserLocation";
 import { DAY_LABELS, DAYS, type DayKey } from "@/lib/validation";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useEffect } from "react";
+import { z } from "zod";
+
+const shopSearchSchema = z.object({
+  q: z.string().optional().catch(undefined),
+  tab: z.enum(["all", "cat"]).optional().catch(undefined),
+});
 
 export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
+  validateSearch: (s: Partial<z.infer<typeof shopSearchSchema>>) => shopSearchSchema.parse(s),
   head: ({ params }) => ({
     meta: [
       { title: `Shop — PartsPH` },
@@ -40,12 +47,15 @@ function haversine(a: { lat: number; lng: number }, b: { lat: number; lng: numbe
 
 function ShopProfile() {
   const { shopId } = Route.useParams();
+  const shopSearch = Route.useSearch();
+  const navigate = useNavigate({ from: "/customer/shops/$shopId" });
   const router = useRouter();
   const canGoBack = useCanGoBack();
   const shopQuery = usePublicShop(shopId);
   const partsQuery = usePublicShopParts(shopId);
   const loc = useUserLocation();
-  const [search, setSearch] = useState("");
+  const inventoryQuery = shopSearch.q ?? "";
+  const inventoryTab = shopSearch.tab ?? "all";
   const track = useTrackEvent();
   useEffect(() => {
     if (shopId) track({ eventType: "shop_view", shopId });
@@ -61,14 +71,27 @@ function ShopProfile() {
     router.navigate({ to: "/customer" });
   }
 
+  function updateInventorySearch(
+    patch: Partial<z.infer<typeof shopSearchSchema>>,
+  ) {
+    navigate({
+      search: (prev: z.infer<typeof shopSearchSchema>) => ({ ...prev, ...patch }),
+      replace: true,
+      resetScroll: false,
+    });
+  }
+
   const shop = shopQuery.data;
   const km = useMemo(() => {
     if (!loc.location || !shop || shop.latitude == null || shop.longitude == null) return null;
     return Math.round(haversine(loc.location, { lat: shop.latitude, lng: shop.longitude }) * 10) / 10;
   }, [loc.location, shop]);
 
+  const normalizedInventoryQuery = inventoryQuery.trim().toLowerCase();
   const filteredParts = (partsQuery.data ?? []).filter((p) =>
-    !search ? true : p.name.toLowerCase().includes(search.toLowerCase()),
+    !normalizedInventoryQuery
+      ? true
+      : p.name.toLowerCase().includes(normalizedInventoryQuery),
   );
 
   const groupedByCategory = filteredParts.reduce<Record<string, typeof filteredParts>>((acc, p) => {
@@ -197,7 +220,14 @@ function ShopProfile() {
             <h2 className="mt-1 section-title">Available parts</h2>
           </div>
 
-          <Tabs defaultValue="all">
+          <Tabs
+            value={inventoryTab}
+            onValueChange={(value) =>
+              updateInventorySearch({
+                tab: value === "all" ? undefined : (value as "cat"),
+              })
+            }
+          >
             <TabsList className="grid h-auto w-full grid-cols-2 rounded-none border-b border-border bg-transparent p-0">
               <TabsTrigger
                 value="all"
@@ -214,7 +244,13 @@ function ShopProfile() {
             </TabsList>
 
             <div className="mt-3">
-              <SearchBar value={search} onChange={setSearch} placeholder="Search this shop..." />
+              <SearchBar
+                value={inventoryQuery}
+                onChange={(value) =>
+                  updateInventorySearch({ q: value ? value : undefined })
+                }
+                placeholder="Search this shop..."
+              />
             </div>
 
             <TabsContent value="all" className="mt-4">
