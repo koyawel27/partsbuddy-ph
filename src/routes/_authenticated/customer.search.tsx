@@ -59,16 +59,50 @@ function SearchPage() {
   const loc = useUserLocation();
   const [term, setTerm] = useState(search.q);
   const [debounced, setDebounced] = useState(search.q);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const previousUrlQRef = useRef(search.q);
+  const pendingLocalQRef = useRef<string | null>(null);
+  const suppressUrlWriteRef = useRef(false);
 
+  // Only react when URL q itself changes. Local keystrokes must never be
+  // treated as an external URL change, otherwise the controlled input would
+  // immediately be reset back to the old URL value.
+  useEffect(() => {
+    if (previousUrlQRef.current === search.q) return;
+    previousUrlQRef.current = search.q;
+
+    // This URL change is the acknowledgement of our own debounced write.
+    if (pendingLocalQRef.current === search.q) {
+      pendingLocalQRef.current = null;
+      return;
+    }
+
+    // Browser navigation or an incoming Search URL is authoritative.
+    suppressUrlWriteRef.current = true;
+    setTerm(search.q);
+    setDebounced(search.q);
+  }, [search.q]);
+
+  // The visible input updates immediately. Result fetching and URL q settle
+  // after the existing 300 ms debounce.
   useEffect(() => {
     const t = setTimeout(() => setDebounced(term), 300);
     return () => clearTimeout(t);
   }, [term]);
 
   useEffect(() => {
-    if (search.view !== "map") inputRef.current?.focus();
-  }, [search.view]);
+    if (suppressUrlWriteRef.current) {
+      suppressUrlWriteRef.current = false;
+      return;
+    }
+    if (debounced === search.q) return;
+    if (pendingLocalQRef.current === debounced) return;
+
+    pendingLocalQRef.current = debounced;
+    navigate({
+      search: (prev: z.infer<typeof searchSchema>) => ({ ...prev, q: debounced }),
+      replace: true,
+    });
+  }, [debounced, navigate, search.q]);
 
   const sortBy = loc.hasLocation ? search.sort : (search.sort === "nearest" ? "newest" : search.sort);
 
@@ -144,12 +178,8 @@ function SearchPage() {
     >
       <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur-md">
         <SearchBar
-          ref={inputRef}
           value={term}
-          onChange={(v) => {
-            setTerm(v);
-            updateSearch({ q: v });
-          }}
+          onChange={setTerm}
           loading={query.isFetching}
         />
 
