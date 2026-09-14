@@ -1,9 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Heart, Home, MapPin, Search, User } from "lucide-react";
+import { Heart, Home, Search, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Item = {
-  to: "/customer" | "/customer/search" | "/customer/map" | "/customer/favorites" | "/customer/profile";
+  to: "/customer" | "/customer/search" | "/customer/favorites" | "/customer/profile";
   label: string;
   icon: typeof Home;
   exact?: boolean;
@@ -12,7 +12,6 @@ type Item = {
 const items: Item[] = [
   { to: "/customer", label: "Home", icon: Home, exact: true },
   { to: "/customer/search", label: "Search", icon: Search },
-  { to: "/customer/map", label: "Map", icon: MapPin },
   { to: "/customer/favorites", label: "Saved", icon: Heart },
   { to: "/customer/profile", label: "Profile", icon: User },
 ];
@@ -25,7 +24,7 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
       className="rider-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 shadow-[var(--shadow-raised)] backdrop-blur-md"
       aria-label="Rider navigation"
     >
-      <ul className="grid h-14 grid-cols-5">
+      <ul className="grid h-14 grid-cols-4">
         {items.map((it) => {
           const active = it.exact ? pathname === it.to : pathname === it.to || pathname.startsWith(it.to + "/");
           const Icon = it.icon;

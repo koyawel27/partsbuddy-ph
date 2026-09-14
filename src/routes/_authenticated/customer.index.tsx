@@ -141,7 +141,8 @@ function CustomerHome() {
             <p className="mt-1 text-[12px] text-muted-foreground">Shops with parts currently listed in stock.</p>
           </div>
           <Link
-            to="/customer/map"
+            to="/customer/search"
+            search={{ q: "", view: "map", radius: 25, sort: "nearest" }}
             aria-label="Open map view"
             className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-1 text-[12px] font-bold text-primary"
           >
