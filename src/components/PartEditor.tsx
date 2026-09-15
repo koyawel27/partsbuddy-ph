@@ -29,7 +29,7 @@ import { getSignedUrl, uploadUserFile } from "@/lib/storage";
 export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string }) {
   const { user } = useSession();
   const { data: shop } = useMyShop();
-  const { data: part } = usePart(id);
+  const { data: part } = usePart(id, shop?.id);
   const { data: shopParts = [] } = useShopParts(shop?.id);
   const save = useSavePart(shop?.id);
   const navigate = useNavigate();
@@ -87,6 +87,10 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
 
   async function onSubmit(values: PartFormValues) {
     if (!shop || !user) return;
+    if (mode === "edit" && !part) {
+      toast.error("Part not found in your shop.");
+      return;
+    }
     try {
       const willBeAvailable = values.quantity > 0;
       const otherAvailable = shopParts.filter(
@@ -135,7 +139,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
   return (
     <AppShell title={mode === "create" ? "Add part" : "Edit part"} showBack bottomNav={false}>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 px-4 py-4 pb-2">
-        {mode === "edit" && id && (
+        {mode === "edit" && id && part && (
           <section className="rounded-2xl border border-accent/30 bg-accent-soft p-4">
             <div className="flex items-start gap-2.5">
               <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent">

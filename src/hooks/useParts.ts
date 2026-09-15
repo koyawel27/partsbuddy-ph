@@ -34,12 +34,17 @@ export function useShopParts(shopId: string | undefined) {
   });
 }
 
-export function usePart(id: string | undefined) {
+export function usePart(id: string | undefined, shopId: string | undefined) {
   return useQuery({
-    queryKey: ["part", id],
-    enabled: !!id,
+    queryKey: ["part", id, shopId],
+    enabled: !!id && !!shopId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("parts").select("*").eq("id", id!).maybeSingle();
+      const { data, error } = await supabase
+        .from("parts")
+        .select("*")
+        .eq("id", id!)
+        .eq("shop_id", shopId!)
+        .maybeSingle();
       if (error) throw error;
       return data as Part | null;
     },
@@ -50,15 +55,22 @@ export function useSavePart(shopId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (values: Partial<Part> & { id?: string }) => {
+      if (!shopId) throw new Error("No shop");
       const { id, ...rest } = values;
       if (id) {
-        const { data, error } = await supabase.from("parts").update(rest).eq("id", id).select().single();
+        const { data, error } = await supabase
+          .from("parts")
+          .update(rest)
+          .eq("id", id)
+          .eq("shop_id", shopId)
+          .select()
+          .single();
         if (error) throw error;
         return data as Part;
       }
       const { data, error } = await supabase
         .from("parts")
-        .insert({ ...rest, shop_id: shopId! } as never)
+        .insert({ ...rest, shop_id: shopId } as never)
         .select()
         .single();
       if (error) throw error;

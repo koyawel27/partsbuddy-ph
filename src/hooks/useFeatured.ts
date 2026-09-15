@@ -27,6 +27,16 @@ export function useBoostPart(shopId: string | undefined) {
   return useMutation({
     mutationFn: async (partId: string) => {
       if (!shopId) throw new Error("No shop");
+
+      const { data: ownedPart, error: partError } = await supabase
+        .from("parts")
+        .select("id")
+        .eq("id", partId)
+        .eq("shop_id", shopId)
+        .maybeSingle();
+      if (partError) throw partError;
+      if (!ownedPart) throw new Error("Part does not belong to your shop.");
+
       // TODO: charge the boost fee via Stripe here in production.
       const endsAt = new Date(Date.now() + FEATURED_DURATION_DAYS * 24 * 3600 * 1000).toISOString();
       const { error } = await supabase.from("featured_listings").insert({
