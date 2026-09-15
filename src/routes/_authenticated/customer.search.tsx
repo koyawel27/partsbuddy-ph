@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
-import { Filter, LayoutList, MapPin, SlidersHorizontal } from "lucide-react";
+import { LayoutList, MapPin, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 import { SearchBar } from "@/components/customer/SearchBar";
 import { PartListCard } from "@/components/customer/PartListCard";
@@ -10,6 +10,14 @@ import { Button } from "@/components/ui/button";
 import {
   Select, SelectContent, SelectItem, SelectTrigger,
 } from "@/components/ui/select";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import { useSearchParts } from "@/hooks/useSearchParts";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { CATEGORIES } from "@/lib/validation";
@@ -105,6 +113,11 @@ function SearchPage() {
   }, [debounced, navigate, search.q]);
 
   const sortBy = loc.hasLocation ? search.sort : (search.sort === "nearest" ? "newest" : search.sort);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [draftCategory, setDraftCategory] = useState<string | undefined>(search.category);
+  const [draftCondition, setDraftCondition] = useState<string | undefined>(search.condition);
+  const [draftRadius, setDraftRadius] = useState(search.radius);
+  const [draftSort, setDraftSort] = useState<z.infer<typeof searchSchema>["sort"]>(sortBy);
 
   const query = useSearchParts({
     query: debounced,
@@ -156,11 +169,35 @@ function SearchPage() {
     navigate({ search: (prev: z.infer<typeof searchSchema>) => ({ ...prev, ...patch }), replace: true });
   }
 
-  const categoryLabel = search.category
-    ? (CATEGORIES.find((c) => c.value === search.category)?.label ?? "Category")
-    : "Category";
+  const activeFilterCount =
+    Number(!!search.category) +
+    Number(!!search.condition) +
+    Number(search.radius !== 25);
 
-  const activeFilterCount = Number(!!search.category) + Number(!!search.condition);
+  function openFilters() {
+    setDraftCategory(search.category);
+    setDraftCondition(search.condition);
+    setDraftRadius(search.radius);
+    setDraftSort(sortBy);
+    setFiltersOpen(true);
+  }
+
+  function clearDraftFilters() {
+    setDraftCategory(undefined);
+    setDraftCondition(undefined);
+    setDraftRadius(25);
+    setDraftSort(loc.hasLocation ? "nearest" : "newest");
+  }
+
+  function applyDraftFilters() {
+    updateSearch({
+      category: draftCategory,
+      condition: draftCondition,
+      radius: draftRadius,
+      sort: draftSort,
+    });
+    setFiltersOpen(false);
+  }
 
   return (
     <div
@@ -186,18 +223,22 @@ function SearchPage() {
           loading={query.isFetching}
         />
 
-        <div className="mt-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={openFilters}
+            className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 text-[11px] font-bold text-foreground transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={activeFilterCount > 0 ? `Filters, ${activeFilterCount} active` : "Filters"}
+          >
             <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
-            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-              Filters
-            </p>
+            <span>Filters</span>
             {activeFilterCount > 0 && (
-              <span className="text-[10px] font-bold text-primary">
-                {activeFilterCount} active
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] leading-none text-primary-foreground">
+                {activeFilterCount}
               </span>
             )}
-          </div>
+          </button>
+
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -225,90 +266,6 @@ function SearchPage() {
             >
               <MapPin className="h-3.5 w-3.5" /> Map
             </button>
-          </div>
-        </div>
-
-        <div className="mt-2 grid grid-cols-3 gap-2 sm:max-w-[560px]">
-          <Select
-            value={search.category ?? "__all"}
-            onValueChange={(v) => updateSearch({ category: v === "__all" ? undefined : v })}
-          >
-            <SelectTrigger
-              aria-label="Filter by category"
-              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
-            >
-              <Filter className="h-3.5 w-3.5 shrink-0 text-primary" />
-              <span className="min-w-0 flex-1 truncate text-left">{categoryLabel}</span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__all">All categories</SelectItem>
-              {CATEGORIES.map((c) => (
-                <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={search.condition ?? "__any"}
-            onValueChange={(v) => updateSearch({ condition: v === "__any" ? undefined : v })}
-          >
-            <SelectTrigger
-              aria-label="Filter by condition"
-              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
-            >
-              <span className="min-w-0 flex-1 truncate text-left">
-                {search.condition ? (CONDITION_LABEL[search.condition] ?? search.condition) : "Condition"}
-              </span>
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="__any">Any condition</SelectItem>
-              <SelectItem value="new">New</SelectItem>
-              <SelectItem value="used">Used</SelectItem>
-              <SelectItem value="refurbished">Refurbished</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select value={sortBy} onValueChange={(v) => updateSearch({ sort: v as z.infer<typeof searchSchema>["sort"] })}>
-            <SelectTrigger
-              aria-label="Sort results"
-              className="h-9 w-full min-w-0 rounded-lg bg-card px-2.5 text-[11px] [&>svg:last-child]:shrink-0"
-            >
-              <span className="min-w-0 flex-1 truncate text-left">{SORT_LABEL[sortBy] ?? "Sort"}</span>
-            </SelectTrigger>
-            <SelectContent>
-              {loc.hasLocation && <SelectItem value="nearest">Nearest</SelectItem>}
-              <SelectItem value="newest">Newest</SelectItem>
-              <SelectItem value="price_asc">Price: Low → High</SelectItem>
-              <SelectItem value="price_desc">Price: High → Low</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="mt-2 flex items-center gap-3 sm:max-w-[560px]">
-          <span className="shrink-0 text-[10px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
-            Distance
-          </span>
-          <div
-            className="grid min-w-0 flex-1 grid-cols-4 gap-1"
-            role="group"
-            aria-label="Search radius"
-          >
-            {RADII.map((r) => (
-              <button
-                key={r}
-                type="button"
-                aria-pressed={search.radius === r}
-                onClick={() => updateSearch({ radius: r })}
-                className={cn(
-                  "min-h-9 border-b-2 px-1 text-[11px] font-bold transition-colors",
-                  search.radius === r
-                    ? "border-primary text-primary"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {r} km
-              </button>
-            ))}
           </div>
         </div>
       </div>
@@ -457,6 +414,149 @@ function SearchPage() {
           </div>
         </div>
       )}
+
+      <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} shouldScaleBackground={false}>
+        <DrawerContent className="mx-auto max-h-[85dvh] w-full max-w-[var(--rider-shell-max-width)]">
+          <DrawerHeader className="border-b border-border px-4 pb-4 pt-2 text-left">
+            <DrawerTitle>Filter &amp; sort</DrawerTitle>
+            <DrawerDescription>
+              Refine the current Search. Changes apply only when you show results.
+            </DrawerDescription>
+          </DrawerHeader>
+
+          <div className="overflow-y-auto px-4 py-4">
+            <div className="space-y-5">
+              <section>
+                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  Category
+                </label>
+                <Select
+                  value={draftCategory ?? "__all"}
+                  onValueChange={(v) => setDraftCategory(v === "__all" ? undefined : v)}
+                >
+                  <SelectTrigger
+                    aria-label="Filter by category"
+                    className="h-11 w-full rounded-lg bg-card px-3 text-[13px]"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-left">
+                      {draftCategory
+                        ? (CATEGORIES.find((c) => c.value === draftCategory)?.label ?? "Category")
+                        : "All categories"}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__all">All categories</SelectItem>
+                    {CATEGORIES.map((c) => (
+                      <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </section>
+
+              <section>
+                <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  Condition
+                </label>
+                <Select
+                  value={draftCondition ?? "__any"}
+                  onValueChange={(v) => setDraftCondition(v === "__any" ? undefined : v)}
+                >
+                  <SelectTrigger
+                    aria-label="Filter by condition"
+                    className="h-11 w-full rounded-lg bg-card px-3 text-[13px]"
+                  >
+                    <span className="min-w-0 flex-1 truncate text-left">
+                      {draftCondition ? (CONDITION_LABEL[draftCondition] ?? draftCondition) : "Any condition"}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__any">Any condition</SelectItem>
+                    <SelectItem value="new">New</SelectItem>
+                    <SelectItem value="used">Used</SelectItem>
+                    <SelectItem value="refurbished">Refurbished</SelectItem>
+                  </SelectContent>
+                </Select>
+              </section>
+
+              <section>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                    Distance
+                  </span>
+                  {!loc.hasLocation && (
+                    <span className="text-[10px] font-medium text-muted-foreground">
+                      Location unavailable
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-4 gap-2" role="group" aria-label="Search radius">
+                  {RADII.map((r) => (
+                    <button
+                      key={r}
+                      type="button"
+                      aria-pressed={draftRadius === r}
+                      onClick={() => setDraftRadius(r)}
+                      className={cn(
+                        "min-h-11 rounded-lg border px-2 text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        draftRadius === r
+                          ? "border-primary bg-primary-soft text-primary"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {r} km
+                    </button>
+                  ))}
+                </div>
+              </section>
+
+              <section>
+                <span className="mb-2 block text-[11px] font-bold uppercase tracking-[0.1em] text-muted-foreground">
+                  Sort by
+                </span>
+                <div className="grid grid-cols-2 gap-2" role="group" aria-label="Sort results">
+                  {(loc.hasLocation
+                    ? (["nearest", "newest", "price_asc", "price_desc"] as const)
+                    : (["newest", "price_asc", "price_desc"] as const)
+                  ).map((option) => (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={draftSort === option}
+                      onClick={() => setDraftSort(option)}
+                      className={cn(
+                        "min-h-11 rounded-lg border px-3 text-left text-[12px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                        draftSort === option
+                          ? "border-primary bg-primary-soft text-primary"
+                          : "border-border bg-card text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {SORT_LABEL[option]}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            </div>
+          </div>
+
+          <DrawerFooter className="grid grid-cols-2 gap-2 border-t border-border bg-background px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 rounded-lg"
+              onClick={clearDraftFilters}
+            >
+              Clear all
+            </Button>
+            <Button
+              type="button"
+              className="min-h-11 rounded-lg"
+              onClick={applyDraftFilters}
+            >
+              Show results
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
