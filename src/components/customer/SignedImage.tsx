@@ -17,24 +17,49 @@ export function SignedImage({
   fallbackClassName?: string;
 }) {
   const [url, setUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     let alive = true;
     setUrl(null);
     setFailed(false);
+    setLoading(!!path);
+
     if (!path) return;
-    getSignedUrl(bucket, path).then((u) => alive && setUrl(u));
-    return () => { alive = false; };
+
+    getSignedUrl(bucket, path)
+      .then((u) => {
+        if (!alive) return;
+        if (u) {
+          setUrl(u);
+        } else {
+          setFailed(true);
+        }
+      })
+      .catch(() => {
+        if (alive) setFailed(true);
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
   }, [bucket, path]);
-  if (!path || failed || (url === null && path)) {
-    if (url === null && path && !failed) {
-      return <div className={cn("animate-pulse bg-muted", className, fallbackClassName)} />;
-    }
+
+  if (loading) {
+    return <div className={cn("animate-pulse bg-muted", className, fallbackClassName)} />;
+  }
+
+  if (!path || failed || !url) {
     return (
       <div className={cn("grid place-items-center bg-muted text-muted-foreground", className, fallbackClassName)}>
         <ImageOff className="h-5 w-5" />
       </div>
     );
   }
-  return <img src={url!} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+
+  return <img src={url} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
 }

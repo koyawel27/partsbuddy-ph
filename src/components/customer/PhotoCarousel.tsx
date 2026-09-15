@@ -5,12 +5,35 @@ import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) {
-  const [urls, setUrls] = useState<string[]>([]);
+  const [urls, setUrls] = useState<Array<string | null>>([]);
+  const [failedIndexes, setFailedIndexes] = useState<Set<number>>(() => new Set());
+  const [loading, setLoading] = useState(false);
   const [idx, setIdx] = useState(0);
+
   useEffect(() => {
     let alive = true;
-    getSignedUrls("part-photos", paths).then((u) => alive && setUrls(u.filter(Boolean)));
-    return () => { alive = false; };
+    setIdx(0);
+    setFailedIndexes(new Set());
+    setUrls([]);
+    setLoading(paths.length > 0);
+
+    if (!paths.length) return;
+
+    getSignedUrls("part-photos", paths)
+      .then((signedUrls) => {
+        if (!alive) return;
+        setUrls(paths.map((_, i) => signedUrls[i] || null));
+      })
+      .catch(() => {
+        if (alive) setUrls(paths.map(() => null));
+      })
+      .finally(() => {
+        if (alive) setLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
   }, [paths]);
 
   if (!paths.length) {
@@ -32,17 +55,38 @@ export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) 
         }}
       >
         <CarouselContent>
-          {(urls.length ? urls : paths).map((src, i) => (
-            <CarouselItem key={i}>
-              <div className="aspect-square w-full overflow-hidden bg-muted">
-                {urls.length ? (
-                  <img src={src} alt={`${alt} ${i + 1}`} className="h-full w-full object-cover" />
-                ) : (
-                  <div className="h-full w-full animate-pulse bg-muted" />
-                )}
-              </div>
-            </CarouselItem>
-          ))}
+          {paths.map((_, i) => {
+            const src = urls[i] ?? null;
+            const failed = failedIndexes.has(i);
+
+            return (
+              <CarouselItem key={i}>
+                <div className="aspect-square w-full overflow-hidden bg-muted">
+                  {loading ? (
+                    <div className="h-full w-full animate-pulse bg-muted" />
+                  ) : src && !failed ? (
+                    <img
+                      src={src}
+                      alt={`${alt} ${i + 1}`}
+                      className="h-full w-full object-cover"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      onError={() =>
+                        setFailedIndexes((current) => {
+                          const next = new Set(current);
+                          next.add(i);
+                          return next;
+                        })
+                      }
+                    />
+                  ) : (
+                    <div className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
+                      <ImageOff className="h-8 w-8" />
+                    </div>
+                  )}
+                </div>
+              </CarouselItem>
+            );
+          })}
         </CarouselContent>
       </Carousel>
       {paths.length > 1 && (
