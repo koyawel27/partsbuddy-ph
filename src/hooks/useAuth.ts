@@ -11,6 +11,10 @@ export type Profile = {
   avatar_url: string | null;
   is_active: boolean;
   low_stock_notifications: boolean;
+  notification_prefs: {
+    new_stock?: boolean;
+    [key: string]: boolean | undefined;
+  };
 };
 
 export function useSession() {

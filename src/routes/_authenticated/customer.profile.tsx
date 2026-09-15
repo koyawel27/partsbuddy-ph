@@ -38,7 +38,7 @@ function CustomerProfile() {
   const unread = useUnreadCount();
 
   useEffect(() => {
-    if (profile) setNotify(profile.low_stock_notifications);
+    if (profile) setNotify(profile.notification_prefs?.new_stock !== false);
   }, [profile]);
 
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } =
@@ -57,10 +57,22 @@ function CustomerProfile() {
   }
 
   async function onToggleNotify(checked: boolean) {
-    if (!user) return;
+    if (!user || !profile) return;
+    const previous = notify;
     setNotify(checked);
-    const { error } = await supabase.from("profiles").update({ low_stock_notifications: checked }).eq("id", user.id);
-    if (error) { toast.error(error.message); setNotify(!checked); return; }
+    const nextPrefs = {
+      ...profile.notification_prefs,
+      new_stock: checked,
+    };
+    const { error } = await supabase
+      .from("profiles")
+      .update({ notification_prefs: nextPrefs })
+      .eq("id", user.id);
+    if (error) {
+      toast.error(error.message);
+      setNotify(previous);
+      return;
+    }
     qc.invalidateQueries({ queryKey: ["profile"] });
   }
 
