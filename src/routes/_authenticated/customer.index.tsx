@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { CategoryChips } from "@/components/customer/CategoryChips";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { PartListCard } from "@/components/customer/PartListCard";
+import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { EmptyState } from "@/components/EmptyState";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useNearbyShops, useRecentParts } from "@/hooks/useSearchParts";
@@ -66,15 +67,18 @@ function CustomerHome() {
               </div>
             </div>
 
-            <div className="flex min-w-0 max-w-[48%] items-center gap-1.5 text-[11px] font-semibold text-primary-foreground/80">
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
-              <span className="truncate">
-                {loc.hasLocation
-                  ? "Near you"
-                  : loc.status === "prompting"
-                    ? "Detecting..."
-                    : "Location not set"}
-              </span>
+            <div className="flex min-w-0 items-center gap-2">
+              <div className="flex min-w-0 max-w-[120px] items-center gap-1.5 text-[11px] font-semibold text-primary-foreground/80 sm:max-w-[180px]">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">
+                  {loc.hasLocation
+                    ? "Near you"
+                    : loc.status === "prompting"
+                      ? "Detecting..."
+                      : "Location not set"}
+                </span>
+              </div>
+              <CustomerNotificationButton tone="inverse" />
             </div>
           </div>
 

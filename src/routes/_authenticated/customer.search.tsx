@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { LayoutList, MapPin, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 import { SearchBar } from "@/components/customer/SearchBar";
+import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { PartListCard } from "@/components/customer/PartListCard";
 import { MapView, type MapPin as MapPinType } from "@/components/customer/MapView";
 import { EmptyState } from "@/components/EmptyState";
@@ -217,11 +218,15 @@ function SearchPage() {
       }
     >
       <div className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 pb-3 pt-3 backdrop-blur-md">
-        <SearchBar
-          value={term}
-          onChange={setTerm}
-          loading={query.isFetching}
-        />
+        <div className="flex items-center gap-2">
+          <SearchBar
+            value={term}
+            onChange={setTerm}
+            loading={query.isFetching}
+            className="min-w-0 flex-1"
+          />
+          <CustomerNotificationButton />
+        </div>
 
         <div className="mt-3 flex items-center justify-between gap-3">
           <button

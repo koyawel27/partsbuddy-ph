@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { FormField } from "@/components/FormField";
+import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { supabase } from "@/integrations/supabase/client";
 import { useProfile, useSession } from "@/hooks/useAuth";
 import { useQueryClient } from "@tanstack/react-query";
@@ -95,7 +96,10 @@ function CustomerProfile() {
   return (
     <div className="flex flex-col pb-6">
       <header className="border-b border-border bg-card px-4 pb-4 pt-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Rider account</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Rider account</p>
+          <CustomerNotificationButton />
+        </div>
         <h1 className="mt-1 text-xl font-extrabold tracking-tight">Profile</h1>
         <p className="mt-1 text-[12px] text-muted-foreground">
           Keep your account details and Rider updates in one place.

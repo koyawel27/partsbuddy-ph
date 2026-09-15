@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Heart, Search } from "lucide-react";
 import { toast } from "sonner";
 import { ShopCard } from "@/components/customer/ShopCard";
+import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { Button } from "@/components/ui/button";
 import {
   useFavorites,
@@ -78,7 +79,10 @@ function FavoritesPage() {
   return (
     <div className="flex flex-col pb-6">
       <header className="border-b border-border bg-card px-4 pb-4 pt-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Your shortlist</p>
+        <div className="flex items-start justify-between gap-3">
+          <p className="pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">Your shortlist</p>
+          <CustomerNotificationButton />
+        </div>
         <div className="mt-1 flex items-end justify-between gap-3">
           <div>
             <h1 className="text-xl font-extrabold tracking-tight">Saved shops</h1>
