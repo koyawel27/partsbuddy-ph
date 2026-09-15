@@ -108,7 +108,12 @@ export function useUpdateQuantity(shopId: string | undefined) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async ({ id, quantity }: { id: string; quantity: number }) => {
-      const { error } = await supabase.from("parts").update({ quantity }).eq("id", id);
+      if (!shopId) throw new Error("No shop");
+      const { error } = await supabase
+        .from("parts")
+        .update({ quantity })
+        .eq("id", id)
+        .eq("shop_id", shopId);
       if (error) throw error;
     },
     onMutate: async ({ id, quantity }) => {
@@ -117,7 +122,11 @@ export function useUpdateQuantity(shopId: string | undefined) {
       if (prev) {
         qc.setQueryData<Part[]>(
           ["parts", shopId],
-          prev.map((p) => (p.id === id ? { ...p, quantity } : p)),
+          prev.map((p) => (
+            p.id === id
+              ? { ...p, quantity, is_available: quantity > 0 }
+              : p
+          )),
         );
       }
       return { prev };
