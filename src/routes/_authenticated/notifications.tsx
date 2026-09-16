@@ -51,7 +51,6 @@ function NotificationsPage() {
   return (
     <AppShell
       title="Notifications"
-      alertCount={unread}
       right={
         unread > 0 && !isError ? (
           <Button

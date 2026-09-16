@@ -17,10 +17,9 @@ const items: NavItem[] = [
   { to: "/settings", label: "Profile", icon: User },
 ];
 
-export function BottomNav({ alertCount = 0 }: { alertCount?: number }) {
+export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const unread = useUnreadCount();
-  const badge = Math.max(alertCount, unread);
+  const badge = useUnreadCount();
   return (
     <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)]">
       <ul className="grid h-14 grid-cols-5">

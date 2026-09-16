@@ -31,7 +31,7 @@ function Alerts() {
   const low = parts.filter((p) => p.quantity <= p.low_stock_threshold);
 
   return (
-    <AppShell title="Alerts" alertCount={low.length}>
+    <AppShell title="Alerts">
       <div className="px-4 py-4 space-y-2">
         {isLoading ? (
           [1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)

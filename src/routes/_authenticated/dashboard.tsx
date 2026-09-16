@@ -83,7 +83,6 @@ function Dashboard() {
   }, [parts]);
 
   const lowStock = parts.filter((p) => p.quantity <= p.low_stock_threshold);
-  const alertCount = lowStock.length;
   const partsFailed = partsError || partsFailureCount > 0;
   const analyticsFailed = analyticsError || analyticsFailureCount > 0;
   const availableCount = parts.filter((p) => p.is_available && p.quantity > 0).length;
@@ -143,7 +142,7 @@ function Dashboard() {
   }
 
   return (
-    <AppShell alertCount={alertCount}>
+    <AppShell>
       <header className="bg-primary px-4 pb-12 pt-6 text-primary-foreground">
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 sm:gap-3">
           <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary-foreground/15 ring-1 ring-primary-foreground/25">

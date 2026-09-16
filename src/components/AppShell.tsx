@@ -10,14 +10,12 @@ export function AppShell({
   showBack,
   right,
   bottomNav = true,
-  alertCount,
 }: {
   title?: string;
   children: ReactNode;
   showBack?: boolean;
   right?: ReactNode;
   bottomNav?: boolean;
-  alertCount?: number;
 }) {
   const router = useRouter();
   return (
@@ -39,7 +37,7 @@ export function AppShell({
         </header>
       )}
       <main className="flex-1">{children}</main>
-      {bottomNav && <BottomNav alertCount={alertCount} />}
+      {bottomNav && <BottomNav />}
     </div>
   );
 }
