@@ -54,26 +54,37 @@ function Onboarding() {
     if (shop && !done) navigate({ to: "/dashboard", replace: true });
   }, [shop, done, navigate]);
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),
   });
 
+  const normalizeAddress = (value: string) => value.trim().replace(/\s+/g, " ").toLowerCase();
+
   async function onStep1(values: Record<string, string>) {
+    const previousAddress = step1Data?.address ?? "";
+    if (
+      coords &&
+      previousAddress &&
+      normalizeAddress(values.address) !== normalizeAddress(previousAddress)
+    ) {
+      setCoords(null);
+      setConfirmedAddress("");
+    }
     setStep1Data(values);
     setStep(2);
   }
 
-  async function onFinish() {
-    if (!step1Data || !user) return;
+  const onFinish = handleSubmit(async (values: Record<string, string>) => {
+    if (!user) return;
     try {
       let logoPath: string | null = null;
       if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
       await upsert.mutateAsync({
-        name: step1Data.name,
-        description: step1Data.description || null,
-        address: step1Data.address,
-        phone: step1Data.phone,
-        viber_number: step1Data.viber_number || null,
+        name: values.name,
+        description: values.description || null,
+        address: values.address,
+        phone: values.phone,
+        viber_number: values.viber_number || null,
         operating_hours: hours,
         logo_url: logoPath,
         latitude: coords ? coords.lat : null,
@@ -84,7 +95,10 @@ function Onboarding() {
     } catch (e: unknown) {
       toast.error(e instanceof Error ? e.message : "Failed to save shop");
     }
-  }
+  }, () => {
+    toast.error("Review your shop details before launching.");
+    setStep(1);
+  });
 
   if (done) {
     return (
@@ -172,7 +186,16 @@ function Onboarding() {
               <p className="text-[12px] text-muted-foreground">
                 Map point: {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
               </p>
-              <Button type="button" variant="outline" size="sm" className="h-10" onClick={() => setCoords(null)}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-10"
+                onClick={() => {
+                  setCoords(null);
+                  setConfirmedAddress("");
+                }}
+              >
                 Change location
               </Button>
             </FormSection>
@@ -195,7 +218,12 @@ function Onboarding() {
                     return;
                   }
                   setCoords({ lat, lng });
-                  setConfirmedAddress(formattedAddress ?? step1Data?.address ?? "");
+                  const address = formattedAddress?.trim() || step1Data?.address || "";
+                  if (formattedAddress?.trim()) {
+                    setValue("address", address, { shouldValidate: true });
+                    setStep1Data((current) => current ? { ...current, address } : current);
+                  }
+                  setConfirmedAddress(address);
                   toast.success("Location confirmed");
                 }}
               />

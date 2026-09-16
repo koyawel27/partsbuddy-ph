@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { APIProvider, Map, AdvancedMarker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import { APIProvider, Map, Marker, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -133,20 +133,17 @@ function PickerInner({
         >
           <Recenter target={pin} />
           {pin && (
-            <AdvancedMarker
+            <Marker
               position={pin}
               draggable
+              title="Shop location"
               onDragEnd={(e) => {
                 const ll = e.latLng;
                 if (!ll) return;
                 setPin({ lat: ll.lat(), lng: ll.lng() });
                 setFormatted(undefined);
               }}
-            >
-              <div className="grid h-9 w-9 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-lg">
-                <MapPin className="h-4 w-4" />
-              </div>
-            </AdvancedMarker>
+            />
           )}
         </Map>
       </div>
