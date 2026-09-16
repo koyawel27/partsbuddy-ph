@@ -10,9 +10,19 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) throw redirect({ to: "/auth", search: { mode: "login" } });
     const { data: profile } = await supabase
       .from("profiles")
-      .select("role")
+      .select("role, is_active")
       .eq("id", data.user.id)
       .maybeSingle();
+
+    if (profile?.is_active === false) {
+      await supabase.auth.signOut();
+      throw redirect({
+        to: "/auth",
+        search: { mode: "login", reason: "deactivated" },
+        replace: true,
+      });
+    }
+
     const role: "customer" | "shop_owner" =
       profile?.role === "shop_owner" ? "shop_owner" : "customer";
     return { userId: data.user.id, role, profileMissing: !profile };

@@ -17,7 +17,10 @@ import { loginSchema, signUpSchema } from "@/lib/validation";
 import { clearLockout, formatLockRemaining, getLockRemainingMs, recordFailedLogin } from "@/lib/lockout";
 import { useSession, useProfile } from "@/hooks/useAuth";
 
-const searchSchema = z.object({ mode: z.enum(["login", "signup"]).optional() });
+const searchSchema = z.object({
+  mode: z.enum(["login", "signup"]).optional(),
+  reason: z.enum(["deactivated"]).optional(),
+});
 
 function maskEmail(email: string) {
   const [u, d] = email.split("@");
@@ -40,13 +43,23 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { mode = "login" } = Route.useSearch();
+  const { mode = "login", reason } = Route.useSearch();
   const { user } = useSession();
   const { data: profile } = useProfile();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (!user || !profile) return;
+    if (!profile.is_active) {
+      void supabase.auth.signOut().then(() => {
+        navigate({
+          to: "/auth",
+          search: { mode: "login", reason: "deactivated" },
+          replace: true,
+        });
+      });
+      return;
+    }
     if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
     else navigate({ to: "/customer", replace: true });
   }, [user, profile, navigate]);
@@ -80,7 +93,18 @@ function AuthPage() {
 
       <div className="-mt-6 px-5">
         <div className="surface-card p-4 shadow-[var(--shadow-raised)]">
-          <Tabs value={mode} onValueChange={(v) => setMode(v as "login" | "signup")}>
+          {reason === "deactivated" && (
+            <Notice
+              tone="warning"
+              title="Account deactivated"
+              description="This account is currently deactivated. Reactivation is not available in the app yet."
+            />
+          )}
+          <Tabs
+            value={mode}
+            onValueChange={(v) => setMode(v as "login" | "signup")}
+            className={reason === "deactivated" ? "mt-4" : undefined}
+          >
             <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl bg-surface-muted p-1">
               <TabsTrigger
                 value="login"

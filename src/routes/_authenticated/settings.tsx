@@ -43,7 +43,8 @@ function Settings() {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const [notify, setNotify] = useState(true);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
 
   useEffect(() => {
     if (profile) setNotify(profile.low_stock_notifications);
@@ -86,10 +87,15 @@ function Settings() {
     else toast.success("Password reset email sent");
   }
 
-  async function deleteAccount() {
-    // We can't delete auth.users from the client; sign out + deactivate profile as best-effort.
-    if (!profile) return;
-    await supabase.from("profiles").update({ is_active: false }).eq("id", profile.id);
+  async function deactivateAccount() {
+    if (!profile || deactivating) return;
+    setDeactivating(true);
+    const { error } = await supabase.rpc("deactivate_my_account");
+    if (error) {
+      setDeactivating(false);
+      toast.error("Could not deactivate your account. Please try again.");
+      return;
+    }
     await signOut();
   }
 
@@ -149,8 +155,8 @@ function Settings() {
               <LogOut className="h-4 w-4" /> Log out
             </Button>
             <Button variant="outline" className="w-full justify-start gap-2 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive"
-              onClick={() => setConfirmDelete(true)}>
-              <Trash2 className="h-4 w-4" /> Delete account
+              onClick={() => setConfirmDeactivate(true)}>
+              <Trash2 className="h-4 w-4" /> Deactivate account
             </Button>
           </div>
         </Card>
@@ -158,18 +164,24 @@ function Settings() {
         <p className="text-center text-xs text-muted-foreground">PartsPH · v0.1.0</p>
       </div>
 
-      <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
+      <AlertDialog open={confirmDeactivate} onOpenChange={setConfirmDeactivate}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete account?</AlertDialogTitle>
+            <AlertDialogTitle>Deactivate account?</AlertDialogTitle>
             <AlertDialogDescription>
-              This will deactivate your profile and sign you out. Contact support to fully remove your data.
+              Your profile will be deactivated, your shop will be hidden from Riders, and you will be signed out.
+              Your account and data are not permanently deleted. Reactivation is not available in the app yet.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={deleteAccount} className="bg-destructive text-destructive-foreground">
-              Delete
+            <AlertDialogCancel disabled={deactivating}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={deactivateAccount}
+              disabled={deactivating}
+              className="bg-destructive text-destructive-foreground"
+            >
+              {deactivating && <Loader2 className="h-4 w-4 animate-spin" />}
+              Deactivate
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

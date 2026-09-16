@@ -441,6 +441,7 @@ export type Database = {
           shop_viber_number: string
         }[]
       }
+      deactivate_my_account: { Args: never; Returns: undefined }
       simulate_demo_cancel_subscription: { Args: never; Returns: undefined }
       simulate_demo_premium_upgrade: { Args: never; Returns: Json }
     }
