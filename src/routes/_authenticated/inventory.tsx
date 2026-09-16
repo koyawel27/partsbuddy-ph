@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { PartCard } from "@/components/PartCard";
 import { EmptyState } from "@/components/EmptyState";
+import { Notice } from "@/components/Notice";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -41,8 +42,21 @@ const FILTER_LABEL: Record<(typeof FILTERS)[number], string> = {
 type Sort = "new" | "az" | "priceAsc" | "priceDesc";
 
 function Inventory() {
-  const { data: shop } = useMyShop();
-  const { data: parts = [], isLoading } = useShopParts(shop?.id);
+  const {
+    data: shop,
+    isPending: shopPending,
+    isError: shopError,
+    refetch: refetchShop,
+    isFetching: shopFetching,
+  } = useMyShop();
+  const {
+    data: parts = [],
+    isPending: partsPending,
+    isError: partsError,
+    failureCount: partsFailureCount,
+    refetch: refetchParts,
+    isFetching: partsFetching,
+  } = useShopParts(shop?.id);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [sort, setSort] = useState<Sort>("new");
@@ -64,6 +78,7 @@ function Inventory() {
     return out;
   }, [parts, q, filter, sort]);
 
+  const partsFailed = partsError || partsFailureCount > 0;
   const availableCount = parts.filter((p) => p.is_available && p.quantity > 0).length;
 
   function warnIfLastAvailable(partId: string) {
@@ -77,10 +92,73 @@ function Inventory() {
     }
   }
 
+  if (shopPending) {
+    return (
+      <AppShell title="Inventory">
+        <div className="space-y-3 px-4 py-4">
+          {[1, 2, 3].map((n) => <Skeleton key={n} className="h-40 rounded-xl" />)}
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (shopError) {
+    return (
+      <AppShell title="Inventory">
+        <div className="px-4 py-4">
+          <Notice
+            tone="error"
+            title="Couldn't load your shop"
+            description="Your shop data couldn't be loaded. Check your connection and try again."
+            action={
+              <Button size="sm" disabled={shopFetching} onClick={() => refetchShop()}>
+                {shopFetching ? "Retrying…" : "Try again"}
+              </Button>
+            }
+          />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!shop) {
+    return (
+      <AppShell title="Inventory">
+        <div className="px-4 py-4">
+          <Notice
+            tone="warning"
+            title="Shop setup required"
+            description="Finish setting up your shop before managing inventory."
+            action={<Button size="sm" onClick={() => navigate({ to: "/onboarding" })}>Continue setup</Button>}
+          />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (partsFailed) {
+    return (
+      <AppShell title="Inventory">
+        <div className="px-4 py-4">
+          <Notice
+            tone="error"
+            title="Inventory couldn't load"
+            description="Your parts couldn't be loaded. Existing inventory is unchanged."
+            action={
+              <Button size="sm" disabled={partsFetching} onClick={() => refetchParts()}>
+                {partsFetching ? "Retrying…" : "Try again"}
+              </Button>
+            }
+          />
+        </div>
+      </AppShell>
+    );
+  }
+
   return (
     <AppShell title="Inventory">
       <div className="px-4 pt-3">
-        {!isLoading && availableCount === 0 && (
+        {!partsPending && availableCount === 0 && (
           <div className="mb-3 rounded-xl border border-warning/40 bg-warning/10 p-3">
             <p className="text-sm font-semibold">Not visible in Rider discovery</p>
             <p className="mt-1 text-xs text-muted-foreground">
@@ -118,7 +196,7 @@ function Inventory() {
         </div>
 
         <div className="mt-4 flex flex-col gap-3">
-          {isLoading ? (
+          {partsPending ? (
             [1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-xl" />)
           ) : filtered.length === 0 ? (
             <div>

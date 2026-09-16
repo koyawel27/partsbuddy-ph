@@ -39,18 +39,39 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 function Dashboard() {
   const { data: profile } = useProfile();
-  const { data: shop, isLoading: shopLoading } = useMyShop();
+  const {
+    data: shop,
+    isPending: shopPending,
+    isSuccess: shopSuccess,
+    isError: shopError,
+    refetch: refetchShop,
+    isFetching: shopFetching,
+  } = useMyShop();
   const navigate = useNavigate();
 
   useEffect(() => {
     if (profile && profile.role !== "shop_owner") navigate({ to: "/customer", replace: true });
-    else if (!shopLoading && !shop && profile?.role === "shop_owner")
+    else if (shopSuccess && !shop && profile?.role === "shop_owner")
       navigate({ to: "/onboarding", replace: true });
-  }, [profile, shop, shopLoading, navigate]);
+  }, [profile, shop, shopSuccess, navigate]);
 
-  const { data: parts = [], isLoading: partsLoading } = useShopParts(shop?.id);
+  const {
+    data: parts = [],
+    isPending: partsPending,
+    isError: partsError,
+    failureCount: partsFailureCount,
+    refetch: refetchParts,
+    isFetching: partsFetching,
+  } = useShopParts(shop?.id);
   const [period, setPeriod] = useState<AnalyticsPeriod>("7d");
-  const { data: analytics, isLoading: analyticsLoading } = useAnalytics(shop?.id, period);
+  const {
+    data: analytics,
+    isPending: analyticsPending,
+    isError: analyticsError,
+    failureCount: analyticsFailureCount,
+    refetch: refetchAnalytics,
+    isFetching: analyticsFetching,
+  } = useAnalytics(shop?.id, period);
   const { data: sub } = useSubscription(shop?.id);
   const tier = sub?.tier ?? shop?.subscription_tier ?? "free";
 
@@ -63,8 +84,10 @@ function Dashboard() {
 
   const lowStock = parts.filter((p) => p.quantity <= p.low_stock_threshold);
   const alertCount = lowStock.length;
+  const partsFailed = partsError || partsFailureCount > 0;
+  const analyticsFailed = analyticsError || analyticsFailureCount > 0;
   const availableCount = parts.filter((p) => p.is_available && p.quantity > 0).length;
-  const notDiscoverable = !partsLoading && availableCount === 0;
+  const notDiscoverable = !partsPending && !partsFailed && availableCount === 0;
 
   const [logo, setLogo] = useState<string | null>(null);
   useEffect(() => {
@@ -72,6 +95,52 @@ function Dashboard() {
     if (shop?.logo_url) getSignedUrl("shop-logos", shop.logo_url).then((u) => alive && setLogo(u));
     return () => { alive = false; };
   }, [shop?.logo_url]);
+
+  if (shopPending) {
+    return (
+      <AppShell title="Dashboard">
+        <div className="space-y-3 px-4 py-4">
+          <Skeleton className="h-20 rounded-2xl" />
+          <div className="grid grid-cols-2 gap-2.5">
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="col-span-2 h-24 rounded-2xl" />
+          </div>
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (shopError) {
+    return (
+      <AppShell title="Dashboard">
+        <div className="px-4 py-4">
+          <Notice
+            tone="error"
+            title="Couldn't load your shop"
+            description="Your shop data couldn't be loaded. Check your connection and try again."
+            action={
+              <Button size="sm" disabled={shopFetching} onClick={() => refetchShop()}>
+                {shopFetching ? "Retrying…" : "Try again"}
+              </Button>
+            }
+          />
+        </div>
+      </AppShell>
+    );
+  }
+
+  if (!shop) {
+    return (
+      <AppShell title="Dashboard">
+        <div className="space-y-3 px-4 py-4">
+          <Skeleton className="h-20 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell alertCount={alertCount}>
@@ -107,13 +176,32 @@ function Dashboard() {
       </header>
 
       <section className="-mt-4 px-4">
-        <div className="grid grid-cols-2 gap-2.5">
-          <StatCard label="Parts" value={stats.total} icon={Box} />
-          <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
-          <div className="col-span-2">
-            <StatCard label="Inventory value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
+        {partsFailed ? (
+          <Notice
+            tone="error"
+            title="Inventory couldn't load"
+            description="Your inventory data couldn't be loaded. Existing parts are unchanged."
+            action={
+              <Button size="sm" disabled={partsFetching} onClick={() => refetchParts()}>
+                {partsFetching ? "Retrying…" : "Try again"}
+              </Button>
+            }
+          />
+        ) : partsPending ? (
+          <div className="grid grid-cols-2 gap-2.5">
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="h-24 rounded-2xl" />
+            <Skeleton className="col-span-2 h-24 rounded-2xl" />
           </div>
-        </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatCard label="Parts" value={stats.total} icon={Box} />
+            <StatCard label="Low stock" value={stats.low} icon={AlertTriangle} tone="warning" />
+            <div className="col-span-2">
+              <StatCard label="Inventory value" value={formatPeso(stats.value)} icon={DollarSign} tone="success" />
+            </div>
+          </div>
+        )}
 
         {shop && (shop.latitude == null || shop.longitude == null) && (
           <Notice
@@ -177,7 +265,19 @@ function Dashboard() {
             <PeriodSelector value={period} onChange={setPeriod} />
           </div>
         </div>
-        {analyticsLoading || !analytics ? (
+        {analyticsFailed ? (
+          <Notice
+            className="mt-3"
+            tone="error"
+            title="Performance couldn't load"
+            description="Analytics are temporarily unavailable. Your shop and inventory are unaffected."
+            action={
+              <Button size="sm" disabled={analyticsFetching} onClick={() => refetchAnalytics()}>
+                {analyticsFetching ? "Retrying…" : "Try again"}
+              </Button>
+            }
+          />
+        ) : analyticsPending ? (
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }).map((_, i) => (
               <Skeleton key={i} className="h-24 rounded-2xl" />
@@ -230,7 +330,18 @@ function Dashboard() {
 
         <div className="mt-6">
           <h2 className="section-title mb-3">Low stock alerts</h2>
-          {partsLoading ? (
+          {partsFailed ? (
+            <Notice
+              tone="error"
+              title="Low stock alerts unavailable"
+              description="Inventory couldn't be loaded, so stock alerts can't be calculated right now."
+              action={
+                <Button size="sm" disabled={partsFetching} onClick={() => refetchParts()}>
+                  {partsFetching ? "Retrying…" : "Try again"}
+                </Button>
+              }
+            />
+          ) : partsPending ? (
             <Skeleton className="h-20 w-full rounded-2xl" />
           ) : parts.length === 0 ? (
             <EmptyState
