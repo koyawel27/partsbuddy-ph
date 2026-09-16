@@ -24,6 +24,20 @@ export function PhotoUploader({
   function pick(files: FileList | null) {
     if (!files) return;
     setError(null);
+
+    if (isLogo) {
+      const file = files.item(0);
+      if (!file) return;
+      const err = validateImage(file);
+      if (err) {
+        setError(err);
+      } else {
+        onChange([{ id: crypto.randomUUID(), file, url: URL.createObjectURL(file) }]);
+      }
+      if (input.current) input.current.value = "";
+      return;
+    }
+
     const next = [...photos];
     for (const f of Array.from(files)) {
       if (next.length >= max) break;
@@ -100,7 +114,6 @@ export function PhotoUploader({
           ref={input}
           type="file"
           accept="image/jpeg,image/png,image/webp"
-          multiple
           hidden
           onChange={(e) => pick(e.target.files)}
         />
