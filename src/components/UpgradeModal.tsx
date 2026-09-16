@@ -43,7 +43,7 @@ export function UpgradeModal({
             <DialogHeader>
               <DialogTitle className="text-center">🎉 You're Premium!</DialogTitle>
               <DialogDescription className="text-center">
-                Your shop now enjoys priority placement, unlimited listings, and the verified badge.
+                Your shop now has unlimited listings and priority placement in Rider search.
               </DialogDescription>
             </DialogHeader>
             <DialogFooter className="sm:justify-center">

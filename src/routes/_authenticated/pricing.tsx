@@ -56,8 +56,8 @@ function Pricing() {
             current={tier === "free"}
             features={[
               "Up to 50 parts",
-              "Basic search visibility",
-              "Standard analytics",
+              "Standard placement in Rider search",
+              "Performance dashboard",
             ]}
           />
           <PlanCard
@@ -67,10 +67,8 @@ function Pricing() {
             current={tier === "premium"}
             features={[
               "Unlimited parts",
-              "Priority placement in search",
-              "Verified badge",
-              "Full analytics dashboard",
-              "Boost listings for extra reach",
+              "Priority placement in Rider search",
+              "Performance dashboard",
             ]}
             footer={
               isOwner ? (
@@ -99,6 +97,13 @@ function Pricing() {
             }
           />
         </div>
+
+        <Card className="p-3 text-xs leading-relaxed text-muted-foreground">
+          <p>
+            Verified status is separate from Premium. Listing boosts are optional promotions
+            (₱49 for 7 days) and are not included with the plan.
+          </p>
+        </Card>
 
         {sub?.current_period_end && tier === "premium" && (
           <Card className="p-3 text-xs text-muted-foreground">

@@ -153,15 +153,20 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
                 <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                   {featured
                     ? `Featured until ${new Date(featured.ends_at).toLocaleDateString("en-PH", { dateStyle: "medium" })}`
-                    : `Premium placement in Rider search for ${FEATURED_DURATION_DAYS} days.`}
+                    : `Featured placement in Rider search for ${FEATURED_DURATION_DAYS} days.`}
                 </p>
                 {!featured && (
-                  <p className="mt-1 text-[14px] font-bold text-foreground">
-                    ₱{FEATURED_PRICE_PHP}
-                    <span className="ml-1 text-[13px] font-medium text-muted-foreground">
-                      / {FEATURED_DURATION_DAYS} days
-                    </span>
-                  </p>
+                  <>
+                    <p className="mt-1 text-[14px] font-bold text-foreground">
+                      ₱{FEATURED_PRICE_PHP}
+                      <span className="ml-1 text-[13px] font-medium text-muted-foreground">
+                        / {FEATURED_DURATION_DAYS} days
+                      </span>
+                    </p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                      Demo promotion — no payment is collected.
+                    </p>
+                  </>
                 )}
               </div>
             </div>
