@@ -9,39 +9,35 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
-import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
-import { Route as AuthenticatedCustomerRouteImport } from './routes/_authenticated/customer'
-import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
-import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
-import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
-import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
-import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
-import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
-import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as IndexRouteImport } from './routes/index'
 import { Route as ShopsShopIdRouteImport } from './routes/shops.$shopId'
+import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
+import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticated/pricing'
+import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedNotificationsRouteImport } from './routes/_authenticated/notifications'
+import { Route as AuthenticatedInventoryRouteImport } from './routes/_authenticated/inventory'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as AuthenticatedCustomerRouteImport } from './routes/_authenticated/customer'
+import { Route as AuthenticatedAlertsRouteImport } from './routes/_authenticated/alerts'
 import { Route as AuthenticatedCustomerIndexRouteImport } from './routes/_authenticated/customer.index'
-import { Route as AuthenticatedCustomerFavoritesRouteImport } from './routes/_authenticated/customer.favorites'
-import { Route as AuthenticatedCustomerMapRouteImport } from './routes/_authenticated/customer.map'
-import { Route as AuthenticatedCustomerNotificationsRouteImport } from './routes/_authenticated/customer.notifications'
-import { Route as AuthenticatedCustomerProfileRouteImport } from './routes/_authenticated/customer.profile'
-import { Route as AuthenticatedCustomerSearchRouteImport } from './routes/_authenticated/customer.search'
-import { Route as AuthenticatedPartsIdRouteImport } from './routes/_authenticated/parts.$id'
 import { Route as AuthenticatedPartsNewRouteImport } from './routes/_authenticated/parts.new'
-import { Route as AuthenticatedCustomerPartsPartIdRouteImport } from './routes/_authenticated/customer.parts.$partId'
+import { Route as AuthenticatedPartsIdRouteImport } from './routes/_authenticated/parts.$id'
+import { Route as AuthenticatedCustomerSearchRouteImport } from './routes/_authenticated/customer.search'
+import { Route as AuthenticatedCustomerProfileRouteImport } from './routes/_authenticated/customer.profile'
+import { Route as AuthenticatedCustomerNotificationsRouteImport } from './routes/_authenticated/customer.notifications'
+import { Route as AuthenticatedCustomerMapRouteImport } from './routes/_authenticated/customer.map'
+import { Route as AuthenticatedCustomerFavoritesRouteImport } from './routes/_authenticated/customer.favorites'
 import { Route as AuthenticatedCustomerShopsShopIdRouteImport } from './routes/_authenticated/customer.shops.$shopId'
+import { Route as AuthenticatedCustomerPartsPartIdRouteImport } from './routes/_authenticated/customer.parts.$partId'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -49,29 +45,43 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ResetPasswordRoute = ResetPasswordRouteImport.update({
-  id: '/reset-password',
-  path: '/reset-password',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
-  id: '/alerts',
-  path: '/alerts',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopsShopIdRoute = ShopsShopIdRouteImport.update({
+  id: '/shops/$shopId',
+  path: '/shops/$shopId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthForgotRoute = AuthForgotRouteImport.update({
+  id: '/forgot',
+  path: '/forgot',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AuthenticatedShopRoute = AuthenticatedShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedCustomerRoute = AuthenticatedCustomerRouteImport.update({
-  id: '/customer',
-  path: '/customer',
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
+const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
-  id: '/inventory',
-  path: '/inventory',
+const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNotificationsRoute =
@@ -80,35 +90,25 @@ const AuthenticatedNotificationsRoute =
     path: '/notifications',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const AuthenticatedInventoryRoute = AuthenticatedInventoryRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedPricingRoute = AuthenticatedPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
+const AuthenticatedCustomerRoute = AuthenticatedCustomerRouteImport.update({
+  id: '/customer',
+  path: '/customer',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedShopRoute = AuthenticatedShopRouteImport.update({
-  id: '/shop',
-  path: '/shop',
+const AuthenticatedAlertsRoute = AuthenticatedAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
   getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthForgotRoute = AuthForgotRouteImport.update({
-  id: '/forgot',
-  path: '/forgot',
-  getParentRoute: () => AuthRoute,
-} as any)
-const ShopsShopIdRoute = ShopsShopIdRouteImport.update({
-  id: '/shops/$shopId',
-  path: '/shops/$shopId',
-  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedCustomerIndexRoute =
   AuthenticatedCustomerIndexRouteImport.update({
@@ -116,22 +116,20 @@ const AuthenticatedCustomerIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
-const AuthenticatedCustomerFavoritesRoute =
-  AuthenticatedCustomerFavoritesRouteImport.update({
-    id: '/favorites',
-    path: '/favorites',
-    getParentRoute: () => AuthenticatedCustomerRoute,
-  } as any)
-const AuthenticatedCustomerMapRoute =
-  AuthenticatedCustomerMapRouteImport.update({
-    id: '/map',
-    path: '/map',
-    getParentRoute: () => AuthenticatedCustomerRoute,
-  } as any)
-const AuthenticatedCustomerNotificationsRoute =
-  AuthenticatedCustomerNotificationsRouteImport.update({
-    id: '/notifications',
-    path: '/notifications',
+const AuthenticatedPartsNewRoute = AuthenticatedPartsNewRouteImport.update({
+  id: '/parts/new',
+  path: '/parts/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPartsIdRoute = AuthenticatedPartsIdRouteImport.update({
+  id: '/parts/$id',
+  path: '/parts/$id',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCustomerSearchRoute =
+  AuthenticatedCustomerSearchRouteImport.update({
+    id: '/search',
+    path: '/search',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
 const AuthenticatedCustomerProfileRoute =
@@ -140,32 +138,34 @@ const AuthenticatedCustomerProfileRoute =
     path: '/profile',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
-const AuthenticatedCustomerSearchRoute =
-  AuthenticatedCustomerSearchRouteImport.update({
-    id: '/search',
-    path: '/search',
+const AuthenticatedCustomerNotificationsRoute =
+  AuthenticatedCustomerNotificationsRouteImport.update({
+    id: '/notifications',
+    path: '/notifications',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
-const AuthenticatedPartsIdRoute = AuthenticatedPartsIdRouteImport.update({
-  id: '/parts/$id',
-  path: '/parts/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedPartsNewRoute = AuthenticatedPartsNewRouteImport.update({
-  id: '/parts/new',
-  path: '/parts/new',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedCustomerPartsPartIdRoute =
-  AuthenticatedCustomerPartsPartIdRouteImport.update({
-    id: '/parts/$partId',
-    path: '/parts/$partId',
+const AuthenticatedCustomerMapRoute =
+  AuthenticatedCustomerMapRouteImport.update({
+    id: '/map',
+    path: '/map',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerFavoritesRoute =
+  AuthenticatedCustomerFavoritesRouteImport.update({
+    id: '/favorites',
+    path: '/favorites',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
 const AuthenticatedCustomerShopsShopIdRoute =
   AuthenticatedCustomerShopsShopIdRouteImport.update({
     id: '/shops/$shopId',
     path: '/shops/$shopId',
+    getParentRoute: () => AuthenticatedCustomerRoute,
+  } as any)
+const AuthenticatedCustomerPartsPartIdRoute =
+  AuthenticatedCustomerPartsPartIdRouteImport.update({
+    id: '/parts/$partId',
+    path: '/parts/$partId',
     getParentRoute: () => AuthenticatedCustomerRoute,
   } as any)
 
@@ -339,18 +339,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -360,60 +353,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/reset-password': {
-      id: '/reset-password'
-      path: '/reset-password'
-      fullPath: '/reset-password'
-      preLoaderRoute: typeof ResetPasswordRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/alerts': {
-      id: '/_authenticated/alerts'
-      path: '/alerts'
-      fullPath: '/alerts'
-      preLoaderRoute: typeof AuthenticatedAlertsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/customer': {
-      id: '/_authenticated/customer'
-      path: '/customer'
-      fullPath: '/customer'
-      preLoaderRoute: typeof AuthenticatedCustomerRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/shops/$shopId': {
+      id: '/shops/$shopId'
+      path: '/shops/$shopId'
+      fullPath: '/shops/$shopId'
+      preLoaderRoute: typeof ShopsShopIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/dashboard': {
-      id: '/_authenticated/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/auth/forgot': {
+      id: '/auth/forgot'
+      path: '/forgot'
+      fullPath: '/auth/forgot'
+      preLoaderRoute: typeof AuthForgotRouteImport
+      parentRoute: typeof AuthRoute
     }
-    '/_authenticated/inventory': {
-      id: '/_authenticated/inventory'
-      path: '/inventory'
-      fullPath: '/inventory'
-      preLoaderRoute: typeof AuthenticatedInventoryRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/notifications': {
-      id: '/_authenticated/notifications'
-      path: '/notifications'
-      fullPath: '/notifications'
-      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/onboarding': {
-      id: '/_authenticated/onboarding'
-      path: '/onboarding'
-      fullPath: '/onboarding'
-      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/pricing': {
-      id: '/_authenticated/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof AuthenticatedPricingRouteImport
+    '/_authenticated/shop': {
+      id: '/_authenticated/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof AuthenticatedShopRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/settings': {
@@ -423,26 +395,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/shop': {
-      id: '/_authenticated/shop'
-      path: '/shop'
-      fullPath: '/shop'
-      preLoaderRoute: typeof AuthenticatedShopRouteImport
+    '/_authenticated/pricing': {
+      id: '/_authenticated/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof AuthenticatedPricingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/auth/forgot': {
-      id: '/auth/forgot'
-      path: '/forgot'
-      fullPath: '/auth/forgot'
-      preLoaderRoute: typeof AuthForgotRouteImport
-      parentRoute: typeof AuthRoute
+    '/_authenticated/onboarding': {
+      id: '/_authenticated/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/shops/$shopId': {
-      id: '/shops/$shopId'
-      path: '/shops/$shopId'
-      fullPath: '/shops/$shopId'
-      preLoaderRoute: typeof ShopsShopIdRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authenticated/notifications': {
+      id: '/_authenticated/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AuthenticatedNotificationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/inventory': {
+      id: '/_authenticated/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof AuthenticatedInventoryRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/customer': {
+      id: '/_authenticated/customer'
+      path: '/customer'
+      fullPath: '/customer'
+      preLoaderRoute: typeof AuthenticatedCustomerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/alerts': {
+      id: '/_authenticated/alerts'
+      path: '/alerts'
+      fullPath: '/alerts'
+      preLoaderRoute: typeof AuthenticatedAlertsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/customer/': {
       id: '/_authenticated/customer/'
@@ -451,25 +451,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCustomerIndexRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
-    '/_authenticated/customer/favorites': {
-      id: '/_authenticated/customer/favorites'
-      path: '/favorites'
-      fullPath: '/customer/favorites'
-      preLoaderRoute: typeof AuthenticatedCustomerFavoritesRouteImport
-      parentRoute: typeof AuthenticatedCustomerRoute
+    '/_authenticated/parts/new': {
+      id: '/_authenticated/parts/new'
+      path: '/parts/new'
+      fullPath: '/parts/new'
+      preLoaderRoute: typeof AuthenticatedPartsNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/customer/map': {
-      id: '/_authenticated/customer/map'
-      path: '/map'
-      fullPath: '/customer/map'
-      preLoaderRoute: typeof AuthenticatedCustomerMapRouteImport
-      parentRoute: typeof AuthenticatedCustomerRoute
+    '/_authenticated/parts/$id': {
+      id: '/_authenticated/parts/$id'
+      path: '/parts/$id'
+      fullPath: '/parts/$id'
+      preLoaderRoute: typeof AuthenticatedPartsIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/customer/notifications': {
-      id: '/_authenticated/customer/notifications'
-      path: '/notifications'
-      fullPath: '/customer/notifications'
-      preLoaderRoute: typeof AuthenticatedCustomerNotificationsRouteImport
+    '/_authenticated/customer/search': {
+      id: '/_authenticated/customer/search'
+      path: '/search'
+      fullPath: '/customer/search'
+      preLoaderRoute: typeof AuthenticatedCustomerSearchRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
     '/_authenticated/customer/profile': {
@@ -479,32 +479,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCustomerProfileRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
-    '/_authenticated/customer/search': {
-      id: '/_authenticated/customer/search'
-      path: '/search'
-      fullPath: '/customer/search'
-      preLoaderRoute: typeof AuthenticatedCustomerSearchRouteImport
+    '/_authenticated/customer/notifications': {
+      id: '/_authenticated/customer/notifications'
+      path: '/notifications'
+      fullPath: '/customer/notifications'
+      preLoaderRoute: typeof AuthenticatedCustomerNotificationsRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
-    '/_authenticated/parts/$id': {
-      id: '/_authenticated/parts/$id'
-      path: '/parts/$id'
-      fullPath: '/parts/$id'
-      preLoaderRoute: typeof AuthenticatedPartsIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/_authenticated/customer/map': {
+      id: '/_authenticated/customer/map'
+      path: '/map'
+      fullPath: '/customer/map'
+      preLoaderRoute: typeof AuthenticatedCustomerMapRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
     }
-    '/_authenticated/parts/new': {
-      id: '/_authenticated/parts/new'
-      path: '/parts/new'
-      fullPath: '/parts/new'
-      preLoaderRoute: typeof AuthenticatedPartsNewRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/customer/parts/$partId': {
-      id: '/_authenticated/customer/parts/$partId'
-      path: '/parts/$partId'
-      fullPath: '/customer/parts/$partId'
-      preLoaderRoute: typeof AuthenticatedCustomerPartsPartIdRouteImport
+    '/_authenticated/customer/favorites': {
+      id: '/_authenticated/customer/favorites'
+      path: '/favorites'
+      fullPath: '/customer/favorites'
+      preLoaderRoute: typeof AuthenticatedCustomerFavoritesRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
     '/_authenticated/customer/shops/$shopId': {
@@ -512,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/shops/$shopId'
       fullPath: '/customer/shops/$shopId'
       preLoaderRoute: typeof AuthenticatedCustomerShopsShopIdRouteImport
+      parentRoute: typeof AuthenticatedCustomerRoute
+    }
+    '/_authenticated/customer/parts/$partId': {
+      id: '/_authenticated/customer/parts/$partId'
+      path: '/parts/$partId'
+      fullPath: '/customer/parts/$partId'
+      preLoaderRoute: typeof AuthenticatedCustomerPartsPartIdRouteImport
       parentRoute: typeof AuthenticatedCustomerRoute
     }
   }
