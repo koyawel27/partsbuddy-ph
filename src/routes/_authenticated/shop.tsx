@@ -57,7 +57,7 @@ function ShopEditor() {
   useEffect(() => {
     if (typeof window !== "undefined") setOrigin(window.location.origin);
   }, []);
-  const publicShopUrl = shop ? `${origin}/customer/shops/${shop.id}` : "";
+  const publicShopUrl = shop ? `${origin}/shops/${shop.id}` : "";
 
   const { register, handleSubmit, reset, watch, setValue, formState: { errors } } = useForm({
     resolver: zodResolver(shopStep1Schema),

@@ -23,6 +23,7 @@ import { Route as AuthenticatedPricingRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedShopRouteImport } from './routes/_authenticated/shop'
 import { Route as AuthForgotRouteImport } from './routes/auth.forgot'
+import { Route as ShopsShopIdRouteImport } from './routes/shops.$shopId'
 import { Route as AuthenticatedCustomerIndexRouteImport } from './routes/_authenticated/customer.index'
 import { Route as AuthenticatedCustomerFavoritesRouteImport } from './routes/_authenticated/customer.favorites'
 import { Route as AuthenticatedCustomerMapRouteImport } from './routes/_authenticated/customer.map'
@@ -104,6 +105,11 @@ const AuthForgotRoute = AuthForgotRouteImport.update({
   path: '/forgot',
   getParentRoute: () => AuthRoute,
 } as any)
+const ShopsShopIdRoute = ShopsShopIdRouteImport.update({
+  id: '/shops/$shopId',
+  path: '/shops/$shopId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedCustomerIndexRoute =
   AuthenticatedCustomerIndexRouteImport.update({
     id: '/',
@@ -177,6 +183,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/shops/$shopId': typeof ShopsShopIdRoute
   '/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
   '/customer/map': typeof AuthenticatedCustomerMapRoute
   '/customer/notifications': typeof AuthenticatedCustomerNotificationsRoute
@@ -201,6 +208,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/shops/$shopId': typeof ShopsShopIdRoute
   '/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
   '/customer/map': typeof AuthenticatedCustomerMapRoute
   '/customer/notifications': typeof AuthenticatedCustomerNotificationsRoute
@@ -228,6 +236,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/shop': typeof AuthenticatedShopRoute
   '/auth/forgot': typeof AuthForgotRoute
+  '/shops/$shopId': typeof ShopsShopIdRoute
   '/_authenticated/customer/favorites': typeof AuthenticatedCustomerFavoritesRoute
   '/_authenticated/customer/map': typeof AuthenticatedCustomerMapRoute
   '/_authenticated/customer/notifications': typeof AuthenticatedCustomerNotificationsRoute
@@ -255,6 +264,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shop'
     | '/auth/forgot'
+    | '/shops/$shopId'
     | '/customer/favorites'
     | '/customer/map'
     | '/customer/notifications'
@@ -279,6 +289,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/shop'
     | '/auth/forgot'
+    | '/shops/$shopId'
     | '/customer/favorites'
     | '/customer/map'
     | '/customer/notifications'
@@ -305,6 +316,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/shop'
     | '/auth/forgot'
+    | '/shops/$shopId'
     | '/_authenticated/customer/favorites'
     | '/_authenticated/customer/map'
     | '/_authenticated/customer/notifications'
@@ -322,6 +334,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ShopsShopIdRoute: typeof ShopsShopIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -423,6 +436,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/forgot'
       preLoaderRoute: typeof AuthForgotRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/shops/$shopId': {
+      id: '/shops/$shopId'
+      path: '/shops/$shopId'
+      fullPath: '/shops/$shopId'
+      preLoaderRoute: typeof ShopsShopIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/customer/': {
       id: '/_authenticated/customer/'
@@ -571,6 +591,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   ResetPasswordRoute: ResetPasswordRoute,
+  ShopsShopIdRoute: ShopsShopIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

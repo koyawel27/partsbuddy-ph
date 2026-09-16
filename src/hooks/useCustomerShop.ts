@@ -8,7 +8,7 @@ export function usePublicShop(shopId: string | undefined) {
     queryKey: ["public-shop", shopId],
     enabled: !!shopId,
     queryFn: async () => {
-      const { data, error } = await supabase.from("shops").select("*").eq("id", shopId!).maybeSingle();
+      const { data, error } = await supabase.from("shops").select("*").eq("id", shopId!).eq("is_active", true).maybeSingle();
       if (error) throw error;
       return (data as unknown as Shop) ?? null;
     },

@@ -202,7 +202,7 @@ function Recenter({ target }: { target: Coords | null }) {
 export function ShopLocationPreview({ coords, className }: { coords: Coords; className?: string }) {
   if (!API_KEY) return null;
   return (
-    <div className={className ?? "h-40 w-full overflow-hidden rounded-xl border"}>
+    <div className={`relative ${className ?? "h-40 w-full overflow-hidden rounded-xl border"}`}>
       <APIProvider apiKey={API_KEY}>
         <Map
           defaultCenter={coords}
@@ -211,14 +211,14 @@ export function ShopLocationPreview({ coords, className }: { coords: Coords; cla
           gestureHandling="none"
           disableDefaultUI
           className="h-full w-full"
-        >
-          <AdvancedMarker position={coords}>
-            <div className="grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md">
-              <MapPin className="h-4 w-4" />
-            </div>
-          </AdvancedMarker>
-        </Map>
+        />
       </APIProvider>
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md"
+      >
+        <MapPin className="h-4 w-4" />
+      </div>
     </div>
   );
 }
