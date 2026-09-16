@@ -16,7 +16,7 @@ import { Notice } from "@/components/Notice";
 import { PhotoUploader, type PhotoItem } from "@/components/PhotoUploader";
 import { OperatingHoursEditor } from "@/components/shop/OperatingHoursEditor";
 import { shopStep1Schema, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
-import { uploadUserFile } from "@/lib/storage";
+import { cleanupUserFiles, uploadUserFile } from "@/lib/storage";
 import { useSession } from "@/hooks/useAuth";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } from "@/components/shop/ShopLocationPicker";
@@ -76,9 +76,13 @@ function Onboarding() {
 
   const onFinish = handleSubmit(async (values: Record<string, string>) => {
     if (!user) return;
+    let uploadedLogo: string | null = null;
     try {
       let logoPath: string | null = null;
-      if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
+      if (logo[0]?.file) {
+        uploadedLogo = await uploadUserFile("shop-logos", user.id, logo[0].file);
+        logoPath = uploadedLogo;
+      }
       await upsert.mutateAsync({
         name: values.name,
         description: values.description || null,
@@ -93,6 +97,9 @@ function Onboarding() {
       toast.success("Shop launched!");
       setDone(true);
     } catch (e: unknown) {
+      if (uploadedLogo) {
+        await cleanupUserFiles("shop-logos", user.id, [uploadedLogo]);
+      }
       toast.error(e instanceof Error ? e.message : "Failed to save shop");
     }
   }, () => {

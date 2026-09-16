@@ -16,6 +16,31 @@ export async function uploadUserFile(
   return path;
 }
 
+export async function cleanupUserFiles(
+  bucket: "shop-logos" | "part-photos",
+  userId: string,
+  paths: Array<string | null | undefined>,
+): Promise<boolean> {
+  const unique = [...new Set(paths.filter((p): p is string => !!p))];
+  if (!unique.length) return true;
+
+  const prefix = `${userId}/`;
+  if (unique.some((p) => !p.startsWith(prefix))) {
+    console.warn("[storage] Refused media cleanup outside the current user's folder", {
+      bucket,
+      paths: unique,
+    });
+    return false;
+  }
+
+  const { error } = await supabase.storage.from(bucket).remove(unique);
+  if (error) {
+    console.warn("[storage] Media cleanup failed", { bucket, paths: unique, error });
+    return false;
+  }
+  return true;
+}
+
 export async function getSignedUrl(
   bucket: "shop-logos" | "part-photos",
   path: string,

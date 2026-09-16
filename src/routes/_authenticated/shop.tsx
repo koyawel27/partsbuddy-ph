@@ -26,7 +26,7 @@ import { ShopLocationPicker, ShopLocationPreview, isValidCoords, type Coords } f
 import { shopStep1Schema, DEFAULT_HOURS, type OperatingHours } from "@/lib/validation";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { useSession } from "@/hooks/useAuth";
-import { getSignedUrl, uploadUserFile } from "@/lib/storage";
+import { cleanupUserFiles, getSignedUrl, uploadUserFile } from "@/lib/storage";
 import { requireShopOwner } from "@/lib/route-guards";
 
 export const Route = createFileRoute("/_authenticated/shop")({
@@ -102,10 +102,16 @@ function ShopEditor() {
       setPickerOpen(true);
       return;
     }
+    let uploadedLogo: string | null = null;
+    const previousLogo = shop?.logo_url ?? null;
     try {
-      let logoPath: string | null = shop?.logo_url ?? null;
-      if (logo[0]?.file) logoPath = await uploadUserFile("shop-logos", user.id, logo[0].file);
-      else if (logo.length === 0) logoPath = null;
+      let logoPath: string | null = previousLogo;
+      if (logo[0]?.file) {
+        uploadedLogo = await uploadUserFile("shop-logos", user.id, logo[0].file);
+        logoPath = uploadedLogo;
+      } else if (logo.length === 0) {
+        logoPath = null;
+      }
       await upsert.mutateAsync({
         name: values.name,
         description: values.description || null,
@@ -118,8 +124,15 @@ function ShopEditor() {
         latitude: coords ? coords.lat : null,
         longitude: coords ? coords.lng : null,
       });
+
+      if (previousLogo && previousLogo !== logoPath) {
+        await cleanupUserFiles("shop-logos", user.id, [previousLogo]);
+      }
       toast.success("Shop updated");
     } catch (e: unknown) {
+      if (uploadedLogo) {
+        await cleanupUserFiles("shop-logos", user.id, [uploadedLogo]);
+      }
       toast.error(e instanceof Error ? e.message : "Failed to save");
     }
   }

@@ -18,6 +18,8 @@ import {
 
 import { useMyShop } from "@/hooks/useShop";
 import { useDeletePart, useShopParts, useUpdateQuantity } from "@/hooks/useParts";
+import { useSession } from "@/hooks/useAuth";
+import { cleanupUserFiles } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { requireShopOwner } from "@/lib/route-guards";
 
@@ -42,6 +44,7 @@ const FILTER_LABEL: Record<(typeof FILTERS)[number], string> = {
 type Sort = "new" | "az" | "priceAsc" | "priceDesc";
 
 function Inventory() {
+  const { user } = useSession();
   const {
     data: shop,
     isPending: shopPending,
@@ -240,9 +243,22 @@ function Inventory() {
               onClick={async () => {
                 if (!deleteId) return;
                 try {
+                  const partToDelete = parts.find((p) => p.id === deleteId);
                   await del.mutateAsync(deleteId);
                   warnIfLastAvailable(deleteId);
-                  toast.success("Part deleted");
+
+                  const cleanupNeeded = !!partToDelete?.photo_urls.length;
+                  const cleaned =
+                    !cleanupNeeded
+                      ? true
+                      : user
+                        ? await cleanupUserFiles("part-photos", user.id, partToDelete.photo_urls)
+                        : false;
+                  if (cleaned) {
+                    toast.success("Part deleted");
+                  } else {
+                    toast.warning("Part deleted, but some stored photos could not be cleaned up.");
+                  }
                 } catch (e: unknown) {
                   toast.error(e instanceof Error ? e.message : "Failed to delete");
                 }

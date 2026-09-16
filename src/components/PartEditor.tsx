@@ -24,7 +24,7 @@ import { Star } from "lucide-react";
 import { useSession } from "@/hooks/useAuth";
 import { useMyShop } from "@/hooks/useShop";
 import { usePart, useSavePart, useShopParts } from "@/hooks/useParts";
-import { getSignedUrl, uploadUserFile } from "@/lib/storage";
+import { cleanupUserFiles, getSignedUrl, uploadUserFile } from "@/lib/storage";
 
 export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string }) {
   const { user } = useSession();
@@ -91,13 +91,15 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       toast.error("Part not found in your shop.");
       return;
     }
+
+    const uploaded: string[] = [];
     try {
       const willBeAvailable = values.quantity > 0;
       const otherAvailable = shopParts.filter(
         (p) => p.id !== id && p.is_available && p.quantity > 0,
       ).length;
+      const previousPhotos = part?.photo_urls ?? [];
       const existing = photos.filter((p) => p.existingPath).map((p) => p.existingPath!);
-      const uploaded: string[] = [];
       for (const p of photos) {
         if (p.file) uploaded.push(await uploadUserFile("part-photos", user.id, p.file));
       }
@@ -116,6 +118,12 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
         photo_urls,
         is_available: willBeAvailable,
       });
+
+      const removedPhotos = previousPhotos.filter((p) => !photo_urls.includes(p));
+      if (removedPhotos.length > 0) {
+        await cleanupUserFiles("part-photos", user.id, removedPhotos);
+      }
+
       if (willBeAvailable && otherAvailable === 0) {
         toast.success("Part added. Your shop can now appear in Rider discovery.");
       } else if (!willBeAvailable && otherAvailable === 0) {
@@ -127,6 +135,9 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       }
       navigate({ to: "/inventory" });
     } catch (e: unknown) {
+      if (uploaded.length > 0) {
+        await cleanupUserFiles("part-photos", user.id, uploaded);
+      }
       const msg = e instanceof Error ? e.message : "Failed to save";
       if (/free plan limit/i.test(msg)) {
         setPaywall(true);
