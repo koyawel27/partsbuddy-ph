@@ -246,6 +246,7 @@ export type Database = {
           notification_prefs: Json
           phone: string | null
           role: string
+          role_finalized: boolean
           updated_at: string
         }
         Insert: {
@@ -258,6 +259,7 @@ export type Database = {
           notification_prefs?: Json
           phone?: string | null
           role: string
+          role_finalized?: boolean
           updated_at?: string
         }
         Update: {
@@ -270,6 +272,7 @@ export type Database = {
           notification_prefs?: Json
           phone?: string | null
           role?: string
+          role_finalized?: boolean
           updated_at?: string
         }
         Relationships: []
@@ -399,6 +402,10 @@ export type Database = {
     Functions: {
       current_user_is_active: { Args: never; Returns: boolean }
       deactivate_my_account: { Args: never; Returns: undefined }
+      finalize_google_signup_role: {
+        Args: { p_role: string }
+        Returns: string
+      }
       get_shop_analytics: {
         Args: { p_period?: string; p_shop_id: string }
         Returns: Json

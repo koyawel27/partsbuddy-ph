@@ -27,6 +27,10 @@ function Landing() {
 
   useEffect(() => {
     if (!user || !profile) return;
+    if (!profile.role_finalized) {
+      navigate({ to: "/auth", search: { mode: "signup" }, replace: true });
+      return;
+    }
     if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
     else navigate({ to: "/customer", replace: true });
   }, [user, profile, navigate]);

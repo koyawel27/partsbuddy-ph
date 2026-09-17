@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -16,6 +17,11 @@ import { Notice } from "@/components/Notice";
 import { loginSchema, signUpSchema } from "@/lib/validation";
 import { clearLockout, formatLockRemaining, getLockRemainingMs, recordFailedLogin } from "@/lib/lockout";
 import { useSession, useProfile } from "@/hooks/useAuth";
+import {
+  clearGoogleSignupRoleIntent,
+  setGoogleSignupRoleIntent,
+  type SignupRole,
+} from "@/lib/oauth-role-intent";
 
 const searchSchema = z.object({
   mode: z.enum(["login", "signup"]).optional(),
@@ -60,6 +66,7 @@ function AuthPage() {
       });
       return;
     }
+    if (!profile.role_finalized) return;
     if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
     else navigate({ to: "/customer", replace: true });
   }, [user, profile, navigate]);
@@ -100,33 +107,37 @@ function AuthPage() {
               description="This account is currently deactivated. Reactivation is not available in the app yet."
             />
           )}
-          <Tabs
-            value={mode}
-            onValueChange={(v) => setMode(v as "login" | "signup")}
-            className={reason === "deactivated" ? "mt-4" : undefined}
-          >
-            <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl bg-surface-muted p-1">
-              <TabsTrigger
-                value="login"
-                className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
-              >
-                Sign in
-              </TabsTrigger>
-              <TabsTrigger
-                value="signup"
-                className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
-              >
-                Create account
-              </TabsTrigger>
-            </TabsList>
-            <TabsContent value="login" className="mt-5">
-              <LoginForm />
-              <GoogleBlock />
-            </TabsContent>
-            <TabsContent value="signup" className="mt-5">
-              <SignUpForm />
-            </TabsContent>
-          </Tabs>
+          {user && profile && !profile.role_finalized ? (
+            <GoogleRoleChoice />
+          ) : (
+            <Tabs
+              value={mode}
+              onValueChange={(v) => setMode(v as "login" | "signup")}
+              className={reason === "deactivated" ? "mt-4" : undefined}
+            >
+              <TabsList className="grid h-11 w-full grid-cols-2 rounded-xl bg-surface-muted p-1">
+                <TabsTrigger
+                  value="login"
+                  className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
+                >
+                  Sign in
+                </TabsTrigger>
+                <TabsTrigger
+                  value="signup"
+                  className="rounded-lg text-[13px] font-semibold data-[state=active]:bg-card data-[state=active]:text-primary"
+                >
+                  Create account
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="login" className="mt-5">
+                <LoginForm />
+                <GoogleBlock />
+              </TabsContent>
+              <TabsContent value="signup" className="mt-5">
+                <SignUpForm />
+              </TabsContent>
+            </Tabs>
+          )}
         </div>
       </div>
     </div>
@@ -194,6 +205,9 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <p className="text-center text-[13px] font-medium text-foreground/80">
+        Riders and Shop Owners use the same sign in.
+      </p>
       <FormField label="Email" htmlFor="email" required error={errors.email?.message}>
         <Input id="email" type="email" autoComplete="email" {...register("email")} />
       </FormField>
@@ -305,13 +319,6 @@ function SignUpForm() {
           />
         </div>
       </FormField>
-      {role === "shop_owner" && (
-        <Notice
-          tone="info"
-          title="Shop owners sign up with email and password"
-          description="Google sign-in is reserved for Rider accounts."
-        />
-      )}
       <FormField label="Full name" htmlFor="full_name" required error={errors.full_name?.message}>
         <Input id="full_name" autoComplete="name" {...register("full_name")} />
       </FormField>
@@ -337,14 +344,14 @@ function SignUpForm() {
         {busy && <Loader2 className="h-4 w-4 animate-spin" />}
         {submitLabel}
       </Button>
-      {role === "customer" && (
+      {role && (
         <>
           <div className="my-2 flex items-center gap-3 text-xs text-muted-foreground">
             <div className="h-px flex-1 bg-border" />
             or
             <div className="h-px flex-1 bg-border" />
           </div>
-          <GoogleBlock />
+          <GoogleBlock signupRole={role} showDivider={false} />
         </>
       )}
     </form>
@@ -434,37 +441,122 @@ function ConfirmEmailPanel({ email, onBack }: { email: string; onBack: () => voi
   );
 }
 
-function GoogleBlock() {
+function GoogleBlock({
+  signupRole,
+  showDivider = true,
+}: {
+  signupRole?: SignupRole;
+  showDivider?: boolean;
+}) {
   return (
     <div className="mt-5">
-      <div className="my-4 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
-        <div className="h-px flex-1 bg-border" />
-        or
-        <div className="h-px flex-1 bg-border" />
-      </div>
-      <GoogleButton />
+      {showDivider && (
+        <div className="my-4 flex items-center gap-3 text-[12px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="h-px flex-1 bg-border" />
+          or
+          <div className="h-px flex-1 bg-border" />
+        </div>
+      )}
+      <GoogleButton signupRole={signupRole} />
       <p className="mt-2.5 text-center text-[13px] text-muted-foreground">
-        Google sign-in is currently available for Rider accounts only.
+        {signupRole
+          ? `Google will create your ${signupRole === "shop_owner" ? "Shop Owner" : "Rider"} account using the account type selected above.`
+          : "Existing Google accounts keep their saved account type. New Google users will choose Rider or Shop Owner."}
       </p>
     </div>
   );
 }
 
-function GoogleButton() {
+function GoogleButton({ signupRole }: { signupRole?: SignupRole }) {
   const [busy, setBusy] = useState(false);
+
   async function onClick() {
     setBusy(true);
+
+    if (signupRole) setGoogleSignupRoleIntent(signupRole);
+    else clearGoogleSignupRoleIntent();
+
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: window.location.origin,
     });
+
     setBusy(false);
-    if (result.error) toast.error("Google sign-in failed.");
+    if (result.error) {
+      if (signupRole) clearGoogleSignupRoleIntent();
+      toast.error("Google sign-in failed.");
+    }
   }
+
   return (
-    <Button variant="outline" size="lg" className="w-full gap-2 text-foreground" onClick={onClick} disabled={busy}>
+    <Button
+      type="button"
+      variant="outline"
+      size="lg"
+      className="w-full gap-2 text-foreground"
+      onClick={onClick}
+      disabled={busy}
+    >
       {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
       Continue with Google
     </Button>
+  );
+}
+
+function GoogleRoleChoice() {
+  const qc = useQueryClient();
+  const [busyRole, setBusyRole] = useState<SignupRole | null>(null);
+
+  async function chooseRole(role: SignupRole) {
+    setBusyRole(role);
+    const { error } = await supabase.rpc("finalize_google_signup_role", {
+      p_role: role,
+    });
+    setBusyRole(null);
+
+    if (error) {
+      toast.error("Could not finish setting up your Google account.");
+      return;
+    }
+
+    clearGoogleSignupRoleIntent();
+    await qc.invalidateQueries({ queryKey: ["profile"] });
+  }
+
+  return (
+    <div className="space-y-4">
+      <Notice
+        tone="info"
+        title="Choose how you'll use PartsPH"
+        description="This is a new Google account. Choose an account type to finish setup."
+      />
+      <Button
+        type="button"
+        size="lg"
+        className="h-auto w-full justify-start gap-3 px-4 py-3 text-left"
+        onClick={() => chooseRole("shop_owner")}
+        disabled={busyRole !== null}
+      >
+        {busyRole === "shop_owner" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Store className="h-5 w-5" />}
+        <span>
+          <span className="block font-semibold">Shop Owner</span>
+          <span className="block text-xs font-normal opacity-80">I sell motorcycle parts.</span>
+        </span>
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="h-auto w-full justify-start gap-3 px-4 py-3 text-left"
+        onClick={() => chooseRole("customer")}
+        disabled={busyRole !== null}
+      >
+        {busyRole === "customer" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bike className="h-5 w-5" />}
+        <span>
+          <span className="block font-semibold">Rider</span>
+          <span className="block text-xs font-normal text-muted-foreground">I am looking for motorcycle parts.</span>
+        </span>
+      </Button>
+    </div>
   );
 }
 
