@@ -63,7 +63,7 @@ function Landing() {
         <Button asChild size="lg" className="h-12 w-full text-base">
           <Link to="/auth" search={{ mode: "signup" }}>Get started</Link>
         </Button>
-        <Button asChild variant="ghost" size="lg" className="h-12 w-full text-base" disabled={loading}>
+        <Button asChild variant="ghost" size="lg" className="h-12 w-full text-base" disabled={sessionLoading}>
           <Link to="/auth" search={{ mode: "login" }}>I already have an account</Link>
         </Button>
       </div>
