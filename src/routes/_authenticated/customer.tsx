@@ -13,7 +13,7 @@ function CustomerLayout() {
   const { data: favs } = useFavorites();
 
   return (
-    <div className="rider-app-container pb-bottom-nav flex flex-col">
+    <div className="rider-app-container pb-bottom-nav flex flex-col animate-in fade-in duration-200 motion-reduce:animate-none">
       <OfflineBanner />
       <main className="flex-1">
         <Outlet />

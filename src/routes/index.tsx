@@ -22,7 +22,7 @@ export const Route = createFileRoute("/")({
 
 function Landing() {
   const { user, loading: sessionLoading } = useSession();
-  const { data: profile, isFetching: profileFetching } = useProfile();
+  const { data: profile } = useProfile();
   const navigate = useNavigate();
 
   // While the session is unresolved, or an authenticated user is present
