@@ -25,10 +25,12 @@ function Landing() {
   const { data: profile, isFetching: profileFetching } = useProfile();
   const navigate = useNavigate();
 
-  // While the session is unresolved, or a signed-in user's profile is still
-  // loading/fetching (including Google role finalization inside the query),
-  // show the branded auth transition instead of the public landing page.
-  const resolvingAuth = sessionLoading || (!!user && profileFetching);
+  // While the session is unresolved, or an authenticated user is present
+  // (profile may still be loading, fetching, or finalizing the Google signup
+  // role), keep the branded auth transition. The public landing page renders
+  // only after session resolution confirms there is no authenticated user,
+  // so it can never flash before the redirect effect runs.
+  const resolvingAuth = sessionLoading || !!user;
 
   useEffect(() => {
     if (!user || !profile) return;
