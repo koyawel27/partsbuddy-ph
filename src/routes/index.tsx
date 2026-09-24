@@ -21,9 +21,14 @@ export const Route = createFileRoute("/")({
 });
 
 function Landing() {
-  const { user, loading } = useSession();
-  const { data: profile } = useProfile();
+  const { user, loading: sessionLoading } = useSession();
+  const { data: profile, isFetching: profileFetching } = useProfile();
   const navigate = useNavigate();
+
+  // While the session is unresolved, or a signed-in user's profile is still
+  // loading/fetching (including Google role finalization inside the query),
+  // show the branded auth transition instead of the public landing page.
+  const resolvingAuth = sessionLoading || (!!user && profileFetching);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -34,6 +39,9 @@ function Landing() {
     if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
     else navigate({ to: "/customer", replace: true });
   }, [user, profile, navigate]);
+
+  if (resolvingAuth) return <AuthTransition />;
+
 
   return (
     <div className="app-container flex flex-col">
@@ -59,6 +67,19 @@ function Landing() {
           <Link to="/auth" search={{ mode: "login" }}>I already have an account</Link>
         </Button>
       </div>
+    </div>
+  );
+}
+
+function AuthTransition() {
+  return (
+    <div className="app-container flex min-h-screen flex-col items-center justify-center px-6 text-center">
+      <div className="grid h-16 w-16 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-md animate-pulse">
+        <Wrench className="h-8 w-8" />
+      </div>
+      <p className="mt-6 text-lg font-semibold tracking-tight">PartsPH</p>
+      <p className="mt-2 text-sm text-foreground">Signing you in...</p>
+      <p className="mt-1 text-xs text-muted-foreground">Setting up your account.</p>
     </div>
   );
 }
