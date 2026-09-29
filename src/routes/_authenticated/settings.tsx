@@ -134,10 +134,12 @@ function Settings() {
             <FormField label="Display name" htmlFor="fn" error={errors.full_name?.message}>
               <Input id="fn" {...register("full_name")} />
             </FormField>
-            <Button type="submit" size="sm" disabled={isSubmitting}>
-              {isSubmitting && <Loader2 className="h-3 w-3 animate-spin" />}
-              Save
-            </Button>
+            <div className="flex justify-center">
+              <Button type="submit" className="w-full sm:w-40" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="h-3 w-3 animate-spin" />}
+                Save
+              </Button>
+            </div>
           </form>
         </Card>
 
