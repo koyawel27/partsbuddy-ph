@@ -15,7 +15,6 @@ export const Route = createFileRoute("/_authenticated")({
       .maybeSingle();
 
     if (profile?.is_active === false) {
-      await supabase.auth.signOut();
       throw redirect({
         to: "/auth",
         search: { mode: "login", reason: "deactivated" },
@@ -58,8 +57,12 @@ function AuthenticatedLayout() {
             We couldn't load your PartsPH profile. Try again, or sign out and back in.
           </p>
           <div className="mt-4 flex justify-center gap-2">
-            <Button size="sm" onClick={() => router.invalidate()}>Retry</Button>
-            <Button size="sm" variant="outline" onClick={signOut}>Sign out</Button>
+            <Button size="sm" onClick={() => router.invalidate()}>
+              Retry
+            </Button>
+            <Button size="sm" variant="outline" onClick={signOut}>
+              Sign out
+            </Button>
           </div>
         </div>
       </div>

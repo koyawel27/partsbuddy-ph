@@ -557,7 +557,8 @@ function CustomerProfile() {
 
             <AlertDialogDescription>
               Your Rider account will be disabled and you will be signed out. Your account and data
-              are not permanently deleted. Reactivation is not available inside PartsPH yet.
+              are not permanently deleted. You can reactivate your account the next time you sign
+              in.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

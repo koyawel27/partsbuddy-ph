@@ -405,6 +405,7 @@ export type Database = {
     Functions: {
       current_user_is_active: { Args: never; Returns: boolean };
       deactivate_my_account: { Args: never; Returns: undefined };
+      reactivate_my_account: { Args: never; Returns: undefined };
       finalize_google_signup_role: { Args: { p_role: string }; Returns: string };
       get_shop_analytics: {
         Args: { p_period?: string; p_shop_id: string };

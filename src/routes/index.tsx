@@ -34,16 +34,29 @@ function Landing() {
 
   useEffect(() => {
     if (!user || !profile) return;
+
+    if (!profile.is_active) {
+      navigate({
+        to: "/auth",
+        search: { mode: "login", reason: "deactivated" },
+        replace: true,
+      });
+      return;
+    }
+
     if (!profile.role_finalized) {
       navigate({ to: "/auth", search: { mode: "signup" }, replace: true });
       return;
     }
-    if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
-    else navigate({ to: "/customer", replace: true });
+
+    if (profile.role === "shop_owner") {
+      navigate({ to: "/dashboard", replace: true });
+    } else {
+      navigate({ to: "/customer", replace: true });
+    }
   }, [user, profile, navigate]);
 
   if (resolvingAuth) return <AuthTransition />;
-
 
   return (
     <div className="app-container flex flex-col">
@@ -57,16 +70,34 @@ function Landing() {
         </p>
 
         <div className="mt-10 w-full space-y-3 text-left">
-          <Feature icon={<Store className="h-5 w-5" />} title="For shop owners" text="List parts, track stock, and reach more riders." />
-          <Feature icon={<Search className="h-5 w-5" />} title="For riders" text="Find the exact part you need from shops nearby." />
+          <Feature
+            icon={<Store className="h-5 w-5" />}
+            title="For shop owners"
+            text="List parts, track stock, and reach more riders."
+          />
+          <Feature
+            icon={<Search className="h-5 w-5" />}
+            title="For riders"
+            text="Find the exact part you need from shops nearby."
+          />
         </div>
       </section>
       <div className="sticky bottom-0 space-y-2 border-t bg-card/95 p-4 backdrop-blur">
         <Button asChild size="lg" className="h-12 w-full text-base">
-          <Link to="/auth" search={{ mode: "signup" }}>Get started</Link>
+          <Link to="/auth" search={{ mode: "signup" }}>
+            Get started
+          </Link>
         </Button>
-        <Button asChild variant="ghost" size="lg" className="h-12 w-full text-base" disabled={sessionLoading}>
-          <Link to="/auth" search={{ mode: "login" }}>I already have an account</Link>
+        <Button
+          asChild
+          variant="ghost"
+          size="lg"
+          className="h-12 w-full text-base"
+          disabled={sessionLoading}
+        >
+          <Link to="/auth" search={{ mode: "login" }}>
+            I already have an account
+          </Link>
         </Button>
       </div>
     </div>

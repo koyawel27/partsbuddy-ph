@@ -15,7 +15,12 @@ import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { loginSchema, signUpSchema } from "@/lib/validation";
-import { clearLockout, formatLockRemaining, getLockRemainingMs, recordFailedLogin } from "@/lib/lockout";
+import {
+  clearLockout,
+  formatLockRemaining,
+  getLockRemainingMs,
+  recordFailedLogin,
+} from "@/lib/lockout";
 import { useSession, useProfile } from "@/hooks/useAuth";
 import {
   clearGoogleSignupRoleIntent,
@@ -56,19 +61,14 @@ function AuthPage() {
 
   useEffect(() => {
     if (!user || !profile) return;
-    if (!profile.is_active) {
-      void supabase.auth.signOut().then(() => {
-        navigate({
-          to: "/auth",
-          search: { mode: "login", reason: "deactivated" },
-          replace: true,
-        });
-      });
-      return;
-    }
+    if (!profile.is_active) return;
     if (!profile.role_finalized) return;
-    if (profile.role === "shop_owner") navigate({ to: "/dashboard", replace: true });
-    else navigate({ to: "/customer", replace: true });
+
+    if (profile.role === "shop_owner") {
+      navigate({ to: "/dashboard", replace: true });
+    } else {
+      navigate({ to: "/customer", replace: true });
+    }
   }, [user, profile, navigate]);
 
   function setMode(next: "login" | "signup") {
@@ -100,14 +100,17 @@ function AuthPage() {
 
       <div className="-mt-6 px-5">
         <div className="surface-card p-4 shadow-[var(--shadow-raised)]">
-          {reason === "deactivated" && (
+          {reason === "deactivated" && !user && (
             <Notice
               tone="warning"
               title="Account deactivated"
-              description="This account is currently deactivated. Reactivation is not available in the app yet."
+              description="This account is currently deactivated. Sign in to reactivate it."
             />
           )}
-          {user && profile && !profile.role_finalized ? (
+
+          {user && profile && !profile.is_active ? (
+            <ReactivationPanel role={profile.role} />
+          ) : user && profile && !profile.role_finalized ? (
             <GoogleRoleChoice />
           ) : (
             <Tabs
@@ -151,7 +154,11 @@ function LoginForm() {
   const [needsConfirm, setNeedsConfirm] = useState<string | null>(null);
   const [lockMs, setLockMs] = useState(0);
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({
     resolver: zodResolver(loginSchema),
   });
 
@@ -162,7 +169,8 @@ function LoginForm() {
   }, []);
 
   async function onSubmit(values: z.infer<typeof loginSchema>) {
-    setError(null); setNeedsConfirm(null);
+    setError(null);
+    setNeedsConfirm(null);
     if (getLockRemainingMs() > 0) return;
     const email = values.email.trim().toLowerCase();
     setBusy(true);
@@ -213,10 +221,19 @@ function LoginForm() {
       </FormField>
       <FormField label="Password" htmlFor="password" required error={errors.password?.message}>
         <div className="relative">
-          <Input id="password" type={show ? "text" : "password"} autoComplete="current-password" className="pr-12" {...register("password")} />
-          <button type="button" onClick={() => setShow((s) => !s)}
+          <Input
+            id="password"
+            type={show ? "text" : "password"}
+            autoComplete="current-password"
+            className="pr-12"
+            {...register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
             className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={show ? "Hide password" : "Show password"}>
+            aria-label={show ? "Hide password" : "Show password"}
+          >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
@@ -251,7 +268,13 @@ function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [confirmSent, setConfirmSent] = useState<string | null>(null);
 
-  const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+    watch,
+  } = useForm({
     resolver: zodResolver(signUpSchema),
     defaultValues: { role: undefined as unknown as "shop_owner" | "customer" },
   });
@@ -273,7 +296,9 @@ function SignUpForm() {
     if (error) {
       const msg = error.message.toLowerCase();
       if (msg.includes("registered") || msg.includes("already")) {
-        setError("This email is already registered. Try signing in, or use the same method you originally chose.");
+        setError(
+          "This email is already registered. Try signing in, or use the same method you originally chose.",
+        );
       } else if (msg.includes("signup") && msg.includes("disabled")) {
         setError("Sign-up is currently disabled. Please try again later.");
       } else if (msg.includes("rate limit")) {
@@ -325,19 +350,43 @@ function SignUpForm() {
       <FormField label="Email" htmlFor="su_email" required error={errors.email?.message}>
         <Input id="su_email" type="email" autoComplete="email" {...register("email")} />
       </FormField>
-      <FormField label="Password" htmlFor="su_password" required error={errors.password?.message}
-        hint="8+ characters with an uppercase letter, number, and symbol.">
+      <FormField
+        label="Password"
+        htmlFor="su_password"
+        required
+        error={errors.password?.message}
+        hint="8+ characters with an uppercase letter, number, and symbol."
+      >
         <div className="relative">
-          <Input id="su_password" type={show ? "text" : "password"} autoComplete="new-password" className="pr-12" {...register("password")} />
-          <button type="button" onClick={() => setShow((s) => !s)}
+          <Input
+            id="su_password"
+            type={show ? "text" : "password"}
+            autoComplete="new-password"
+            className="pr-12"
+            {...register("password")}
+          />
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
             className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={show ? "Hide password" : "Show password"}>
+            aria-label={show ? "Hide password" : "Show password"}
+          >
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
       </FormField>
-      <FormField label="Confirm password" htmlFor="su_password2" required error={errors.confirm_password?.message}>
-        <Input id="su_password2" type={show ? "text" : "password"} autoComplete="new-password" {...register("confirm_password")} />
+      <FormField
+        label="Confirm password"
+        htmlFor="su_password2"
+        required
+        error={errors.confirm_password?.message}
+      >
+        <Input
+          id="su_password2"
+          type={show ? "text" : "password"}
+          autoComplete="new-password"
+          {...register("confirm_password")}
+        />
       </FormField>
       {error && <Notice tone="error" title="Could not create your account" description={error} />}
       <Button type="submit" size="lg" className="w-full" disabled={busy || !role}>
@@ -416,18 +465,28 @@ function ConfirmEmailPanel({ email, onBack }: { email: string; onBack: () => voi
   }, [cooldown]);
 
   async function resend() {
-    setBusy(true); setMsg(null);
-    const { error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo: window.location.origin } });
+    setBusy(true);
+    setMsg(null);
+    const { error } = await supabase.auth.resend({
+      type: "signup",
+      email,
+      options: { emailRedirectTo: window.location.origin },
+    });
     setBusy(false);
     if (error) setMsg(error.message);
-    else { setMsg("Confirmation email sent."); setCooldown(30); }
+    else {
+      setMsg("Confirmation email sent.");
+      setCooldown(30);
+    }
   }
 
   return (
     <div className="rounded-2xl border border-border bg-surface-muted p-5">
       <h2 className="text-lg font-bold tracking-tight">Check your email</h2>
       <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-        We sent a confirmation link to <span className="font-medium text-foreground">{maskEmail(email)}</span>. Confirm your email before signing in.
+        We sent a confirmation link to{" "}
+        <span className="font-medium text-foreground">{maskEmail(email)}</span>. Confirm your email
+        before signing in.
       </p>
       {msg && <p className="mt-3 text-[13px] font-medium text-foreground">{msg}</p>}
       <div className="mt-4 flex flex-wrap gap-2">
@@ -435,8 +494,83 @@ function ConfirmEmailPanel({ email, onBack }: { email: string; onBack: () => voi
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend confirmation"}
         </Button>
-        <Button variant="outline" size="sm" onClick={onBack}>Back to sign in</Button>
+        <Button variant="outline" size="sm" onClick={onBack}>
+          Back to sign in
+        </Button>
       </div>
+    </div>
+  );
+}
+
+function ReactivationPanel({ role }: { role: "customer" | "shop_owner" | "admin" }) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<"reactivate" | "signout" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function reactivate() {
+    setBusy("reactivate");
+    setError(null);
+
+    const { error } = await supabase.rpc("reactivate_my_account");
+
+    if (error) {
+      setBusy(null);
+      setError("We couldn't reactivate your account. Please try again.");
+      return;
+    }
+
+    await qc.invalidateQueries({ queryKey: ["profile"] });
+
+    setBusy(null);
+    toast.success("Your account has been reactivated.");
+  }
+
+  async function signOut() {
+    setBusy("signout");
+    await supabase.auth.signOut();
+    setBusy(null);
+  }
+
+  return (
+    <div className="space-y-4">
+      <Notice
+        tone="warning"
+        title="Account deactivated"
+        description="Your account is still here, but access is currently disabled. Reactivate it to continue using PartsPH."
+      />
+
+      {role === "shop_owner" && (
+        <Notice
+          tone="info"
+          title="Your shop will remain closed"
+          description="Reactivating your account will not automatically republish your shop. You can reopen it later from Shop Profile."
+        />
+      )}
+
+      {error && <Notice tone="error" title="Could not reactivate account" description={error} />}
+
+      <Button
+        type="button"
+        size="lg"
+        className="w-full"
+        disabled={busy !== null}
+        onClick={reactivate}
+      >
+        {busy === "reactivate" && <Loader2 className="h-4 w-4 animate-spin" />}
+        Reactivate account
+      </Button>
+
+      <Button
+        type="button"
+        variant="outline"
+        size="lg"
+        className="w-full"
+        disabled={busy !== null}
+        onClick={signOut}
+      >
+        {busy === "signout" && <Loader2 className="h-4 w-4 animate-spin" />}
+        Sign out
+      </Button>
     </div>
   );
 }
@@ -539,7 +673,11 @@ function GoogleRoleChoice() {
         onClick={() => chooseRole("shop_owner")}
         disabled={busyRole !== null}
       >
-        {busyRole === "shop_owner" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Store className="h-5 w-5" />}
+        {busyRole === "shop_owner" ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <Store className="h-5 w-5" />
+        )}
         <span>
           <span className="block font-semibold">Shop Owner</span>
           <span className="block text-xs font-normal opacity-80">I sell motorcycle parts.</span>
@@ -553,10 +691,16 @@ function GoogleRoleChoice() {
         onClick={() => chooseRole("customer")}
         disabled={busyRole !== null}
       >
-        {busyRole === "customer" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Bike className="h-5 w-5" />}
+        {busyRole === "customer" ? (
+          <Loader2 className="h-5 w-5 animate-spin" />
+        ) : (
+          <Bike className="h-5 w-5" />
+        )}
         <span>
           <span className="block font-semibold">Rider</span>
-          <span className="block text-xs font-normal text-muted-foreground">I am looking for motorcycle parts.</span>
+          <span className="block text-xs font-normal text-muted-foreground">
+            I am looking for motorcycle parts.
+          </span>
         </span>
       </Button>
     </div>
@@ -566,10 +710,22 @@ function GoogleRoleChoice() {
 function GoogleIcon() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden>
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-      <path fill="#FBBC05" d="M5.84 14.1A6.98 6.98 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.07H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.83z"/>
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83C6.71 7.31 9.14 5.38 12 5.38z"/>
+      <path
+        fill="#4285F4"
+        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.84 14.1A6.98 6.98 0 0 1 5.5 12c0-.73.13-1.44.34-2.1V7.07H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93l3.66-2.83z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.83C6.71 7.31 9.14 5.38 12 5.38z"
+      />
     </svg>
   );
 }
