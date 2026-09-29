@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
-import { getSignedUrl } from "@/lib/storage";
+import { getSignedUrl, type UserStorageBucket } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 export function SignedImage({
@@ -10,7 +10,7 @@ export function SignedImage({
   className,
   fallbackClassName,
 }: {
-  bucket: "shop-logos" | "part-photos";
+  bucket: UserStorageBucket;
   path: string | null | undefined;
   alt: string;
   className?: string;
@@ -22,6 +22,7 @@ export function SignedImage({
 
   useEffect(() => {
     let alive = true;
+
     setUrl(null);
     setFailed(false);
     setLoading(!!path);
@@ -29,10 +30,11 @@ export function SignedImage({
     if (!path) return;
 
     getSignedUrl(bucket, path)
-      .then((u) => {
+      .then((signedUrl) => {
         if (!alive) return;
-        if (u) {
-          setUrl(u);
+
+        if (signedUrl) {
+          setUrl(signedUrl);
         } else {
           setFailed(true);
         }
@@ -55,11 +57,19 @@ export function SignedImage({
 
   if (!path || failed || !url) {
     return (
-      <div className={cn("grid place-items-center bg-muted text-muted-foreground", className, fallbackClassName)}>
+      <div
+        className={cn(
+          "grid place-items-center bg-muted text-muted-foreground",
+          className,
+          fallbackClassName,
+        )}
+      >
         <ImageOff className="h-5 w-5" />
       </div>
     );
   }
 
-  return <img src={url} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+  return (
+    <img src={url} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />
+  );
 }
