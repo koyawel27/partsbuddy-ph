@@ -1,6 +1,16 @@
-import { useEffect, useState } from "react";
-import type { Session } from "@supabase/supabase-js";
-import { useQuery } from "@tanstack/react-query";
+import {
+  createContext,
+  createElement,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type { Session, User } from "@supabase/supabase-js";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+
 import { supabase } from "@/integrations/supabase/client";
 import { clearGoogleSignupRoleIntent, getGoogleSignupRoleIntent } from "@/lib/oauth-role-intent";
 
@@ -22,22 +32,74 @@ export type Profile = {
   };
 };
 
-export function useSession() {
+type AuthContextValue = {
+  session: Session | null;
+  user: User | null;
+  loading: boolean;
+};
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const queryClient = useQueryClient();
+  const router = useRouter();
+
   useEffect(() => {
+    let active = true;
+
     supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+
       setSession(data.session);
       setLoading(false);
     });
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (!active) return;
 
-    return () => sub.subscription.unsubscribe();
-  }, []);
+      setSession(nextSession);
+      setLoading(false);
 
-  return { session, user: session?.user ?? null, loading };
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") {
+        return;
+      }
+
+      router.invalidate();
+
+      if (event !== "SIGNED_OUT") {
+        queryClient.invalidateQueries();
+      }
+    });
+
+    return () => {
+      active = false;
+      subscription.subscription.unsubscribe();
+    };
+  }, [queryClient, router]);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      session,
+      user: session?.user ?? null,
+      loading,
+    }),
+    [session, loading],
+  );
+
+  return createElement(AuthContext.Provider, { value }, children);
+}
+
+export function useSession() {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useSession must be used inside AuthProvider");
+  }
+
+  return context;
 }
 
 export function useProfile() {
@@ -62,7 +124,10 @@ export function useProfile() {
       const signupRoleIntent = getGoogleSignupRoleIntent();
 
       if (profile.role_finalized) {
-        if (signupRoleIntent) clearGoogleSignupRoleIntent();
+        if (signupRoleIntent) {
+          clearGoogleSignupRoleIntent();
+        }
+
         return profile;
       }
 
@@ -74,6 +139,7 @@ export function useProfile() {
 
       if (finalizeError) {
         console.warn("[auth] Could not finalize Google signup role", finalizeError);
+
         return profile;
       }
 
