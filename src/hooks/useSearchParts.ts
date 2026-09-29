@@ -38,6 +38,7 @@ export type SearchParams = {
   maxPrice?: number | null;
   sortBy?: "nearest" | "price_asc" | "price_desc" | "newest";
   pageSize?: number;
+  enabled?: boolean;
 };
 
 async function fetchPage(p: SearchParams & { page: number }): Promise<SearchRow[]> {
@@ -55,10 +56,12 @@ async function fetchPage(p: SearchParams & { page: number }): Promise<SearchRow[
     page_size: p.pageSize ?? 20,
   };
   // RPC not in generated types until schema types regenerate — cast to unknown.
-  const { data, error } = await (supabase.rpc as unknown as (fn: string, a: unknown) => Promise<{ data: SearchRow[] | null; error: unknown }>)(
-    "search_parts_nearby",
-    args,
-  );
+  const { data, error } = await (
+    supabase.rpc as unknown as (
+      fn: string,
+      a: unknown,
+    ) => Promise<{ data: SearchRow[] | null; error: unknown }>
+  )("search_parts_nearby", args);
   if (error) throw error;
   return (data ?? []) as SearchRow[];
 }
@@ -72,6 +75,7 @@ export function useSearchParts(params: SearchParams) {
     getNextPageParam: (last, all) => (last.length < pageSize ? undefined : all.length + 1),
     placeholderData: (previousData) => previousData,
     staleTime: 2 * 60_000,
+    enabled: params.enabled ?? true,
   });
 }
 
@@ -87,7 +91,14 @@ export function useNearbyShops(lat: number | null, lng: number | null) {
   return useQuery({
     queryKey: ["nearby-shops", lat, lng],
     queryFn: async () => {
-      const rows = await fetchPage({ lat, lng, radiusKm: 25, sortBy: "nearest", page: 1, pageSize: 60 });
+      const rows = await fetchPage({
+        lat,
+        lng,
+        radiusKm: 25,
+        sortBy: "nearest",
+        page: 1,
+        pageSize: 60,
+      });
       const seen = new Map<string, SearchRow & { part_count: number }>();
       for (const r of rows) {
         const existing = seen.get(r.shop_id);

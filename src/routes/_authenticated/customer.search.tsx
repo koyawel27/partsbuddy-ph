@@ -8,9 +8,7 @@ import { PartListCard } from "@/components/customer/PartListCard";
 import { MapView, type MapPin as MapPinType } from "@/components/customer/MapView";
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import {
   Drawer,
   DrawerContent,
@@ -40,7 +38,10 @@ export const Route = createFileRoute("/_authenticated/customer/search")({
       { title: "Search Parts — PartsPH" },
       { name: "description", content: "Search motorcycle parts by name, model, or category." },
       { property: "og:title", content: "Search Parts — PartsPH" },
-      { property: "og:description", content: "Search motorcycle parts by name, model, or category." },
+      {
+        property: "og:description",
+        content: "Search motorcycle parts by name, model, or category.",
+      },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -113,13 +114,13 @@ function SearchPage() {
     });
   }, [debounced, navigate, search.q]);
 
-  const sortBy = loc.hasLocation ? search.sort : (search.sort === "nearest" ? "newest" : search.sort);
+  const sortBy = loc.hasLocation ? search.sort : search.sort === "nearest" ? "newest" : search.sort;
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [draftCategory, setDraftCategory] = useState<string | undefined>(search.category);
   const [draftCondition, setDraftCondition] = useState<string | undefined>(search.condition);
   const [draftRadius, setDraftRadius] = useState(search.radius);
   const [draftSort, setDraftSort] = useState<z.infer<typeof searchSchema>["sort"]>(sortBy);
-
+  const hasShortSearch = debounced.trim().length === 1;
   const query = useSearchParts({
     query: debounced,
     lat: loc.location?.lat ?? null,
@@ -132,6 +133,7 @@ function SearchPage() {
     // first page so pins represent the active search rather than only the
     // first 20 list rows.
     pageSize: search.view === "map" ? 100 : 20,
+    enabled: !hasShortSearch,
   });
 
   const rows = query.data?.pages.flat() ?? [];
@@ -145,7 +147,14 @@ function SearchPage() {
     }
     // Fire only after the real result set for this Search state arrives.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debounced, search.category, search.condition, search.radius, sortBy, query.isPlaceholderData]);
+  }, [
+    debounced,
+    search.category,
+    search.condition,
+    search.radius,
+    sortBy,
+    query.isPlaceholderData,
+  ]);
 
   const pins: MapPinType[] = (() => {
     const map = new Map<string, MapPinType>();
@@ -167,13 +176,14 @@ function SearchPage() {
   })();
 
   function updateSearch(patch: Partial<z.infer<typeof searchSchema>>) {
-    navigate({ search: (prev: z.infer<typeof searchSchema>) => ({ ...prev, ...patch }), replace: true });
+    navigate({
+      search: (prev: z.infer<typeof searchSchema>) => ({ ...prev, ...patch }),
+      replace: true,
+    });
   }
 
   const activeFilterCount =
-    Number(!!search.category) +
-    Number(!!search.condition) +
-    Number(search.radius !== 25);
+    Number(!!search.category) + Number(!!search.condition) + Number(search.radius !== 25);
 
   function openFilters() {
     setDraftCategory(search.category);
@@ -211,8 +221,7 @@ function SearchPage() {
       style={
         search.view === "map"
           ? {
-              height:
-                "calc(100dvh - var(--rider-bottom-nav-height) - env(safe-area-inset-bottom))",
+              height: "calc(100dvh - var(--rider-bottom-nav-height) - env(safe-area-inset-bottom))",
             }
           : undefined
       }
@@ -277,7 +286,11 @@ function SearchPage() {
 
       {search.view === "map" ? (
         <div className="relative min-h-0 flex-1 w-full">
-          {hasBlockingError ? (
+          {hasShortSearch ? (
+            <div className="grid h-full min-h-[280px] place-items-center bg-background px-6">
+              <EmptyState title="Keep typing" description="Type at least 2 characters to search." />
+            </div>
+          ) : hasBlockingError ? (
             <div
               role="alert"
               className="grid h-full min-h-[280px] place-items-center bg-background px-6 text-center"
@@ -307,11 +320,13 @@ function SearchPage() {
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[13px] font-bold text-foreground">
-                {query.isLoading
-                  ? "Searching..."
-                  : distanceVerified
-                    ? `${rows.length} part${rows.length === 1 ? "" : "s"} within ${search.radius} km`
-                    : `${rows.length} available part${rows.length === 1 ? "" : "s"}`}
+                {hasShortSearch
+                  ? "Keep typing..."
+                  : query.isLoading
+                    ? "Searching..."
+                    : distanceVerified
+                      ? `${rows.length} part${rows.length === 1 ? "" : "s"} within ${search.radius} km`
+                      : `${rows.length} available part${rows.length === 1 ? "" : "s"}`}
               </p>
               {query.isPlaceholderData && (
                 <p
@@ -332,7 +347,9 @@ function SearchPage() {
           </div>
 
           <div className="mt-3">
-            {query.isLoading ? (
+            {hasShortSearch ? (
+              <EmptyState title="Keep typing" description="Type at least 2 characters to search." />
+            ) : query.isLoading ? (
               <div className="border-y border-border">
                 {Array.from({ length: 5 }).map((_, i) => (
                   <div
@@ -452,7 +469,9 @@ function SearchPage() {
                   <SelectContent>
                     <SelectItem value="__all">All categories</SelectItem>
                     {CATEGORIES.map((c) => (
-                      <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
+                      <SelectItem key={c.value} value={c.value}>
+                        {c.label}
+                      </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
@@ -471,7 +490,9 @@ function SearchPage() {
                     className="h-11 w-full rounded-lg bg-card px-3 text-[13px]"
                   >
                     <span className="min-w-0 flex-1 truncate text-left">
-                      {draftCondition ? (CONDITION_LABEL[draftCondition] ?? draftCondition) : "Any condition"}
+                      {draftCondition
+                        ? (CONDITION_LABEL[draftCondition] ?? draftCondition)
+                        : "Any condition"}
                     </span>
                   </SelectTrigger>
                   <SelectContent>
@@ -552,11 +573,7 @@ function SearchPage() {
             >
               Clear all
             </Button>
-            <Button
-              type="button"
-              className="min-h-11 rounded-lg"
-              onClick={applyDraftFilters}
-            >
+            <Button type="button" className="min-h-11 rounded-lg" onClick={applyDraftFilters}>
               Show results
             </Button>
           </DrawerFooter>
