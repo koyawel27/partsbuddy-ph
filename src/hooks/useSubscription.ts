@@ -11,7 +11,7 @@ export type Subscription = {
   cancel_at_period_end: boolean;
 };
 
-export const PREMIUM_PRICE_PHP = 299;
+export const PREMIUM_PRICE_PHP = 249;
 export const FREE_PART_LIMIT = 50;
 
 export function useSubscription(shopId: string | undefined) {
