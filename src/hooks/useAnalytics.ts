@@ -18,6 +18,12 @@ export type AnalyticsSummary = {
   favorites_added: number;
   actions_prev: number;
   top_parts: TopPart[];
+  performance_series: {
+    day: string;
+    shop_views: number;
+    part_views: number;
+    search_impressions: number;
+  }[];
   period_start: string;
   period_end: string;
 };

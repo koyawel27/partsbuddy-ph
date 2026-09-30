@@ -21,7 +21,7 @@ export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const badge = useUnreadCount();
   return (
-    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)]">
+    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)] lg:hidden">
       <ul className="grid h-14 grid-cols-5">
         {items.map((it) => {
           const active = pathname === it.to || pathname.startsWith(it.to + "/");
