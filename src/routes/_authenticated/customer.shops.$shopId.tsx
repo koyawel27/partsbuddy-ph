@@ -117,16 +117,18 @@ function ShopProfile() {
 
   const track = useTrackEvent();
 
+  const shop = shopQuery.data;
+
   useEffect(() => {
-    if (shopId) {
+    if (shop?.id) {
       track({
         eventType: "shop_view",
-        shopId,
+        shopId: shop.id,
       });
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shopId]);
+  }, [shop?.id]);
 
   function goBack() {
     if (canGoBack) {
@@ -149,8 +151,6 @@ function ShopProfile() {
       resetScroll: false,
     });
   }
-
-  const shop = shopQuery.data;
 
   const km = useMemo(() => {
     if (!loc.location || !shop || shop.latitude == null || shop.longitude == null) {
@@ -200,7 +200,29 @@ function ShopProfile() {
   }
 
   if (!shop) {
-    return <div className="p-8 text-center text-sm text-muted-foreground">Shop not found.</div>;
+    return (
+      <div className="px-4 py-5">
+        <button
+          type="button"
+          onClick={goBack}
+          className="mb-4 grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted"
+          aria-label="Go back"
+        >
+          <ChevronLeft className="h-5 w-5" />
+        </button>
+
+        <EmptyState
+          icon={<Store className="h-6 w-6" />}
+          title="Shop not found"
+          description="This shop may be temporarily unavailable, closed, or no longer listed on PartsPH."
+          action={
+            <Button asChild className="min-h-11">
+              <Link to="/customer">Explore other shops</Link>
+            </Button>
+          }
+        />
+      </div>
+    );
   }
 
   const directionsHref =
@@ -490,7 +512,7 @@ function ShopProfile() {
                   ))}
                 </div>
               ) : filteredParts.length === 0 ? (
-                <EmptyState title="This shop hasn't listed any parts yet." />
+                <EmptyState title="This shop hasn't listed any parts yet." compact />
               ) : (
                 <div className="grid grid-cols-2 gap-3">
                   {filteredParts.map((part) => (
@@ -536,7 +558,9 @@ function ShopProfile() {
                 </section>
               ))}
 
-              {Object.keys(groupedByCategory).length === 0 && <EmptyState title="No parts yet" />}
+              {Object.keys(groupedByCategory).length === 0 && (
+                <EmptyState title="No parts yet" compact />
+              )}
             </TabsContent>
           </Tabs>
         </div>
