@@ -16,6 +16,7 @@ export type Database = {
           part_id: string | null;
           shop_id: string | null;
           viewer_id: string | null;
+          facebook_url: string | null;
         };
         Insert: {
           created_at?: string;
@@ -24,6 +25,7 @@ export type Database = {
           part_id?: string | null;
           shop_id?: string | null;
           viewer_id?: string | null;
+          facebook_url?: string | null;
         };
         Update: {
           created_at?: string;
@@ -32,6 +34,7 @@ export type Database = {
           part_id?: string | null;
           shop_id?: string | null;
           viewer_id?: string | null;
+          facebook_url?: string | null;
         };
         Relationships: [
           {
