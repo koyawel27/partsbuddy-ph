@@ -378,13 +378,15 @@ function CustomerProfile() {
 
   return (
     <div className="flex flex-col pb-6">
-      <header className="border-b border-border bg-card px-4 pb-4 pt-5 md:px-6 md:pb-5 md:pt-6">
+      <header className="border-b border-border bg-card px-4 pb-4 pt-5 md:px-6 md:pb-5 md:pt-6 lg:pb-4 lg:pt-5">
         <div className="flex items-start justify-between gap-3">
           <p className="pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
             Rider account
           </p>
 
-          <CustomerNotificationButton />
+          <div className="lg:hidden">
+            <CustomerNotificationButton />
+          </div>
         </div>
 
         <h1 className="mt-1 text-xl font-extrabold tracking-tight md:text-2xl">Profile</h1>
@@ -394,52 +396,52 @@ function CustomerProfile() {
         </p>
       </header>
 
-      <div className="px-4 py-4 md:px-6 md:py-6">
-        <div className="grid gap-6 md:grid-cols-[minmax(0,1.15fr)_minmax(250px,0.85fr)]">
-          <div className="min-w-0">
-            <section className="border-b border-border pb-5 md:rounded-2xl md:border md:bg-card md:p-5">
-              <div className="flex items-center gap-4">
-                <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-border bg-primary-soft">
-                  {avatarPreview ? (
-                    <img
-                      src={avatarPreview}
-                      alt="Profile photo preview"
-                      className="h-full w-full object-cover"
-                    />
-                  ) : profile?.avatar_url ? (
-                    <SignedImage
-                      bucket="profile-avatars"
-                      path={profile.avatar_url}
-                      alt={`${profile.full_name || "Rider"} profile photo`}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center text-primary">
-                      <UserRound className="h-8 w-8" />
-                    </div>
-                  )}
+      <div className="px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:pb-8 lg:pt-6">
+        <section className="border-b border-border pb-5 md:rounded-2xl md:border md:bg-card md:p-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-border bg-primary-soft">
+                {avatarPreview ? (
+                  <img
+                    src={avatarPreview}
+                    alt="Profile photo preview"
+                    className="h-full w-full object-cover"
+                  />
+                ) : profile?.avatar_url ? (
+                  <SignedImage
+                    bucket="profile-avatars"
+                    path={profile.avatar_url}
+                    alt={`${profile.full_name || "Rider"} profile photo`}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="grid h-full w-full place-items-center text-primary">
+                    <UserRound className="h-8 w-8" />
+                  </div>
+                )}
 
-                  {avatarBusy && (
-                    <div className="absolute inset-0 grid place-items-center bg-background/70">
-                      <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                    </div>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[17px] font-extrabold">
-                    {profile?.full_name || "Rider"}
-                  </p>
-
-                  <p className="mt-1 truncate text-[12px] text-muted-foreground">{user?.email}</p>
-
-                  <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
-                    Rider
-                  </p>
-                </div>
+                {avatarBusy && (
+                  <div className="absolute inset-0 grid place-items-center bg-background/70">
+                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                  </div>
+                )}
               </div>
 
-              <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[17px] font-extrabold">
+                  {profile?.full_name || "Rider"}
+                </p>
+
+                <p className="mt-1 truncate text-[12px] text-muted-foreground">{user?.email}</p>
+
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
+                  Rider
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-2 lg:items-end">
+              <div className="flex flex-wrap justify-center gap-2 md:justify-start lg:justify-end">
                 <Button
                   type="button"
                   variant="outline"
@@ -468,21 +470,25 @@ function CustomerProfile() {
                 )}
               </div>
 
-              <input
-                ref={avatarInput}
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                hidden
-                onChange={onAvatarSelected}
-              />
-
-              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+              <p className="text-[11px] leading-relaxed text-muted-foreground lg:text-right">
                 JPEG, PNG, or WebP up to 5MB. Your profile photo is kept private to your account for
                 now.
               </p>
-            </section>
+            </div>
+          </div>
 
-            <section className="py-5 md:mt-5 md:rounded-2xl md:border md:bg-card md:p-5">
+          <input
+            ref={avatarInput}
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+            onChange={onAvatarSelected}
+          />
+        </section>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 xl:gap-8">
+          <div className="min-w-0">
+            <section className="py-5 md:rounded-2xl md:border md:bg-card md:p-5">
               <div className="mb-4">
                 <h2 className="section-title">Personal details</h2>
 
@@ -635,7 +641,7 @@ function CustomerProfile() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeactivate(true)}
-                  className="flex min-h-[58px] w-full items-center gap-3 py-3 text-left text-destructive transition-colors hover:bg-destructive-soft/60"
+                  className="flex min-h-[58px] w-full items-center gap-3 py-3 text-left text-destructive transition-colors hover:bg-destructive-soft/60 lg:hidden"
                 >
                   <Trash2 className="h-4.5 w-4.5 shrink-0" />
 
@@ -649,13 +655,55 @@ function CustomerProfile() {
 
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                 </button>
+
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="hidden min-h-[58px] w-full items-center gap-3 py-3 text-left transition-colors hover:bg-surface-muted/40 lg:flex"
+                >
+                  <LogOut className="h-4.5 w-4.5 shrink-0 text-primary" />
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-bold">Sign out</span>
+
+                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
+                      End your session on this device
+                    </span>
+                  </span>
+                </button>
               </div>
+            </section>
+
+            <section className="hidden overflow-hidden rounded-2xl border border-destructive/30 lg:block">
+              <div className="border-b border-destructive/20 bg-destructive-soft/50 px-5 py-3">
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-destructive">
+                  Danger zone
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setConfirmDeactivate(true)}
+                className="flex min-h-[58px] w-full items-center gap-3 bg-card px-5 py-3 text-left text-destructive transition-colors hover:bg-destructive-soft/60"
+              >
+                <Trash2 className="h-4.5 w-4.5 shrink-0" />
+
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[14px] font-bold">Deactivate account</span>
+
+                  <span className="mt-0.5 block text-[11px] text-destructive/70">
+                    Disable your PartsPH account and sign out. You can reactivate by signing in.
+                  </span>
+                </span>
+
+                <ChevronRight className="h-4 w-4 shrink-0 text-destructive/60" />
+              </button>
             </section>
 
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-destructive/30 text-[13px] font-bold text-destructive transition-colors hover:bg-destructive-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-destructive/30 text-[13px] font-bold text-destructive transition-colors hover:bg-destructive-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
             >
               <LogOut className="h-4 w-4" />
               Sign out

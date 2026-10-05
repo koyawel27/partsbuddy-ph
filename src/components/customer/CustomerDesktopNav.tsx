@@ -1,26 +1,26 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bike, Heart, Home, Search, User } from "lucide-react";
 
+import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Item = {
-  to: "/customer" | "/customer/search" | "/customer/favorites" | "/customer/profile";
+  to: "/customer" | "/customer/favorites" | "/customer/profile";
   label: string;
   icon: typeof Home;
   exact?: boolean;
 };
 
+// Search intentionally has no nav item on desktop: the global search field
+// below is the Search destination. Mobile keeps Search in the bottom nav.
 const items: Item[] = [
   {
     to: "/customer",
     label: "Home",
     icon: Home,
     exact: true,
-  },
-  {
-    to: "/customer/search",
-    label: "Search",
-    icon: Search,
   },
   {
     to: "/customer/favorites",
@@ -35,14 +35,52 @@ const items: Item[] = [
 ];
 
 export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
+  const navigate = useNavigate();
+
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
 
+  const urlQ = useRouterState({
+    select: (state) =>
+      state.location.pathname.startsWith("/customer/search")
+        ? (state.location.search as { q?: string } | undefined)?.q
+        : undefined,
+  });
+
+  const onSearchRoute = pathname.startsWith("/customer/search");
+
+  const [term, setTerm] = useState(onSearchRoute ? (urlQ ?? "") : "");
+
+  // Keep the global field in step with the route: category links, cleared
+  // queries, and back/forward navigation all flow through the URL.
+  useEffect(() => {
+    if (onSearchRoute) {
+      setTerm(urlQ ?? "");
+    }
+  }, [onSearchRoute, urlQ]);
+
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
+
+    navigate({
+      to: "/customer/search",
+      search: {
+        q: term.trim(),
+        view: "list",
+        radius: 25,
+        sort: "nearest",
+      },
+      // Pressing Enter while already on Search updates the current entry
+      // instead of stacking history, matching the page's own q writes.
+      replace: onSearchRoute,
+    });
+  }
+
   return (
     <header className="sticky top-0 z-40 hidden border-b border-border bg-card/95 backdrop-blur-md lg:block">
-      <div className="flex h-16 w-full items-center justify-between px-6 xl:px-8">
-        <Link to="/customer" className="flex items-center gap-3">
+      <div className="flex h-16 w-full items-center gap-4 px-6 xl:gap-6 xl:px-8">
+        <Link to="/customer" className="flex shrink-0 items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
             <Bike className="h-5 w-5" />
           </span>
@@ -56,7 +94,22 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
           </div>
         </Link>
 
-        <nav aria-label="Rider navigation" className="flex items-center gap-1">
+        <form role="search" onSubmit={submitSearch} className="min-w-0 max-w-xl flex-1">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+
+            <Input
+              type="search"
+              value={term}
+              onChange={(event) => setTerm(event.target.value)}
+              placeholder="Search parts, brands, or models..."
+              aria-label="Search parts, brands, or models"
+              className="h-10 rounded-full border-border bg-surface-muted/60 pl-10 pr-4 text-[13px] transition-colors focus-visible:bg-card focus-visible:ring-primary/30"
+            />
+          </div>
+        </form>
+
+        <nav aria-label="Rider navigation" className="flex shrink-0 items-center gap-1">
           {items.map((item) => {
             const active = item.exact
               ? pathname === item.to
@@ -87,6 +140,8 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
               </Link>
             );
           })}
+
+          <CustomerNotificationButton className="ml-1" />
         </nav>
       </div>
     </header>
