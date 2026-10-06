@@ -8,3 +8,74 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+# PartsPH Agent Guide
+
+PartsPH is a real Philippines-focused motorcycle-parts product under active development. It is **not a capstone, school project, throwaway prototype, or an MVP that should stop once the core flow works**.
+
+## Read Before Significant Work
+
+Read these files before architecture changes, audits, redesigns, or roadmap decisions:
+
+1. `docs/PRODUCT.md`
+2. `docs/ROADMAP.md`
+3. `docs/PRODUCTION_READINESS.md`
+
+Claude/Opus sessions should also read `CLAUDE.md`.
+
+## Product Guardrails
+
+- Working product name: **PartsPH**. Final branding is still undecided.
+- Product scope: motorcycle parts and nearby motorcycle-shop inventory discovery.
+- Rider is stored internally as role `customer`. Do not casually rename it.
+- Shop Owners manage shop identity, location, inventory, stock, photos, and seller-facing analytics.
+- Current v1 direction is discovery/contact-first, not automatically a full checkout/logistics marketplace.
+- Do not create fake capabilities. A visible UI control must correspond to real supported behavior.
+- Current Premium/Boost concepts are not production billing until the roadmap's payment requirements are implemented.
+- "Verified" must eventually correspond to a real verification policy/workflow, not a decorative badge.
+
+## UI/UX Guardrails
+
+- Mobile and desktop are both first-class.
+- Desktop layouts should use available space intentionally rather than stretching mobile cards.
+- Preserve working user journeys during visual polish.
+- Avoid duplicate navigation/search/actions.
+- Keep product/contact information connected and easy to scan.
+- Category controls should behave as filters unless product direction explicitly changes.
+- Do not add fields/features solely because a reference design contains them.
+- Independent UI/UX audits should distinguish structural issues from polish.
+
+## Engineering Guardrails
+
+- Package manager: **Bun**.
+- Do not use `npm install` in this repository.
+- Main stack: React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind CSS, Supabase/Lovable Cloud, Google Maps.
+- Database changes belong in `supabase/migrations/`.
+- Review RLS/ownership implications for every data-model/security change.
+- Private image buckets use signed URL helpers.
+- `src/routeTree.gen.ts` is generated. Restore generator/line-ending noise when no route change was intended.
+- Google OAuth uses Lovable's hosted flow and should be production-tested on the published deployment.
+- Existing account roles must never be overwritten casually during login/OAuth flows.
+- Avoid exposing secrets, private storage URLs, or sensitive user data in logs.
+
+## Git / Lovable Guardrails
+
+- Do not rewrite pushed history.
+- Prefer normal forward commits.
+- Keep commits buildable because pushed commits synchronize with Lovable.
+- Review generated files before committing.
+- Do not overwrite newer local/Lovable work without reconciling it first.
+
+## Documentation Rule
+
+When work changes any of these, update documentation in the same workstream:
+
+- product scope,
+- role semantics,
+- monetization,
+- verification/moderation,
+- release requirements,
+- architecture constraints,
+- or roadmap phase/status.
+
+The goal is that another capable agent can audit the repository without relying on hidden conversation history.
