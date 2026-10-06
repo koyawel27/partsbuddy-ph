@@ -19,12 +19,19 @@ import {
 import { z } from "zod";
 
 import { EmptyState } from "@/components/EmptyState";
+import { DistanceBadge } from "@/components/customer/DistanceBadge";
 import { FavoriteButton } from "@/components/customer/FavoriteButton";
 import { PartGridCard } from "@/components/customer/PartGridCard";
 import { SearchBar } from "@/components/customer/SearchBar";
 import { SignedImage } from "@/components/customer/SignedImage";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { usePublicShop, usePublicShopParts } from "@/hooks/useCustomerShop";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useUserLocation } from "@/hooks/useUserLocation";
@@ -32,7 +39,7 @@ import { DAY_LABELS, DAYS, type DayKey } from "@/lib/validation";
 
 const shopSearchSchema = z.object({
   q: z.string().optional().catch(undefined),
-  tab: z.enum(["all", "cat"]).optional().catch(undefined),
+  category: z.string().optional().catch(undefined),
 });
 
 export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
@@ -70,6 +77,15 @@ export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
   component: ShopProfile,
 });
 
+type OperatingHours = Record<
+  string,
+  {
+    closed: boolean;
+    open: string;
+    close: string;
+  }
+>;
+
 function haversine(
   a: {
     lat: number;
@@ -103,6 +119,7 @@ function ShopProfile() {
   });
 
   const router = useRouter();
+
   const canGoBack = useCanGoBack();
 
   const shopQuery = usePublicShop(shopId);
@@ -113,7 +130,7 @@ function ShopProfile() {
 
   const inventoryQuery = shopSearch.q ?? "";
 
-  const inventoryTab = shopSearch.tab ?? "all";
+  const inventoryCategory = shopSearch.category ?? "all";
 
   const track = useTrackEvent();
 
@@ -169,31 +186,22 @@ function ShopProfile() {
 
   const normalizedInventoryQuery = inventoryQuery.trim().toLowerCase();
 
-  const filteredParts = (partsQuery.data ?? []).filter((part) =>
-    !normalizedInventoryQuery ? true : part.name.toLowerCase().includes(normalizedInventoryQuery),
-  );
+  const allParts = partsQuery.data ?? [];
 
-  const groupedByCategory = filteredParts.reduce<Record<string, typeof filteredParts>>(
-    (accumulator, part) => {
-      (accumulator[part.category] ||= []).push(part);
+  const availableCategories = Array.from(new Set(allParts.map((part) => part.category))).sort();
 
-      return accumulator;
-    },
-    {},
-  );
+  const filteredParts = allParts.filter((part) => {
+    const matchesSearch =
+      !normalizedInventoryQuery || part.name.toLowerCase().includes(normalizedInventoryQuery);
 
-  const openStatus = shop
-    ? computeOpenStatus(
-        shop.operating_hours as Record<
-          string,
-          {
-            closed: boolean;
-            open: string;
-            close: string;
-          }
-        >,
-      )
-    : null;
+    const matchesCategory = inventoryCategory === "all" || part.category === inventoryCategory;
+
+    return matchesSearch && matchesCategory;
+  });
+
+  const hasActiveFilter = normalizedInventoryQuery.length > 0 || inventoryCategory !== "all";
+
+  const openStatus = shop ? computeOpenStatus(shop.operating_hours as OperatingHours) : null;
 
   if (shopQuery.isLoading) {
     return <div className="p-8 text-center text-sm text-muted-foreground">Loading...</div>;
@@ -201,26 +209,28 @@ function ShopProfile() {
 
   if (!shop) {
     return (
-      <div className="px-4 py-5">
-        <button
-          type="button"
-          onClick={goBack}
-          className="mb-4 grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted"
-          aria-label="Go back"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+      <div className="px-4 py-5 lg:px-8 lg:py-8">
+        <div className="mx-auto max-w-[1220px]">
+          <button
+            type="button"
+            onClick={goBack}
+            className="mb-4 grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-foreground transition-colors hover:bg-muted"
+            aria-label="Go back"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
 
-        <EmptyState
-          icon={<Store className="h-6 w-6" />}
-          title="Shop not found"
-          description="This shop may be temporarily unavailable, closed, or no longer listed on PartsPH."
-          action={
-            <Button asChild className="min-h-11">
-              <Link to="/customer">Explore other shops</Link>
-            </Button>
-          }
-        />
+          <EmptyState
+            icon={<Store className="h-6 w-6" />}
+            title="Shop not found"
+            description="This shop may be temporarily unavailable, closed, or no longer listed on PartsPH."
+            action={
+              <Button asChild className="min-h-11">
+                <Link to="/customer">Explore other shops</Link>
+              </Button>
+            }
+          />
+        </div>
       </div>
     );
   }
@@ -231,363 +241,673 @@ function ShopProfile() {
       : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(shop.address)}`;
 
   return (
-    <div className="flex flex-col pb-6">
-      <div className="relative z-0 h-24 overflow-visible bg-primary">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-primary to-primary/60"
-        />
+    <div className="pb-6">
+      {/* MOBILE */}
+      <div className="lg:hidden">
+        <div className="relative z-0 h-24 overflow-visible bg-primary">
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-primary to-primary/60"
+          />
 
-        <button
-          onClick={goBack}
-          className="absolute left-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/30 text-white backdrop-blur"
-          aria-label="Back"
-        >
-          <ChevronLeft className="h-5 w-5" />
-        </button>
+          <button
+            onClick={goBack}
+            className="absolute left-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-black/30 text-white backdrop-blur"
+            aria-label="Back"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
 
-        <div className="absolute right-3 top-3 z-10">
-          <FavoriteButton shopId={shop.id} className="bg-white/95" />
+          <div className="absolute right-3 top-3 z-10">
+            <FavoriteButton shopId={shop.id} className="bg-white/95" />
+          </div>
+        </div>
+
+        <div className="relative z-20 -mt-8 px-4">
+          <ShopLogo shop={shop} size="mobile" />
+
+          <div className="mt-4">
+            <ShopTitle shop={shop} mobile />
+          </div>
+
+          <section className="mt-5 border-y border-border py-4 text-[13px]">
+            <AddressBlock shop={shop} km={km} mobile />
+
+            {(shop.phone || shop.viber_number || shop.facebook_url) && (
+              <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 pl-[26px]">
+                {shop.phone && (
+                  <a
+                    href={`tel:${shop.phone}`}
+                    className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
+                  >
+                    <Phone className="h-3.5 w-3.5" />
+                    {shop.phone}
+                  </a>
+                )}
+
+                {shop.viber_number && (
+                  <a
+                    href={`viber://chat?number=${encodeURIComponent(
+                      shop.viber_number.replace(/^0/, "+63"),
+                    )}`}
+                    className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    Viber
+                  </a>
+                )}
+
+                {shop.facebook_url && (
+                  <a
+                    href={shop.facebook_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                    Facebook
+                  </a>
+                )}
+              </div>
+            )}
+
+            <HoursBlock shop={shop} openStatus={openStatus} mobile />
+          </section>
+
+          <ShopActions
+            shop={shop}
+            shopId={shopId}
+            directionsHref={directionsHref}
+            track={track}
+            mobile
+          />
+
+          <div className="mt-7">
+            <MobileInventory
+              inventoryQuery={inventoryQuery}
+              inventoryCategory={inventoryCategory}
+              availableCategories={availableCategories}
+              updateInventorySearch={updateInventorySearch}
+              filteredParts={filteredParts}
+              hasActiveFilter={hasActiveFilter}
+              isLoading={partsQuery.isLoading}
+            />
+          </div>
+
+          <div className="mt-7 border-t border-border py-5 text-center">
+            <Link to="/customer" className="text-[12px] font-semibold text-muted-foreground">
+              Back to home
+            </Link>
+          </div>
         </div>
       </div>
 
-      <div className="relative z-20 -mt-8 px-4">
-        <div className="flex items-end gap-3">
-          <div className="relative z-20 grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border-4 border-background bg-card shadow-sm">
-            {shop.logo_url ? (
-              <SignedImage
-                bucket="shop-logos"
-                path={shop.logo_url}
-                alt={shop.name}
-                className="h-full w-full object-contain"
-              />
-            ) : (
-              <div className="grid h-full w-full place-items-center bg-secondary text-muted-foreground">
-                <Store className="h-6 w-6" />
+      {/* DESKTOP */}
+      <div className="hidden lg:block">
+        <div className="mx-auto max-w-[1220px] px-8 py-8 xl:py-10">
+          <button
+            type="button"
+            onClick={goBack}
+            className="mb-7 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3.5 text-[13px] font-semibold transition-colors hover:bg-muted"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            Back
+          </button>
+
+          {/* Shop profile */}
+          <section className="grid grid-cols-[minmax(0,1fr)_360px] gap-10 border-b border-border pb-9 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-14">
+            <div className="min-w-0">
+              <div className="flex items-start gap-5">
+                <ShopLogo shop={shop} size="desktop" />
+
+                <div className="min-w-0 pt-1">
+                  <ShopTitle shop={shop} />
+                </div>
               </div>
-            )}
-          </div>
-        </div>
 
-        <div className="mt-4">
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl font-bold">{shop.name}</h1>
+              <div className="mt-7 max-w-[760px]">
+                <AddressBlock shop={shop} km={km} />
 
-            {shop.is_verified && <CheckCircle2 className="h-4 w-4 text-primary" />}
-          </div>
-
-          {shop.description && (
-            <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-              {shop.description}
-            </p>
-          )}
-        </div>
-
-        <section className="mt-5 border-y border-border py-4 text-[13px]">
-          <div className="flex items-start gap-2.5">
-            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-
-            <div className="min-w-0 flex-1">
-              <p className="leading-relaxed">{shop.address}</p>
-
-              {km != null && (
-                <p className="mt-1 text-[11px] font-semibold text-muted-foreground">{km} km away</p>
-              )}
+                <HoursBlock shop={shop} openStatus={openStatus} />
+              </div>
             </div>
-          </div>
 
-          {(shop.phone || shop.viber_number || shop.facebook_url) && (
-            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 pl-[26px]">
-              {shop.phone && (
-                <a
-                  href={`tel:${shop.phone}`}
-                  className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
-                >
-                  <Phone className="h-3.5 w-3.5" />
-                  {shop.phone}
-                </a>
-              )}
+            <aside className="border-l border-border pl-8">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                    Contact shop
+                  </p>
 
-              {shop.viber_number && (
-                <a
-                  href={`viber://chat?number=${encodeURIComponent(
-                    shop.viber_number.replace(/^0/, "+63"),
-                  )}`}
-                  className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  Viber
-                </a>
-              )}
+                  <h2 className="mt-1 text-lg font-extrabold">Reach the seller</h2>
+                </div>
 
-              {shop.facebook_url && (
-                <a
-                  href={shop.facebook_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-8 items-center gap-1.5 text-[12px] font-bold text-primary"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  Facebook
-                </a>
-              )}
-            </div>
-          )}
+                <FavoriteButton shopId={shop.id} />
+              </div>
 
-          {openStatus && (
-            <details className="mt-3 border-t border-border pt-3 text-[12px]">
-              <summary
-                className={
-                  openStatus.isOpen
-                    ? "cursor-pointer font-bold text-success"
-                    : "cursor-pointer font-bold text-destructive"
-                }
-              >
-                {openStatus.isOpen ? "Open now" : "Closed"} · View hours
-              </summary>
+              <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
+                Contact the shop directly or get directions to visit in person.
+              </p>
 
-              <ul className="mt-3 space-y-1.5 text-muted-foreground">
-                {DAYS.map((day) => {
-                  const hours = (
-                    shop.operating_hours as Record<
-                      DayKey,
-                      {
-                        closed: boolean;
-                        open: string;
-                        close: string;
-                      }
-                    >
-                  )?.[day];
-
-                  return (
-                    <li key={day} className="flex justify-between gap-4">
-                      <span>{DAY_LABELS[day]}</span>
-
-                      <span>
-                        {!hours || hours.closed ? "Closed" : `${hours.open}–${hours.close}`}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            </details>
-          )}
-        </section>
-
-        <div className="mt-4 grid grid-cols-2 gap-2">
-          <Button asChild variant="default" className="min-h-11 gap-1.5 rounded-lg">
-            <a
-              href={directionsHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() =>
-                track({
-                  eventType: "direction_click",
-                  shopId,
-                })
-              }
-            >
-              <Navigation className="h-4 w-4" />
-              Directions
-            </a>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            className="min-h-11 gap-1.5 rounded-lg"
-            disabled={!shop.phone}
-          >
-            <a
-              href={shop.phone ? `tel:${shop.phone}` : "#"}
-              onClick={() =>
-                shop.phone &&
-                track({
-                  eventType: "call_click",
-                  shopId,
-                })
-              }
-            >
-              <Phone className="h-4 w-4" />
-              Call
-            </a>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            className="min-h-11 gap-1.5 rounded-lg"
-            disabled={!shop.viber_number}
-          >
-            <a
-              href={
-                shop.viber_number
-                  ? `viber://chat?number=${encodeURIComponent(
-                      shop.viber_number.replace(/^0/, "+63"),
-                    )}`
-                  : "#"
-              }
-              onClick={() =>
-                shop.viber_number &&
-                track({
-                  eventType: "viber_click",
-                  shopId,
-                })
-              }
-            >
-              <MessageCircle className="h-4 w-4" />
-              Viber
-            </a>
-          </Button>
-
-          <Button
-            asChild
-            variant="outline"
-            className="min-h-11 gap-1.5 rounded-lg"
-            disabled={!shop.facebook_url}
-          >
-            <a
-              href={shop.facebook_url ?? "#"}
-              target={shop.facebook_url ? "_blank" : undefined}
-              rel={shop.facebook_url ? "noopener noreferrer" : undefined}
-            >
-              <ExternalLink className="h-4 w-4" />
-              Facebook
-            </a>
-          </Button>
-        </div>
-
-        <div className="mt-7">
-          <div className="mb-3">
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-              Shop inventory
-            </p>
-
-            <h2 className="section-title mt-1">Available parts</h2>
-          </div>
-
-          <Tabs
-            value={inventoryTab}
-            onValueChange={(value) =>
-              updateInventorySearch({
-                tab: value === "all" ? undefined : (value as "cat"),
-              })
-            }
-          >
-            <TabsList className="grid h-auto w-full grid-cols-2 rounded-none border-b border-border bg-transparent p-0">
-              <TabsTrigger
-                value="all"
-                className="rounded-none border-b-2 border-transparent px-2 py-2.5 text-[12px] font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-              >
-                All parts
-              </TabsTrigger>
-
-              <TabsTrigger
-                value="cat"
-                className="rounded-none border-b-2 border-transparent px-2 py-2.5 text-[12px] font-bold data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-primary data-[state=active]:shadow-none"
-              >
-                Categories
-              </TabsTrigger>
-            </TabsList>
-
-            <div className="mt-3">
-              <SearchBar
-                value={inventoryQuery}
-                onChange={(value) =>
-                  updateInventorySearch({
-                    q: value ? value : undefined,
-                  })
-                }
-                placeholder="Search this shop..."
+              <ShopActions
+                shop={shop}
+                shopId={shopId}
+                directionsHref={directionsHref}
+                track={track}
               />
+            </aside>
+          </section>
+
+          {/* Inventory */}
+          <section className="pt-9">
+            <div className="flex items-end justify-between gap-6">
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+                  Shop inventory
+                </p>
+
+                <h2 className="mt-1 text-[24px] font-extrabold tracking-tight">Available parts</h2>
+
+                <p className="mt-1 text-[13px] text-muted-foreground">
+                  Browse parts currently listed by {shop.name}.
+                </p>
+              </div>
+
+              <span className="shrink-0 text-[12px] font-bold text-muted-foreground">
+                {filteredParts.length} part
+                {filteredParts.length === 1 ? "" : "s"}
+              </span>
             </div>
 
-            <TabsContent value="all" className="mt-4">
+            <InventoryToolbar
+              inventoryQuery={inventoryQuery}
+              inventoryCategory={inventoryCategory}
+              availableCategories={availableCategories}
+              updateInventorySearch={updateInventorySearch}
+              desktop
+            />
+
+            <div className="mt-6">
               {partsQuery.isLoading ? (
-                <div className="grid grid-cols-2 gap-3">
-                  {Array.from({
-                    length: 4,
-                  }).map((_, index) => (
-                    <div key={index} className="aspect-[4/5] animate-pulse rounded-lg bg-muted" />
-                  ))}
-                </div>
+                <DesktopSkeletonGrid />
               ) : filteredParts.length === 0 ? (
-                <EmptyState title="This shop hasn't listed any parts yet." compact />
+                <EmptyState
+                  title={
+                    hasActiveFilter
+                      ? "No matching parts found."
+                      : "This shop hasn't listed any parts yet."
+                  }
+                  compact
+                />
               ) : (
-                <div className="grid grid-cols-2 gap-3">
-                  {filteredParts.map((part) => (
-                    <PartGridCard
-                      key={part.id}
-                      partId={part.id}
-                      name={part.name}
-                      price={part.price}
-                      photoPath={part.photo_urls[0]}
-                      quantity={part.quantity}
-                      threshold={part.low_stock_threshold}
-                    />
-                  ))}
-                </div>
+                <DesktopPartGrid parts={filteredParts} />
               )}
-            </TabsContent>
+            </div>
+          </section>
 
-            <TabsContent value="cat" className="mt-5 space-y-6">
-              {Object.entries(groupedByCategory).map(([category, list]) => (
-                <section key={category}>
-                  <div className="mb-3 flex items-end justify-between border-b border-border pb-2">
-                    <h3 className="text-[14px] font-extrabold capitalize">{category}</h3>
-
-                    <span className="text-[11px] font-semibold text-muted-foreground">
-                      {list.length} part
-                      {list.length === 1 ? "" : "s"}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    {list.map((part) => (
-                      <PartGridCard
-                        key={part.id}
-                        partId={part.id}
-                        name={part.name}
-                        price={part.price}
-                        photoPath={part.photo_urls[0]}
-                        quantity={part.quantity}
-                        threshold={part.low_stock_threshold}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-
-              {Object.keys(groupedByCategory).length === 0 && (
-                <EmptyState title="No parts yet" compact />
-              )}
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <div className="mt-7 border-t border-border py-5 text-center">
-          <Link to="/customer" className="text-[12px] font-semibold text-muted-foreground">
-            Back to home
-          </Link>
+          <div className="mt-10 border-t border-border py-6 text-center">
+            <Link
+              to="/customer"
+              className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Back to home
+            </Link>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
-function computeOpenStatus(
-  hours:
-    | Record<
-        string,
-        {
-          closed: boolean;
-          open: string;
-          close: string;
+function ShopLogo({
+  shop,
+  size,
+}: {
+  shop: {
+    name: string;
+    logo_url: string | null;
+  };
+  size: "mobile" | "desktop";
+}) {
+  const sizeClass =
+    size === "desktop" ? "h-24 w-24 rounded-2xl border-2" : "h-20 w-20 rounded-2xl border-4";
+
+  return (
+    <div
+      className={`grid shrink-0 place-items-center overflow-hidden border-background bg-card shadow-sm ${sizeClass}`}
+    >
+      {shop.logo_url ? (
+        <SignedImage
+          bucket="shop-logos"
+          path={shop.logo_url}
+          alt={shop.name}
+          className="h-full w-full object-contain"
+        />
+      ) : (
+        <div className="grid h-full w-full place-items-center bg-secondary text-muted-foreground">
+          <Store className="h-6 w-6" />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ShopTitle({
+  shop,
+  mobile = false,
+}: {
+  shop: {
+    name: string;
+    description: string | null;
+    is_verified: boolean;
+  };
+  mobile?: boolean;
+}) {
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <h1
+          className={
+            mobile ? "text-xl font-bold" : "text-[28px] font-extrabold tracking-[-0.025em]"
+          }
+        >
+          {shop.name}
+        </h1>
+
+        {shop.is_verified && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+      </div>
+
+      {shop.description && (
+        <p
+          className={`mt-2 leading-relaxed text-muted-foreground ${
+            mobile ? "text-sm" : "max-w-[650px] text-[14px]"
+          }`}
+        >
+          {shop.description}
+        </p>
+      )}
+    </>
+  );
+}
+
+function AddressBlock({
+  shop,
+  km,
+  mobile = false,
+}: {
+  shop: {
+    address: string;
+  };
+  km: number | null;
+  mobile?: boolean;
+}) {
+  return (
+    <div className="flex items-start gap-3">
+      <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+
+      <div className="min-w-0">
+        <p
+          className={
+            mobile ? "text-[13px] leading-relaxed" : "text-[14px] font-medium leading-relaxed"
+          }
+        >
+          {shop.address}
+        </p>
+
+        <div className="mt-2">
+          <DistanceBadge km={km} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HoursBlock({
+  shop,
+  openStatus,
+  mobile = false,
+}: {
+  shop: {
+    operating_hours: unknown;
+  };
+  openStatus: {
+    isOpen: boolean;
+  } | null;
+  mobile?: boolean;
+}) {
+  if (!openStatus) {
+    return null;
+  }
+
+  return (
+    <details
+      className={
+        mobile
+          ? "mt-3 border-t border-border pt-3 text-[12px]"
+          : "mt-5 border-t border-border pt-4 text-[12px]"
+      }
+    >
+      <summary
+        className={
+          openStatus.isOpen
+            ? "cursor-pointer font-bold text-success"
+            : "cursor-pointer font-bold text-destructive"
         }
       >
-    | null
-    | undefined,
-) {
+        {openStatus.isOpen ? "Open now" : "Closed"} · View hours
+      </summary>
+
+      <ul className="mt-3 max-w-[520px] space-y-1.5 text-muted-foreground">
+        {DAYS.map((day) => {
+          const hours = (
+            shop.operating_hours as Record<
+              DayKey,
+              {
+                closed: boolean;
+                open: string;
+                close: string;
+              }
+            >
+          )?.[day];
+
+          return (
+            <li key={day} className="flex justify-between gap-4">
+              <span>{DAY_LABELS[day]}</span>
+
+              <span>{!hours || hours.closed ? "Closed" : `${hours.open}–${hours.close}`}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </details>
+  );
+}
+
+function ShopActions({
+  shop,
+  shopId,
+  directionsHref,
+  track,
+  mobile = false,
+}: {
+  shop: {
+    phone: string | null;
+    viber_number: string | null;
+    facebook_url: string | null;
+  };
+  shopId: string;
+  directionsHref: string;
+  track: ReturnType<typeof useTrackEvent>;
+  mobile?: boolean;
+}) {
+  return (
+    <div className={mobile ? "mt-4 grid grid-cols-2 gap-2" : "mt-6 grid grid-cols-2 gap-2"}>
+      <Button asChild variant="default" className="min-h-11 gap-1.5 rounded-lg">
+        <a
+          href={directionsHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() =>
+            track({
+              eventType: "direction_click",
+              shopId,
+            })
+          }
+        >
+          <Navigation className="h-4 w-4" />
+          Directions
+        </a>
+      </Button>
+
+      <Button
+        asChild
+        variant="outline"
+        className="min-h-11 gap-1.5 rounded-lg"
+        disabled={!shop.phone}
+      >
+        <a
+          href={shop.phone ? `tel:${shop.phone}` : "#"}
+          onClick={() =>
+            shop.phone &&
+            track({
+              eventType: "call_click",
+              shopId,
+            })
+          }
+        >
+          <Phone className="h-4 w-4" />
+          Call
+        </a>
+      </Button>
+
+      <Button
+        asChild
+        variant="outline"
+        className="min-h-11 gap-1.5 rounded-lg"
+        disabled={!shop.viber_number}
+      >
+        <a
+          href={
+            shop.viber_number
+              ? `viber://chat?number=${encodeURIComponent(shop.viber_number.replace(/^0/, "+63"))}`
+              : "#"
+          }
+          onClick={() =>
+            shop.viber_number &&
+            track({
+              eventType: "viber_click",
+              shopId,
+            })
+          }
+        >
+          <MessageCircle className="h-4 w-4" />
+          Viber
+        </a>
+      </Button>
+
+      <Button
+        asChild
+        variant="outline"
+        className="min-h-11 gap-1.5 rounded-lg"
+        disabled={!shop.facebook_url}
+      >
+        <a
+          href={shop.facebook_url ?? "#"}
+          target={shop.facebook_url ? "_blank" : undefined}
+          rel={shop.facebook_url ? "noopener noreferrer" : undefined}
+        >
+          <ExternalLink className="h-4 w-4" />
+          Facebook
+        </a>
+      </Button>
+    </div>
+  );
+}
+
+function InventoryToolbar({
+  inventoryQuery,
+  inventoryCategory,
+  availableCategories,
+  updateInventorySearch,
+  desktop = false,
+}: {
+  inventoryQuery: string;
+  inventoryCategory: string;
+  availableCategories: string[];
+  updateInventorySearch: (patch: Partial<z.infer<typeof shopSearchSchema>>) => void;
+  desktop?: boolean;
+}) {
+  return (
+    <div className={desktop ? "mt-6 flex items-center justify-between gap-4" : "mt-4 space-y-3"}>
+      <div className={desktop ? "w-[220px] shrink-0" : "w-full"}>
+        <Select
+          value={inventoryCategory}
+          onValueChange={(value) =>
+            updateInventorySearch({
+              category: value === "all" ? undefined : value,
+            })
+          }
+        >
+          <SelectTrigger className="h-11 bg-card">
+            <SelectValue placeholder="All categories" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectItem value="all">All categories</SelectItem>
+
+            {availableCategories.map((category) => (
+              <SelectItem key={category} value={category} className="capitalize">
+                {category}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className={desktop ? "w-full max-w-[430px]" : "w-full"}>
+        <SearchBar
+          value={inventoryQuery}
+          onChange={(value) =>
+            updateInventorySearch({
+              q: value ? value : undefined,
+            })
+          }
+          placeholder="Search this shop..."
+        />
+      </div>
+    </div>
+  );
+}
+
+function DesktopPartGrid({
+  parts,
+}: {
+  parts: Array<{
+    id: string;
+    name: string;
+    price: number;
+    photo_urls: string[];
+    quantity: number;
+    low_stock_threshold: number;
+  }>;
+}) {
+  return (
+    <div className="grid grid-cols-3 gap-4 xl:grid-cols-4">
+      {parts.map((part) => (
+        <PartGridCard
+          key={part.id}
+          partId={part.id}
+          name={part.name}
+          price={part.price}
+          photoPath={part.photo_urls[0]}
+          quantity={part.quantity}
+          threshold={part.low_stock_threshold}
+        />
+      ))}
+    </div>
+  );
+}
+
+function DesktopSkeletonGrid() {
+  return (
+    <div className="grid grid-cols-3 gap-4 xl:grid-cols-4">
+      {Array.from({
+        length: 8,
+      }).map((_, index) => (
+        <div key={index} className="aspect-[4/5] animate-pulse rounded-lg bg-muted" />
+      ))}
+    </div>
+  );
+}
+
+function MobileInventory({
+  inventoryQuery,
+  inventoryCategory,
+  availableCategories,
+  updateInventorySearch,
+  filteredParts,
+  hasActiveFilter,
+  isLoading,
+}: {
+  inventoryQuery: string;
+  inventoryCategory: string;
+  availableCategories: string[];
+  updateInventorySearch: (patch: Partial<z.infer<typeof shopSearchSchema>>) => void;
+  filteredParts: Array<{
+    id: string;
+    name: string;
+    price: number;
+    photo_urls: string[];
+    quantity: number;
+    low_stock_threshold: number;
+    category: string;
+  }>;
+  hasActiveFilter: boolean;
+  isLoading: boolean;
+}) {
+  return (
+    <>
+      <div>
+        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+          Shop inventory
+        </p>
+
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <h2 className="section-title">Available parts</h2>
+
+          <span className="text-[11px] font-semibold text-muted-foreground">
+            {filteredParts.length} part
+            {filteredParts.length === 1 ? "" : "s"}
+          </span>
+        </div>
+      </div>
+
+      <InventoryToolbar
+        inventoryQuery={inventoryQuery}
+        inventoryCategory={inventoryCategory}
+        availableCategories={availableCategories}
+        updateInventorySearch={updateInventorySearch}
+      />
+
+      <div className="mt-4">
+        {isLoading ? (
+          <div className="grid grid-cols-2 gap-3">
+            {Array.from({
+              length: 4,
+            }).map((_, index) => (
+              <div key={index} className="aspect-[4/5] animate-pulse rounded-lg bg-muted" />
+            ))}
+          </div>
+        ) : filteredParts.length === 0 ? (
+          <EmptyState
+            title={
+              hasActiveFilter
+                ? "No matching parts found."
+                : "This shop hasn't listed any parts yet."
+            }
+            compact
+          />
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {filteredParts.map((part) => (
+              <PartGridCard
+                key={part.id}
+                partId={part.id}
+                name={part.name}
+                price={part.price}
+                photoPath={part.photo_urls[0]}
+                quantity={part.quantity}
+                threshold={part.low_stock_threshold}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </>
+  );
+}
+
+function computeOpenStatus(hours: OperatingHours | null | undefined) {
   if (!hours) {
     return null;
   }
