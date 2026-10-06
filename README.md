@@ -2,34 +2,46 @@
 
 > Working project name — final product branding is still to be decided.
 
-PartsPH is a motorcycle-parts marketplace designed to help Riders find parts from nearby motorcycle shops while giving Shop Owners tools to publish inventory, manage stock, and understand customer activity.
+PartsPH is a Philippines-focused motorcycle-parts discovery marketplace. It helps Riders find parts from nearby motorcycle shops while giving Shop Owners tools to publish inventory, manage stock, present their shop, and understand customer activity.
 
-The application is built with Lovable, TanStack Start, React, TypeScript, Supabase, and Tailwind CSS.
+PartsPH is a real product under active development. The core application is functional, but the project is **not yet production v1.0**.
 
-## Current Status
+## Project Documentation
 
-PartsPH is currently in active MVP development.
+Before major product, architecture, UI/UX, or release work, read:
 
-Core Rider and Shop Owner workflows are functional, including:
+- [Product Definition](docs/PRODUCT.md)
+- [Product Roadmap](docs/ROADMAP.md)
+- [Production Readiness](docs/PRODUCTION_READINESS.md)
+- [Agent Guide](AGENTS.md)
 
-- Email/password authentication
-- Google authentication on the published Lovable app
-- Rider and Shop Owner roles
-- Shop Owner onboarding
-- Shop profile and location management
-- Parts inventory management
-- Part photo uploads
-- Nearby motorcycle-parts search
-- Map-based shop discovery
-- Rider favorites and saved shops
-- Part and shop detail pages
-- Notifications
-- Rider profile management
-- Account deactivation
-- Shop analytics
-- Demo Premium and featured-listing functionality
+Claude/Opus sessions can also use [CLAUDE.md](CLAUDE.md).
 
-Real payments and final product branding are not yet implemented.
+## Current Product Foundation
+
+Implemented foundations include:
+
+- Email/password authentication.
+- Google authentication on the published Lovable app.
+- Rider and Shop Owner roles.
+- Shop Owner onboarding.
+- Shop profile, location, operating hours, and contact management.
+- Parts inventory management.
+- Part photo uploads.
+- Nearby motorcycle-parts search.
+- Map-based discovery.
+- Rider favorites and saved shops.
+- Part and shop detail pages.
+- Public shop pages.
+- Notifications.
+- Rider profile management.
+- Account deactivation and reactivation.
+- Password recovery/reset.
+- Shop analytics and low-stock alerts.
+- Responsive mobile and desktop application layouts.
+- Demo Premium and Boost concepts.
+
+Real payment processing, production admin/moderation operations, final branding, and other production-readiness work remain on the roadmap.
 
 ## Tech Stack
 
@@ -123,14 +135,14 @@ https://partsph.lovable.app
 
 Riders can:
 
-- Search for motorcycle parts
-- Find nearby shops
-- Browse shop inventories
-- View part and shop details
-- Save parts and shops
-- Receive availability notifications
-- Manage their Rider profile and general location
-- Contact shops through supported actions
+- Search for motorcycle parts.
+- Find nearby shops.
+- Browse shop inventories.
+- View part and shop details.
+- Save parts and shops.
+- Receive notifications.
+- Manage their Rider profile and general location.
+- Contact shops through supported actions.
 
 Internally, the Rider role is stored as:
 
@@ -144,15 +156,17 @@ Changing that internal role identifier requires a deliberate database and applic
 
 Shop Owners can:
 
-- Complete shop onboarding
-- Manage their shop profile
-- Set their shop location
-- Create and manage part listings
-- Upload part photos
-- Manage stock quantities
-- Receive low-stock alerts
-- View shop analytics
-- Use the current demo Premium and featured-listing features
+- Complete shop onboarding.
+- Manage their shop profile.
+- Set their shop location.
+- Create and manage part listings.
+- Upload part photos.
+- Manage stock quantities.
+- Receive low-stock alerts.
+- View shop analytics.
+- Use current demo Premium/Boost features.
+
+Demo paid features must not be treated as production billing.
 
 ## Storage
 
@@ -204,23 +218,24 @@ Existing account roles must not be overwritten during login.
 
 Google signup role selection is finalized after the OAuth session is established.
 
-Account deactivation is implemented as a soft deactivation. User data is not permanently deleted.
+Account deactivation uses a soft-deactivation model and in-app reactivation is implemented. User data is not permanently deleted simply by deactivating an account.
 
-In-app account reactivation has not yet been implemented.
+## Product Direction
 
-## Project Direction
+The project is no longer planned around an "MVP complete" stopping point.
 
-Current priorities before declaring the MVP complete include:
+The target is a supportable production v1.0 with:
 
-1. Developer and repository cleanup
-2. Authentication/session architecture cleanup
-3. Account reactivation
-4. Shop Owner regression testing
-5. Cross-role and end-to-end regression testing
-6. Security and edge-case review
-7. Final product branding
+- finalized product/brand experience,
+- production engineering and observability,
+- security hardening,
+- admin/moderation/verification operations,
+- real monetization or explicitly disabled paid actions,
+- legal/user-facing policy,
+- repeatable QA/release procedures,
+- and real pilot validation.
 
-Real payment processing and production subscription billing are planned for a later stage.
+See `docs/ROADMAP.md` and `docs/PRODUCTION_READINESS.md` for the current plan.
 
 ## Lovable
 
