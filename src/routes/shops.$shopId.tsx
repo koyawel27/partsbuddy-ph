@@ -16,6 +16,7 @@ import { SignedImage } from "@/components/customer/SignedImage";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePublicShop, usePublicShopParts } from "@/hooks/useCustomerShop";
+import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
 import { DAY_LABELS, DAYS, formatPeso, type DayKey } from "@/lib/validation";
 
 export const Route = createFileRoute("/shops/$shopId")({
@@ -117,7 +118,7 @@ function PublicShopPage() {
               <div className="flex items-center gap-2">
                 <h1 className="text-xl font-extrabold leading-tight">{shop.name}</h1>
 
-                {shop.is_verified && (
+                {SHOW_VERIFIED_BADGE && shop.is_verified && (
                   <CheckCircle2 className="h-4 w-4 shrink-0" aria-label="Verified shop" />
                 )}
               </div>
@@ -232,7 +233,7 @@ function PublicShopPage() {
                       {shop.name}
                     </h1>
 
-                    {shop.is_verified && (
+                    {SHOW_VERIFIED_BADGE && shop.is_verified && (
                       <CheckCircle2
                         className="h-5 w-5 shrink-0 text-primary"
                         aria-label="Verified shop"

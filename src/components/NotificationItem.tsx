@@ -7,15 +7,15 @@ import { useMarkNotification } from "@/hooks/useNotifications";
 function iconFor(type: NotificationType) {
   switch (type) {
     case "low_stock":
-      return { Icon: Bell, className: "bg-warning-soft text-warning", label: "Low stock" };
+      return { Icon: Bell, className: "text-warning", label: "Low stock" };
     case "new_stock":
-      return { Icon: Box, className: "bg-success-soft text-success", label: "New stock" };
+      return { Icon: Box, className: "text-success", label: "New stock" };
     case "subscription":
-      return { Icon: Crown, className: "bg-accent-soft text-accent", label: "Subscription" };
+      return { Icon: Crown, className: "text-muted-foreground", label: "Subscription" };
     case "promotion":
-      return { Icon: Tag, className: "bg-primary-soft text-primary", label: "Promotion" };
+      return { Icon: Tag, className: "text-primary", label: "Promotion" };
     default:
-      return { Icon: Info, className: "bg-muted text-muted-foreground", label: "System" };
+      return { Icon: Info, className: "text-muted-foreground", label: "System" };
   }
 }
 
@@ -67,16 +67,22 @@ export function NotificationItem({
       className={cn(
         "flex w-full min-h-[68px] items-start gap-3 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        customerStyle ? "border-b border-border py-3.5" : "rounded-2xl border p-3.5",
+        customerStyle ? "border-b border-border py-3.5" : "rounded-card p-3.5",
         customerStyle
-          ? (n.is_read ? "bg-card hover:bg-surface-muted/40" : "bg-primary-soft/45 hover:bg-primary-soft/65")
-          : (n.is_read ? "border-border bg-card hover:bg-secondary/50" : "border-primary/25 bg-primary-soft hover:bg-primary-soft/80"),
+          ? n.is_read
+            ? "bg-card hover:bg-surface-muted/40"
+            : "bg-primary-soft/45 hover:bg-primary-soft/65"
+          : n.is_read
+            ? "bg-card shadow-rest hover:bg-hover"
+            : "bg-primary-soft hover:bg-primary-soft-hover",
       )}
     >
-      <span className={cn("grid h-10 w-10 shrink-0 place-items-center rounded-xl", className)} aria-hidden>
-        <Icon className="h-4.5 w-4.5" />
+      <span className={cn("grid h-6 w-6 shrink-0 place-items-center", className)} aria-hidden>
+        <Icon className="h-5 w-5" />
       </span>
-      <span className="sr-only">{label}. {n.is_read ? "Read" : "Unread"}.</span>
+      <span className="sr-only">
+        {label}. {n.is_read ? "Read" : "Unread"}.
+      </span>
       <div className="min-w-0 flex-1">
         <p
           className={cn(
@@ -86,7 +92,9 @@ export function NotificationItem({
         >
           {n.title}
         </p>
-        <p className="mt-1 break-words text-[13px] leading-relaxed text-muted-foreground">{n.body}</p>
+        <p className="mt-1 break-words text-[13px] leading-relaxed text-muted-foreground">
+          {n.body}
+        </p>
         <p className="mt-1.5 text-[12px] text-muted-foreground">{timeAgo(n.created_at)}</p>
       </div>
       {!n.is_read && (

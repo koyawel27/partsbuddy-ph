@@ -8,6 +8,7 @@ import { SignedImage } from "@/components/customer/SignedImage";
 import { Button } from "@/components/ui/button";
 import { useFavorites, useToggleFavorite, type FavoriteShop } from "@/hooks/useFavorites";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
 
 export const Route = createFileRoute("/_authenticated/customer/favorites")({
   head: () => ({
@@ -253,7 +254,7 @@ function SavedShopCard({
             {favorite.shops.name}
           </h3>
 
-          {favorite.shops.is_verified && (
+          {SHOW_VERIFIED_BADGE && favorite.shops.is_verified && (
             <>
               <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
               <span className="sr-only">Verified shop</span>

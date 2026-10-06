@@ -1,6 +1,11 @@
 import type { ReactNode } from "react";
 import { PackageOpen } from "lucide-react";
+import { cn } from "@/lib/utils";
 
+/**
+ * Empty states sit on a resting card (no outline). The icon is a plain petrol glyph,
+ * never placed inside a tinted square.
+ */
 export function EmptyState({
   icon,
   title,
@@ -16,31 +21,36 @@ export function EmptyState({
 }) {
   return (
     <div
-      className={`flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-card text-center ${
-        compact ? "px-4 py-6" : "px-5 py-8 sm:px-6 sm:py-10"
-      }`}
+      className={cn(
+        "flex flex-col items-center justify-center rounded-card bg-card text-center shadow-rest",
+        compact ? "px-4 py-6" : "px-5 py-8 sm:px-6 sm:py-10",
+      )}
     >
       <div
-        className={`grid place-items-center rounded-2xl bg-primary-soft text-primary ${
-          compact ? "h-10 w-10" : "h-12 w-12"
-        }`}
+        className={cn(
+          "grid place-items-center text-primary [&_svg]:shrink-0",
+          compact ? "[&_svg]:h-6 [&_svg]:w-6" : "[&_svg]:h-7 [&_svg]:w-7",
+        )}
+        aria-hidden
       >
-        {icon ?? <PackageOpen className={compact ? "h-5 w-5" : "h-6 w-6"} />}
+        {icon ?? <PackageOpen />}
       </div>
 
       <h3
-        className={`font-bold tracking-tight text-foreground ${
-          compact ? "mt-3 text-sm" : "mt-4 text-[16px]"
-        }`}
+        className={cn(
+          "font-title tracking-tight text-foreground",
+          compact ? "mt-2.5 text-sm" : "mt-3 text-[16px]",
+        )}
       >
         {title}
       </h3>
 
       {description && (
         <p
-          className={`max-w-sm leading-relaxed text-muted-foreground ${
-            compact ? "mt-1 text-xs" : "mt-1.5 text-[13px]"
-          }`}
+          className={cn(
+            "max-w-sm leading-relaxed text-muted-foreground",
+            compact ? "mt-1 text-xs" : "mt-1.5 text-[13px]",
+          )}
         >
           {description}
         </p>

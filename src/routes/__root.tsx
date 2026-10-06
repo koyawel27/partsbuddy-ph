@@ -156,7 +156,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         name: "theme-color",
-        content: "#1565C0",
+        content: "#0E5266",
       },
       {
         name: "apple-mobile-web-app-capable",
@@ -209,8 +209,18 @@ export const Route = createRootRouteWithContext<{
         href: "/icon-512.png",
       },
       {
+        rel: "preconnect",
+        href: "https://fonts.googleapis.com",
+      },
+      {
+        rel: "preconnect",
+        href: "https://fonts.gstatic.com",
+        crossOrigin: "anonymous",
+      },
+      {
+        // Variable weight range: the type scale uses 650 for titles.
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400..700&display=swap",
       },
       {
         rel: "icon",

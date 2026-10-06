@@ -47,6 +47,8 @@ Remaining Phase 0 cleanup:
 
 ### 1.1 Independent UI/UX audit
 
+**Status: DONE** (2026-10-06). The page-by-page audit is complete. Its findings and the resulting implementation plan are in `docs/design/IMPLEMENTATION_PLAN.md`; backend-dependent findings (E1–E8) are tracked in its §9 and §16.
+
 Run a page-by-page mobile and desktop audit with a capable independent reviewer such as Claude Opus.
 
 Audit:
@@ -68,6 +70,8 @@ The audit must preserve working functionality and must not invent unsupported fe
 
 ### 1.2 Accessibility pass
 
+**Status: PLANNED.** The design-system tokens are contrast-checked (`docs/DESIGN_SYSTEM.md`). The full pass is Phase 6 of `docs/design/IMPLEMENTATION_PLAN.md`.
+
 Target a practical WCAG 2.2 AA baseline where applicable:
 
 - keyboard navigation,
@@ -82,6 +86,14 @@ Target a practical WCAG 2.2 AA baseline where applicable:
 - and screen-reader sanity checks.
 
 ### 1.3 Final brand system
+
+**Status: IN PROGRESS.** The visual identity "Petrol, refined" was approved on 2026-10-06:
+
+- design reference: `docs/design/final-direction.html`;
+- tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`;
+- sequence and decisions: `docs/design/IMPLEMENTATION_PLAN.md`.
+
+Foundations (design-plan Phases 0–1) come first; screen phases follow after review. The product name, logo and app icons are still undecided.
 
 Decide and apply:
 
@@ -204,6 +216,8 @@ Build an actual admin/operator surface for production needs, including appropria
 Admin power must be explicit and auditable.
 
 ### 3.3 Shop verification
+
+**Status:** the Verified badge is hidden in the UI until this policy exists (`SHOW_VERIFIED_BADGE` in `src/lib/trust.ts`, decided 2026-10-06). The `shops.is_verified` column is unchanged.
 
 Define a real verification policy:
 

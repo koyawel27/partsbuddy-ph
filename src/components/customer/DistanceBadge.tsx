@@ -1,28 +1,40 @@
-import { AlertTriangle, CheckCircle2, MapPin, MapPinOff, XCircle } from "lucide-react";
+import { MapPin, MapPinOff } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { StatusText } from "@/components/system/StatusText";
 
-export function DistanceBadge({ km, className }: { km: number | null | undefined; className?: string }) {
+/**
+ * Distance is plain text with a pin, not a pill (docs/DESIGN_SYSTEM.md "Answer line").
+ * A missing value can mean the Rider's location or the shop's is unknown, so the
+ * wording does not blame either side.
+ */
+export function DistanceBadge({
+  km,
+  className,
+}: {
+  km: number | null | undefined;
+  className?: string;
+}) {
   if (km == null) {
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-full bg-surface-muted px-2 py-1 text-[11px] font-medium text-muted-foreground",
+          "inline-flex items-center gap-1 text-[12px] font-medium text-muted-foreground",
           className,
         )}
       >
-        <MapPinOff className="h-3 w-3 shrink-0" />
-        Shop location not confirmed
+        <MapPinOff className="h-3.5 w-3.5 shrink-0" aria-hidden />
+        Distance unavailable
       </span>
     );
   }
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-1 text-[11px] font-semibold text-primary",
+        "inline-flex items-center gap-1 text-[12px] font-semibold tabular-nums text-foreground",
         className,
       )}
     >
-      <MapPin className="h-3 w-3 shrink-0" />
+      <MapPin className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
       {formatDistance(km)}
     </span>
   );
@@ -40,7 +52,7 @@ export function formatDistance(km: number) {
 }
 
 /**
- * Stock state is communicated with an icon + label, never colour alone.
+ * Stock state is a dot plus a word, never colour alone.
  */
 export function StockBadge({
   quantity,
@@ -51,28 +63,23 @@ export function StockBadge({
   threshold?: number;
   className?: string;
 }) {
-  const base =
-    "inline-flex items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold whitespace-nowrap";
   if (quantity <= 0) {
     return (
-      <span className={cn(base, "bg-destructive-soft text-destructive", className)}>
-        <XCircle className="h-3 w-3 shrink-0" />
+      <StatusText tone="bad" className={className}>
         Out of stock
-      </span>
+      </StatusText>
     );
   }
   if (quantity <= threshold) {
     return (
-      <span className={cn(base, "bg-warning-soft text-warning", className)}>
-        <AlertTriangle className="h-3 w-3 shrink-0" />
+      <StatusText tone="warn" className={className}>
         Low stock
-      </span>
+      </StatusText>
     );
   }
   return (
-    <span className={cn(base, "bg-success-soft text-success", className)}>
-      <CheckCircle2 className="h-3 w-3 shrink-0" />
+    <StatusText tone="ok" className={className}>
       In stock
-    </span>
+    </StatusText>
   );
 }

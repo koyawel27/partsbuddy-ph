@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CheckCircle2, Store } from "lucide-react";
 import { SignedImage } from "./SignedImage";
 import { DistanceBadge } from "./DistanceBadge";
+import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
 
 type Props = {
   shopId: string;
@@ -13,7 +14,16 @@ type Props = {
   variant?: "row" | "tile";
 };
 
-export function ShopCard({ shopId, name, logoUrl, distanceKm, partCount, isVerified, variant = "tile" }: Props) {
+export function ShopCard({
+  shopId,
+  name,
+  logoUrl,
+  distanceKm,
+  partCount,
+  isVerified,
+  variant = "tile",
+}: Props) {
+  const showVerified = SHOW_VERIFIED_BADGE && isVerified;
   if (variant === "row") {
     return (
       <Link
@@ -23,7 +33,12 @@ export function ShopCard({ shopId, name, logoUrl, distanceKm, partCount, isVerif
       >
         <div className="grid h-[52px] w-[52px] shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-card p-1">
           {logoUrl ? (
-            <SignedImage bucket="shop-logos" path={logoUrl} alt={name} className="h-full w-full rounded-lg object-contain" />
+            <SignedImage
+              bucket="shop-logos"
+              path={logoUrl}
+              alt={name}
+              className="h-full w-full rounded-lg object-contain"
+            />
           ) : (
             <div className="grid h-full w-full place-items-center rounded-lg bg-primary-soft text-primary">
               <Store className="h-5 w-5" />
@@ -33,7 +48,7 @@ export function ShopCard({ shopId, name, logoUrl, distanceKm, partCount, isVerif
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-1.5">
             <p className="line-clamp-2 text-[14px] font-bold leading-snug">{name}</p>
-            {isVerified && (
+            {showVerified && (
               <>
                 <CheckCircle2 aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                 <span className="sr-only">Verified shop</span>
@@ -62,14 +77,19 @@ export function ShopCard({ shopId, name, logoUrl, distanceKm, partCount, isVerif
       <div className="flex items-start justify-between gap-2">
         <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl border border-border bg-card p-1">
           {logoUrl ? (
-            <SignedImage bucket="shop-logos" path={logoUrl} alt={name} className="h-full w-full rounded-lg object-contain" />
+            <SignedImage
+              bucket="shop-logos"
+              path={logoUrl}
+              alt={name}
+              className="h-full w-full rounded-lg object-contain"
+            />
           ) : (
             <div className="grid h-full w-full place-items-center rounded-lg bg-primary-soft text-primary">
               <Store className="h-5 w-5" />
             </div>
           )}
         </div>
-        {isVerified && (
+        {showVerified && (
           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-primary">
             <CheckCircle2 aria-hidden className="h-3.5 w-3.5" />
             Verified
@@ -78,7 +98,9 @@ export function ShopCard({ shopId, name, logoUrl, distanceKm, partCount, isVerif
       </div>
 
       <div className="mt-3 min-w-0">
-        <p className="line-clamp-2 min-h-[35px] text-[14px] font-extrabold leading-[1.25]">{name}</p>
+        <p className="line-clamp-2 min-h-[35px] text-[14px] font-extrabold leading-[1.25]">
+          {name}
+        </p>
         <div className="mt-2">
           <DistanceBadge km={distanceKm} className="max-w-full" />
         </div>

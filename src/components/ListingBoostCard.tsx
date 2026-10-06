@@ -27,11 +27,11 @@ export function ListingBoostCard({
     : null;
 
   return (
-    <section className="rounded-2xl border border-accent/30 bg-accent-soft/40 px-3 py-3 sm:px-4 sm:py-3.5">
+    <section className="rounded-card bg-surface-muted px-3 py-3 sm:px-4 sm:py-3.5">
       <div className="sm:flex sm:items-center sm:justify-between sm:gap-4">
         <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-accent/15 text-accent sm:h-9 sm:w-9">
-            <Star className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
+          <div className="grid h-8 w-8 shrink-0 place-items-center text-muted-foreground sm:h-9 sm:w-9">
+            <Star className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden />
           </div>
 
           <div className="min-w-0">
@@ -66,6 +66,7 @@ export function ListingBoostCard({
             <Button
               type="button"
               size="sm"
+              variant="secondary"
               disabled={boost.isPending}
               onClick={async () => {
                 try {

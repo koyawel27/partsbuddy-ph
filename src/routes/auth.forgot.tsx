@@ -197,7 +197,7 @@ function MobileHeader() {
       </Link>
 
       <div className="mt-6 flex items-center gap-2.5">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-accent-foreground">
+        <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
           <Store className="h-5 w-5" />
         </span>
 
@@ -242,7 +242,7 @@ function DesktopBrandPanel() {
 
         <div className="my-auto max-w-[500px] py-12">
           <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent text-accent-foreground shadow-sm">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-foreground/15 text-primary-foreground">
               <Store className="h-6 w-6" />
             </span>
 

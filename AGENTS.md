@@ -20,6 +20,7 @@ Read these files before architecture changes, audits, redesigns, or roadmap deci
 1. `docs/PRODUCT.md`
 2. `docs/ROADMAP.md`
 3. `docs/PRODUCTION_READINESS.md`
+4. `docs/DESIGN_SYSTEM.md` (before any UI work)
 
 Claude/Opus sessions should also read `CLAUDE.md`.
 

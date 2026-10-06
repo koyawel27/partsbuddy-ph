@@ -336,7 +336,7 @@ function Dashboard() {
               }
               description="Premium removes the listing cap and gives your parts priority in Rider search."
               action={
-                <Button asChild size="sm" variant="accent">
+                <Button asChild size="sm" variant="secondary">
                   <Link to="/pricing">See Premium</Link>
                 </Button>
               }

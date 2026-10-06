@@ -2,14 +2,12 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/** A resting card: no outline, separated from the background by tone and elevation. */
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn(
-        "rounded-2xl border border-border bg-card text-card-foreground shadow-[var(--shadow-card)]",
-        className,
-      )}
+      className={cn("rounded-card bg-card text-card-foreground shadow-rest", className)}
       {...props}
     />
   ),

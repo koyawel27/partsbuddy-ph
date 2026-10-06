@@ -6,6 +6,7 @@ Before planning, auditing, redesigning, or editing PartsPH, read:
 2. `docs/PRODUCT.md`
 3. `docs/ROADMAP.md`
 4. `docs/PRODUCTION_READINESS.md`
+5. `docs/DESIGN_SYSTEM.md` (before any UI work)
 
 PartsPH is a real product under active development. It is **not** a capstone and should not be evaluated as a throwaway MVP.
 

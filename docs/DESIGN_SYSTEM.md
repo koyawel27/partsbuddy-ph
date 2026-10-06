@@ -1,0 +1,448 @@
+# PartsPH Design System
+
+> **Status:** Approved 2026-10-06 ("Petrol, refined").
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces). Screens migrate in Phases 2–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
+> **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
+
+## 1. Principles
+
+1. **Answer the Rider's question first.** "Who near me has this part?" After name and price, stock and distance are the most prominent facts (§13).
+2. **Tone, not lines.** Surfaces separate by background tone and elevation. Lines exist only where they carry structure (§9).
+3. **One brand colour.** Petrol marks the primary action, focus and the current location. Nothing competes with it. Featured and Premium are deliberately neutral.
+4. **State is never colour alone.** Every status has a word, and an icon where space allows.
+5. **Touch first.** Every surface uses touch density. Only the Owner desktop (1024px and up) opts into compact density.
+6. **Promise only what the backend can back.** Freshness, stock confirmation, Verified and "Nearest in stock" stay hidden until the data supports them (§17).
+
+## 2. Colour
+
+Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-primary`, `border-primary` and so on.
+
+### Surfaces and text
+
+| Token                                       | Value     | Use                                                                           |
+| ------------------------------------------- | --------- | ----------------------------------------------------------------------------- |
+| `--background`                              | `#EDF2F4` | Page ground. One step deeper than white, so borderless cards separate by tone |
+| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                         |
+| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons           |
+| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                 |
+| `--hover`                                   | `#F5F8F9` | Row and card hover                                                            |
+| `--selected`                                | `#E9F2F5` | Selected table row                                                            |
+| `--foreground`                              | `#102229` | Ink: primary text                                                             |
+| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                       |
+| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                |
+
+### Lines
+
+| Token                       | Value     | Use                                                             |
+| --------------------------- | --------- | --------------------------------------------------------------- |
+| `--border`                  | `#E3E9EC` | Hairline: row separators only. Also the default `border` colour |
+| `--rule`                    | `#D3DCE0` | Pinned table-header rule                                        |
+| `--input`, `--input-border` | `#768893` | Input boundary, the one control that keeps a visible edge       |
+
+### Brand
+
+| Token                              | Value                 | Use                                                                                                                      |
+| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `--primary`                        | `#0E5266`             | Petrol: primary action, links, focus, current state                                                                      |
+| `--primary-hover`                  | `#0A4252`             | Petrol deep: hover and pressed                                                                                           |
+| `--primary-soft`                   | `#DFECF1`             | Soft petrol: secondary buttons, info notices, unread items                                                               |
+| `--primary-soft-hover`             | `#D2E4EB`             | Hover on soft petrol                                                                                                     |
+| `--primary-foreground`             | `#FFFFFF`             | Text on petrol                                                                                                           |
+| `--ring`                           | `#0E5266`             | Focus rings and outlines                                                                                                 |
+| `--accent` / `--accent-foreground` | `#E5EDF0` / `#102229` | **Neutral** keyboard/hover highlight in menus and selects (the shadcn convention). Not a brand accent. Copper is retired |
+
+### Status
+
+| Token           | Value     | Soft fill                      | Use                          |
+| --------------- | --------- | ------------------------------ | ---------------------------- |
+| `--success`     | `#17774B` | `--success-soft` `#E5F3EA`     | In stock, saved, done        |
+| `--warning`     | `#9C5400` | `--warning-soft` `#FDF0D8`     | Low stock, needs attention   |
+| `--destructive` | `#B3261E` | `--destructive-soft` `#FBE9E9` | Out of stock, errors, delete |
+
+The `*-foreground` partner of each is white, for solid fills.
+
+### Charts
+
+| Token       | Value     | Use                                   |
+| ----------- | --------- | ------------------------------------- |
+| `--chart-1` | `#3096CB` | First series                          |
+| `--chart-2` | `#5A43A4` | Second series                         |
+| `--chart-3` | `#C04D6E` | Third series                          |
+| `--chart-4` | `#6B7C85` | Neutral: "Other"                      |
+| `--chart-5` | `#A7B4BA` | Neutral: comparison or baseline lines |
+
+Assign 1–3 in this fixed order; never cycle them. A fourth or later series folds into "Other". Every chart with two or more series keeps a legend.
+
+The three categorical slots were validated with a colour-vision-deficiency checker:
+
+- worst pair under colour-blind simulation: ΔE 14.0 (all pairs);
+- worst pair under normal vision: ΔE 21.8;
+- each slot is at least 3:1 on white.
+
+Petrol is not a chart colour: it fails the categorical lightness band and merges with blue under colour-blind simulation.
+
+### Contrast
+
+All values are WCAG 2.x ratios of the implemented tokens.
+
+| Pair                                                   | Ratio              | Requirement    |
+| ------------------------------------------------------ | ------------------ | -------------- |
+| Ink on white / background                              | 16.37 / 14.51      | 4.5            |
+| Secondary text on white / background / tint            | 7.42 / 6.58 / 6.26 | 4.5            |
+| Tertiary text on white / background / tint             | 5.45 / 4.83 / 4.60 | 4.5            |
+| Petrol on white / background / soft petrol             | 8.69 / 7.70 / 7.20 | 4.5            |
+| White on petrol                                        | 8.69               | 4.5            |
+| Success / warning / destructive on white               | 5.56 / 5.70 / 6.54 | 4.5            |
+| Success / warning / destructive on their soft fills    | 4.86 / 5.06 / 5.58 | 4.5            |
+| Secondary text on each soft fill (notice descriptions) | 6.15–6.59          | 4.5            |
+| Input boundary on white / background / tint            | 3.68 / 3.26 / 3.10 | 3.0 (non-text) |
+| Focus ring on white / background                       | 8.69 / 7.70        | 3.0 (non-text) |
+| Chart 1 / 2 / 3 on white                               | 3.31 / 7.57 / 4.64 | 3.0 (non-text) |
+
+**Restrictions:**
+
+- **Tertiary text never sits on the nav-highlight fill** (`--sidebar-accent` `#D9E8EE`): it reaches only 4.34:1. Use secondary text (5.91:1) or petrol there.
+- **Tertiary text on soft petrol is the floor** (4.52:1). Don't put it on anything darker.
+
+**Surface separation is tonal by design.** Card on background is 1.13:1 and the hairline on white is 1.23:1. Neither is meant to carry meaning. Cards rely on elevation (§4); interactive cards are identified by their content.
+
+## 3. Radius
+
+| Class             | Value                      | Use                                                         |
+| ----------------- | -------------------------- | ----------------------------------------------------------- |
+| `rounded-tag`     | 6px                        | Tags, flags, menu and select items                          |
+| `rounded-control` | 10px                       | Thumbnails, photo tiles, compact controls, segmented tracks |
+| `rounded-touch`   | 12px                       | Touch steppers, popovers, menus, toasts                     |
+| `rounded-card`    | 16px                       | Cards, panels, notices, empty states                        |
+| `rounded-sheet`   | 20px                       | Dialogs, sheets, drawers, the photo panel, the contact bar  |
+| `rounded-field`   | 12px, or 10px when compact | Buttons, inputs, select triggers (density-aware)            |
+| `rounded-full`    | —                          | Avatars, dots, pills where the reference uses them          |
+
+The legacy scale, `rounded-sm` to `rounded-4xl`, is unchanged so unmigrated screens don't shift. It derives from `--radius: 16px`, giving 12/14/16/20/24/28/32. Don't use it in new code.
+
+## 4. Elevation
+
+Shadows are tinted with petrol ink, `rgb(16 34 41)`.
+
+| Class           | Use                                                                 |
+| --------------- | ------------------------------------------------------------------- |
+| `shadow-rest`   | Resting cards (`Card`, `surface-card`, `EmptyState`, `GroupedList`) |
+| `shadow-raised` | Hover lift, floating search bar, switch thumb                       |
+| `shadow-sheet`  | Dialogs, sheets, drawers, popovers, menus, select lists, toasts     |
+| `shadow-bar`    | Bottom bars, which cast upwards                                     |
+| `shadow-side`   | Docked side sheet (Owner desktop editor)                            |
+
+**Rules:**
+
+- **Photos never carry a shadow.** The card they sit on does.
+- **Legacy names still resolve during migration.**
+  - `shadow-[var(--shadow-card)]` → rest;
+  - `shadow-[var(--shadow-overlay)]` → sheet;
+  - `shadow-[var(--shadow-raised)]` → raised.
+  - New code uses the classes above.
+
+## 5. Typography
+
+**Inter, variable 400–700,** loaded from Google Fonts with preconnect (`src/routes/__root.tsx`).
+
+**Weights:**
+
+- 400 for body;
+- 600 for names, labels and buttons;
+- 650 for titles (`font-title`);
+- 700 for prices and strong emphasis.
+
+`font-extrabold` and `font-black` resolve to 700. They are legacy; don't use them in new code.
+
+| Class              | Size / line-height / weight | Use                                       |
+| ------------------ | --------------------------- | ----------------------------------------- |
+| `text-title`       | 24 / 1.2 / 650, −0.015em    | Page and section titles (`page-title`)    |
+| `text-title-dense` | 22 / 1.2 / 650              | Owner desktop titles                      |
+| `text-price-lg`    | 30 / 1.1 / 700              | Price on the part page                    |
+| `text-price`       | 16 / 1.3 / 700              | Price in lists and cards                  |
+| `text-name`        | 15 / 1.3 / 600              | Part and shop names                       |
+| `text-name-dense`  | 14 / 1.3 / 600              | Names in the Owner desktop table          |
+| `text-body`        | 15 / 1.5                    | Body copy                                 |
+| `text-meta`        | 13 / 1.4                    | Meta lines, the answer line               |
+| `text-meta-dense`  | 12.5 / 1.35                 | Dense meta                                |
+| `text-label`       | 12 / 1.35 / 600             | Form labels, table headers. Sentence case |
+| `text-field`       | 16 / 1.5                    | Every text input, at both densities       |
+
+**Rules:**
+
+- **Numbers that get compared use `tabular-nums`:** prices, quantities, distances, counts.
+- **Inputs are always 16px.** This prevents iOS and iPadOS focus zoom. `Input` and `Textarea` apply `text-field` after any `className`, so a smaller size passed in is ignored on purpose. The `Select` trigger defaults to `text-field` but can be overridden: it is a button, so it does not trigger focus zoom.
+
+## 6. Density
+
+Touch density is the default. Compact density applies only where an ancestor sets `data-density="compact"`, and only at 1024px and wider. Below that width it falls back to touch automatically.
+
+| Token                 | Touch | Compact | Consumers                                          |
+| --------------------- | ----- | ------- | -------------------------------------------------- |
+| `--control-height`    | 46px  | 40px    | `Button` default/`icon`, `Input`, `Select` trigger |
+| `--control-height-lg` | 50px  | 44px    | `Button size="lg"` (contact bar)                   |
+| `--control-height-sm` | 40px  | 36px    | `Button size="sm"`                                 |
+| `--control-height-xs` | 36px  | 32px    | `Button size="xs"`/`iconSm`                        |
+| `--control-radius`    | 12px  | 10px    | `rounded-field`                                    |
+
+Text size does not change with density. The Owner desktop shell sets the attribute in Phase 5; nothing sets it yet.
+
+## 7. Motion
+
+| Token              | Value                        | Use                                               |
+| ------------------ | ---------------------------- | ------------------------------------------------- |
+| `--duration-quick` | 120ms                        | Owner desktop interactions, control state changes |
+| `--duration-base`  | 200ms                        | Rider interactions, dialogs                       |
+| `--duration-sheet` | 260ms                        | Sheets and drawers                                |
+| `ease-standard`    | `cubic-bezier(0.2, 0, 0, 1)` | Everything                                        |
+
+Use them as `duration-(--duration-quick) ease-standard`.
+
+**Reduced motion** (`prefers-reduced-motion: reduce`):
+
+- **A global rule in `src/styles.css` makes animations and transitions effectively instant,** so slides become cuts and nothing loops. Spinners (`animate-spin`) are exempt so progress stays visible.
+- **Decorative motion is opt-in.** The skeleton pulse and the button press scale are written as `motion-safe:`.
+- **Confetti is skipped entirely** (`disableForReducedMotion`), because the CSS rule cannot reach a canvas.
+
+## 8. Icons
+
+- **The icon set is `lucide-react`.** A global `.lucide { stroke-width: 1.75 }` sets the weight.
+  - To change one icon's weight, use a `stroke-[…]` class, which wins.
+  - Don't use the `strokeWidth` prop: it renders as an SVG presentation attribute, and the global rule overrides it.
+- **Icons are plain glyphs.** Never place an icon inside a tinted square or chip.
+- **Sizes:**
+  - 16px inside buttons (automatic);
+  - 18–20px in rows and navigation;
+  - 24px for category icons.
+- **Category icons:** `CategoryIcon` (`src/components/system/`) holds the nine categories from `src/lib/validation.ts` plus the Rider mark (`scooter`). They carry the `lucide` class, so they share the stroke.
+- **Accessibility:** decorative icons are `aria-hidden`. Icon-only buttons need an `aria-label`.
+- **Navigation:** the active tab icon uses a heavier 2.25 stroke. It arrives with the shells in Phases 2, 4 and 5.
+
+## 9. Lines and borders
+
+Lines are structural, never decorative.
+
+**Lines that are allowed:**
+
+- **Input boundaries** (`border-input`, at least 3:1).
+- **Hairline row separators** (`border-border`) in grouped lists and tables. They start where the row's text starts, not at the card edge (`GroupedListItem inset`).
+- **The pinned table-header rule** (`--rule`).
+
+**Lines that are not used:**
+
+- No outlines on cards, buttons, tags, notices, empty states, dialogs, sheets, menus or toasts.
+- No vertical lines and no boxed cells in tables.
+- Never use a border to show selection or state (§11).
+
+## 10. Status
+
+- **`StatusText`** (`src/components/system/StatusText.tsx`) is a dot plus a word, in tones `ok`, `warn`, `bad` and `neutral`. The word carries the meaning.
+- **`StockBadge`** (`src/components/customer/DistanceBadge.tsx`) uses it with the wording **In stock**, **Low stock** and **Out of stock**. Low means `quantity <= threshold`; the default threshold is 5.
+- **`Notice`** tones are `info`, `success`, `warning` and `error`. Each sits on its soft fill with an icon and a title, and has no border.
+- **`Badge`** has the status variants `success`, `warning` and `destructive`: soft fill, coloured text.
+
+## 11. Selected states
+
+A selected state always has a cue stronger than a pale fill.
+
+| Element                                    | Selected / current treatment                                                      |
+| ------------------------------------------ | --------------------------------------------------------------------------------- |
+| Segmented tabs (`TabsList` default)        | Petrol-filled segment, white semibold text, resting shadow, on a tint track       |
+| Page tabs (`TabsList variant="underline"`) | 2px petrol underline, semibold ink text                                           |
+| Table row                                  | `bg-selected` (via `data-state="selected"`)                                       |
+| Select item                                | Semibold text plus a petrol check; the keyboard highlight is the neutral `accent` |
+| Menu item                                  | Neutral `accent` highlight                                                        |
+| Switch / radio                             | Petrol fill or petrol ring with a petrol dot                                      |
+| Navigation item                            | Soft petrol pill, petrol text, heavier icon (shells, Phases 2/4/5)                |
+| Filter chip                                | Petrol fill, white text (Phase 2)                                                 |
+
+## 12. Components
+
+### Primitives (`src/components/ui/`)
+
+| Component                 | Treatment and API                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Button`                  | **Variants:**<br>• `default` (petrol);<br>• `secondary` (soft petrol);<br>• `subtle` (tint, e.g. Cancel);<br>• `ghost`;<br>• `destructive`;<br>• `destructiveGhost`;<br>• `link`.<br>**Sizes:** `default`, `sm`, `xs`, `lg`, `icon`, `iconSm`, all driven by the density tokens.<br>**Shape and behaviour:** radius `rounded-field`; no outlines; press scale only under `motion-safe`.<br>**Retired:** `accent` is removed; `outline` is a deprecated alias of `secondary` (§19) |
+| `Input`, `Textarea`       | **Shape:** white field with a `border-input` edge, `rounded-field`, height `--control-height`.<br>**Text:** always 16px.<br>**Focus:** petrol border plus a soft 3px petrol ring.<br>**Invalid:** `aria-invalid` turns the border destructive.<br>**Disabled:** tint fill                                                                                                                                                                                                         |
+| `Select`                  | **Trigger:** matches `Input`.<br>**List:** borderless, `shadow-sheet`, `rounded-touch`.<br>**Items:** at least 40px tall, `rounded-tag`; the checked item is semibold with a petrol check                                                                                                                                                                                                                                                                                         |
+| `Card`                    | `rounded-card bg-card shadow-rest`, no border                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `Badge` (our **Tag**)     | **Shape:** `rounded-tag`, 12px semibold, no border or shadow.<br>**Variants:** `default` (petrol), `secondary` (tint), `brand` (soft petrol), `success`, `warning`, `destructive`; `outline` is deprecated                                                                                                                                                                                                                                                                        |
+| `Tabs`                    | `TabsList variant="segmented"` (default) or `"underline"`; triggers inherit the variant (§11)                                                                                                                                                                                                                                                                                                                                                                                     |
+| `Dialog`, `AlertDialog`   | **Shape:** `rounded-sheet`, `shadow-sheet`, no border, 16px side margin on phones.<br>**Overlay:** ink at 40%.<br>**Text:** titles use `font-title`.<br>**Actions:** `AlertDialogAction variant="destructive"` for destructive confirms; `AlertDialogCancel` is `subtle`                                                                                                                                                                                                          |
+| `Drawer` (vaul), `Sheet`  | **Shape:** `shadow-sheet`, no border. The drawer is `rounded-t-sheet`. Top and bottom sheets round their inner edge; side sheets stay square.<br>**Motion:** sheet duration and standard easing.<br>**Drawer handle:** `bg-rule`                                                                                                                                                                                                                                                  |
+| `Popover`, `DropdownMenu` | `rounded-touch`, `shadow-sheet`, no border; items `rounded-tag` with a neutral highlight; labels use `text-label`                                                                                                                                                                                                                                                                                                                                                                 |
+| Toasts (`sonner`)         | `rounded-touch`, `shadow-sheet`, no border. The offsets above the new bottom bars are set when the shells change (Phase 2/4)                                                                                                                                                                                                                                                                                                                                                      |
+| `Switch`                  | 40×24 track (tint with an `input` edge when off, petrol when on) and a white thumb. The hit area extends to 44px                                                                                                                                                                                                                                                                                                                                                                  |
+| `RadioGroup`              | 20px ring in `border-input`, petrol when checked. The control's own hit area extends to 40px. Wrap each option in a full-row `Label` (as `PartEditor` does) for a 44px target                                                                                                                                                                                                                                                                                                     |
+| `Skeleton`                | `bg-foreground/[0.07]`, `rounded-control`, pulse only under `motion-safe`                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `Table`                   | **Lines:** hairline row separators, no vertical lines.<br>**Header:** `text-label`, sticky inside the wrapper, with a `--rule` underline.<br>**Rows:** hover `bg-hover`, selected `bg-selected`.<br>**Pinned header:** pass `containerClassName` with a bounded height. If the rows hold no focusable controls, also pass `scrollLabel` so keyboard users can scroll the region                                                                                                   |
+
+### App-level components (`src/components/`)
+
+| Component                       | Treatment                                                                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                            |
+| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                        |
+| `FormSection`                   | **Interim:** a borderless resting card with a plain petrol glyph.<br>**Final:** "heading plus spacing", applied when the form screens drop their nested field boxes (Phase 4) |
+| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2               |
+| `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                            |
+| `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                              |
+| `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                        |
+
+### Shared presentational pieces (`src/components/system/`)
+
+These pieces have no data access; the caller owns state and side effects.
+
+| Piece                            | Purpose                                           |
+| -------------------------------- | ------------------------------------------------- |
+| `StatusText`                     | Dot plus word (§10)                               |
+| `AnswerLine`                     | Stock · distance, plus optional extra items (§13) |
+| `QuantityStepper`                | Tonal −/+ stepper, `touch` or `compact` (§14)     |
+| `PhotoTile`                      | Tinted photo frame without a border (§15)         |
+| `KeyHint`                        | Visible keyboard-shortcut hint (Owner desktop)    |
+| `GroupedList`, `GroupedListItem` | Resting card with inset hairline separators (§9)  |
+| `CategoryIcon`                   | Category glyphs plus the Rider mark (§8)          |
+
+`ContactActions` (Call, Viber, Directions, Facebook) is built in Phase 2 with the contact bar, because it carries the analytics tracking rules.
+
+## 13. Answer line
+
+The answer line is the Rider's answer: stock and distance on one line.
+
+**Stock:**
+
+- **"N in stock"** in the ok tone.
+- **"N left"** in the warn tone, only when the shop's low-stock threshold is known. Search results don't return it, so they show the plain count.
+- **"Out of stock"** in the bad tone.
+
+**Distance:**
+
+- **Format:** `formatDistance` gives "Under 100 m", whole tens of metres below 1 km, and one decimal in km above.
+- **Unknown:** "Distance unavailable". Either the Rider's or the shop's location can be missing, so the wording blames neither.
+
+**Never on the line:**
+
+- Freshness ("Updated today", "call first"). `updated_at` changes on any write and is not a stock check (E4, §17).
+
+**Layout:** items are separated by `·`. A wrapped item starts its line without a dangling separator.
+
+## 14. Steppers
+
+**`QuantityStepper` sizes:**
+
+- **`touch`:** 44px buttons. Use on phones and tablets.
+- **`compact`:** 28px buttons. Use in the Owner desktop table.
+
+**Look:** a tint track with no border; the value is bold and tabular.
+
+**Accessibility:**
+
+- The buttons are named "Decrease/Increase quantity for {item}".
+- The value is announced politely.
+
+**Caller responsibilities:**
+
+- The caller owns the value and the update.
+- When an update fails, the caller must show the failure and roll the value back (decision 11). This is applied when the inventory screens are touched.
+
+## 15. Photos
+
+- **Photos sit in a `PhotoTile`:** a tint tile with `rounded-control`, the image `object-cover` at full size.
+- **No frame, no border, no shadow.**
+- **Signed-URL behaviour (`SignedImage`) is unchanged by the design system.**
+
+## 16. Accessibility rules
+
+- **Text contrast** is at least 4.5:1, including large text where we can.
+- **Non-text contrast** is at least 3:1 for:
+  - input boundaries;
+  - focus indicators;
+  - switch and radio states;
+  - chart lines (§2).
+- **Focus is always visible.**
+  - The global `:focus-visible` style is a 2px petrol outline, offset 2px.
+  - Components may replace it with a 2px petrol ring.
+  - Never remove focus styling without a replacement.
+- **Touch targets** are at least 44px on touch surfaces.
+  - The switch extends its own hit area to 44px.
+  - Radios reach 44px through a full-row label.
+  - Compact controls are at least 24px.
+- **16px input text** everywhere (§5).
+- **State is never colour alone** (§10).
+- **Reduced motion is honoured** (§7).
+- **Real-device check (Phase 6):** a low-cost Android phone at low brightness. If cards blend into the background, deepen `--background` one step.
+
+## 17. Held-back features
+
+| Feature in the reference                        | Waits for                                  | Today                                                                                                                 |
+| ----------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| Freshness ("Updated today"), stock confirmation | E4: a real stock-confirmation column       | Not shown (decision 1)                                                                                                |
+| Map-pin stock counts                            | E2: shop-level counts                      | Not shown (decision 2)                                                                                                |
+| "Nearest in stock"                              | E1 and E2                                  | Not shown (decision 2)                                                                                                |
+| Owner table "Updated" column                    | E4                                         | Category is shown instead (decision 8)                                                                                |
+| Featured, Premium, Boost prominence             | E1: sort integrity, required before launch | Behaviour kept, neutral styling (decision 3)                                                                          |
+| Verified badge                                  | A verification policy (ROADMAP 3.3)        | Hidden behind `SHOW_VERIFIED_BADGE = false` in `src/lib/trust.ts`; the `is_verified` column is unchanged (decision 4) |
+| Trustworthy insights                            | E8                                         | Raw event counts, not de-duplicated; unchanged in this pass                                                           |
+| Price filter                                    | —                                          | Not part of this redesign (decision 17)                                                                               |
+
+When a backend track lands, its UI is switched on in a small follow-up change.
+
+## 18. Class quick reference
+
+- **Surfaces:** `bg-background`, `bg-card`, `bg-surface-muted` / `bg-secondary`, `bg-hover`, `bg-selected`, `bg-primary-soft`.
+- **Text:** `text-foreground`, `text-muted-foreground`, `text-foreground-tertiary`, `text-primary`.
+- **Status:** `text-success` / `bg-success-soft`, and the same pattern for `warning` and `destructive`.
+- **Lines:** `border-input`, `border-border`, `border-rule`.
+- **Radius:** `rounded-tag`, `rounded-control`, `rounded-touch`, `rounded-card`, `rounded-sheet`, `rounded-field`.
+- **Elevation:** `shadow-rest`, `shadow-raised`, `shadow-sheet`, `shadow-bar`, `shadow-side`.
+- **Type:**
+  - `text-title`, `text-title-dense`, `text-price-lg`, `text-price`;
+  - `text-name`, `text-name-dense`, `text-body`, `text-meta`, `text-meta-dense`;
+  - `text-label`, `text-field`, `font-title`.
+- **Motion:** `duration-(--duration-quick)`, `duration-(--duration-base)`, `duration-(--duration-sheet)`, `ease-standard`.
+- **Sizes:** `h-(--control-height)`, plus the `-lg`, `-sm` and `-xs` heights.
+- **Utilities:** `surface-card`, `page-title`, `section-title`, `meta-label` (legacy).
+
+**When you add a token, also add it to the `extendTailwindMerge` config in `src/lib/utils.ts`.** Otherwise `cn()` can misread a class, for example treating `text-field` as a colour, and drop it.
+
+## 19. Migration notes
+
+These are open until Phase 6 removes them.
+
+**Deprecated variants:**
+
+- `Button variant="outline"` renders as `secondary`. Move each use to `secondary` or `subtle` when its screen is touched.
+- `Badge variant="outline"` renders as a quiet tint tag. Move it to `secondary`.
+
+**Removed or redefined copper tokens:**
+
+- `Button variant="accent"`, `--accent-hover` and `--accent-soft` are removed.
+- `bg-accent` now means the neutral highlight. Don't use it for emphasis.
+
+**Legacy scales and names that still resolve:**
+
+- The legacy `rounded-*` scale, arbitrary sizes such as `text-[13px]`, and `font-extrabold` remain in unmigrated screens. New code uses the tokens.
+- The legacy shadow names (§4) still resolve.
+
+**Other legacy utilities and blocks:**
+
+- `meta-label` (uppercase, 11px) is legacy; new labels use `text-label` in sentence case.
+- The `--sidebar-*` tokens serve the shadcn sidebar primitive, which is not mounted. The Owner shell has its own sidebar.
+- The `.dark` block only keeps the palette coherent: no copper, no toggle. **Dark mode is not designed.** Designing it is a separate decision with its own contrast validation.
+
+## 20. Operations
+
+- **Map style (decision 15).**
+  - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console.
+  - Changing it to the petrol palette is a later manual step.
+  - Marker colours are in code (`MapView`). The shop pin uses petrol. Cluster markers still use the clustering library's default blue/red renderer until the map work in Phase 3.
+- **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is `#EDF2F4`.
+
+## 21. Changing the system
+
+1. **Update this document first,** then `src/styles.css`.
+2. **Update `src/lib/utils.ts`** when a token is added.
+3. **Re-check contrast for every pair in §2.** Re-validate chart colours with a colour-vision-deficiency checker, not by eye.
+4. **If a visual decision changes,** add it to the amendments at the top of `docs/design/final-direction.html` so the reference doesn't drift.
+5. **Record the decision** in `docs/design/IMPLEMENTATION_PLAN.md` §12 while that plan is active.

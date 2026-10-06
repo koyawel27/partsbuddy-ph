@@ -4,7 +4,8 @@ import confetti from "canvas-confetti";
 export function Confetti() {
   useEffect(() => {
     const end = Date.now() + 1500;
-    const colors = ["#1565C0", "#F59E0B", "#22C55E"];
+    // Canvas needs literal colours: petrol, chart-1 and success from src/styles.css.
+    const colors = ["#0E5266", "#3096CB", "#17774B"];
     (function frame() {
       confetti({
         particleCount: 4,
@@ -12,6 +13,7 @@ export function Confetti() {
         spread: 55,
         origin: { x: 0 },
         colors,
+        disableForReducedMotion: true,
       });
       confetti({
         particleCount: 4,
@@ -19,6 +21,7 @@ export function Confetti() {
         spread: 55,
         origin: { x: 1 },
         colors,
+        disableForReducedMotion: true,
       });
       if (Date.now() < end) requestAnimationFrame(frame);
     })();

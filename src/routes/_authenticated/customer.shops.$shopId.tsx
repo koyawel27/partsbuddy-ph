@@ -35,6 +35,7 @@ import {
 import { usePublicShop, usePublicShopParts } from "@/hooks/useCustomerShop";
 import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useUserLocation } from "@/hooks/useUserLocation";
+import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
 import { DAY_LABELS, DAYS, type DayKey } from "@/lib/validation";
 
 const shopSearchSchema = z.object({
@@ -514,7 +515,9 @@ function ShopTitle({
           {shop.name}
         </h1>
 
-        {shop.is_verified && <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />}
+        {SHOW_VERIFIED_BADGE && shop.is_verified && (
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-primary" />
+        )}
       </div>
 
       {shop.description && (

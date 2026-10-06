@@ -1,25 +1,30 @@
 import { Star } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Featured placement and Premium are demo features until production billing exists
+ * (docs/ROADMAP.md Phase 4), so they get a neutral treatment with no extra prominence.
+ */
 export function FeaturedBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-accent-foreground",
+        "inline-flex items-center gap-1 rounded-tag bg-secondary px-1.5 py-0.5 text-[11px] font-semibold text-muted-foreground",
         className,
       )}
     >
-      <Star className="h-2.5 w-2.5 fill-current" />
+      <Star className="h-3 w-3" aria-hidden />
       Featured
     </span>
   );
 }
 
+/** Takes the surrounding text colour, so it reads on the petrol header and on white alike. */
 export function PremiumCrown({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 24 24"
-      className={cn("h-3.5 w-3.5 text-accent", className)}
+      className={cn("h-3.5 w-3.5 opacity-80", className)}
       fill="currentColor"
       aria-hidden
     >

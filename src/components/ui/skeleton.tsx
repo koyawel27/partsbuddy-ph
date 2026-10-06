@@ -1,7 +1,13 @@
 import { cn } from "@/lib/utils";
 
 function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("animate-pulse rounded-md bg-primary/10", className)} {...props} />;
+  // Visible on both the background and white surfaces; pulses only when motion is allowed.
+  return (
+    <div
+      className={cn("motion-safe:animate-pulse rounded-control bg-foreground/[0.07]", className)}
+      {...props}
+    />
+  );
 }
 
 export { Skeleton };

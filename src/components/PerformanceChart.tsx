@@ -100,7 +100,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
               type="monotone"
               dataKey="search_impressions"
               name="Search impressions"
-              stroke="var(--color-primary)"
+              stroke="var(--color-chart-1)"
               strokeWidth={2.5}
               dot={false}
               activeDot={{ r: 4 }}
@@ -110,7 +110,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
               type="monotone"
               dataKey="shop_views"
               name="Shop views"
-              stroke="var(--color-success)"
+              stroke="var(--color-chart-2)"
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 4 }}
@@ -120,7 +120,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
               type="monotone"
               dataKey="part_views"
               name="Part views"
-              stroke="var(--color-accent)"
+              stroke="var(--color-chart-3)"
               strokeWidth={2}
               dot={false}
               activeDot={{ r: 4 }}
