@@ -501,6 +501,15 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 - **`EmptyState`** is a resting card rather than a tonal well.
 - **`FormSection`** is an interim borderless card until Phase 4.
 
+**Phase 2 implementation notes (Rider phones and tablets).** `docs/DESIGN_SYSTEM.md` §16a records the result.
+
+- **Open status on Part Detail:** `operating_hours` was added to the part's shop select (`usePublicPart`); the shop page's open-status function moved to `src/lib/shop-hours.ts` with identical semantics.
+- **Saved icon:** a bookmark replaces the heart in the tab bar, the save button and Saved. It still saves shops.
+- **Shop Detail:** the inline phone, Viber and Facebook text links are replaced by the contact bar. The phone number stays visible as text. The "Back to home" footer link is dropped on phones (the Back button keeps its fallback).
+- **Account:** the Rider Profile screen is headed "Account" to match the tab bar.
+- **Search map on phones:** the 24px page overscroll below the map is removed.
+- **Desktop:** shared components changed, so the desktop trees take the new cards, contact actions and tokens, but their layouts are untouched until Phase 3.
+
 **Backend tracks**, run separately, each needing migrations, an RLS review and your approval:
 
 - E1: sort integrity;

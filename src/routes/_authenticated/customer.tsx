@@ -1,10 +1,13 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 
 import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
 import { CustomerDesktopNav } from "@/components/customer/CustomerDesktopNav";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { useFavorites } from "@/hooks/useFavorites";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { requireCustomer } from "@/lib/route-guards";
+import { isRiderDetailPath } from "@/lib/rider-paths";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/customer")({
   beforeLoad: requireCustomer,
@@ -17,17 +20,38 @@ function CustomerLayout() {
 
   const favCount = favs?.length ?? 0;
 
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  // Detail pages swap the tab bar for their own contact bar and pad for it themselves.
+  // One responsive tree: the desktop header and the phone tab bar are never mounted together.
+  const isDesktop = useIsDesktop();
+  const showTabBar = !isDesktop && !isRiderDetailPath(pathname);
+
+  // The phone map fills the screen down to the tab bar, so it needs no extra bottom padding
+  // (with it, the page scrolled 24px past the map).
+  const searchView = useRouterState({
+    select: (state) =>
+      state.location.pathname.startsWith("/customer/search")
+        ? (state.location.search as { view?: string } | undefined)?.view
+        : undefined,
+  });
+
   return (
-    <div className="min-h-[100dvh] bg-background pb-bottom-nav lg:pb-0">
-      <CustomerDesktopNav favCount={favCount} />
+    <div
+      className={cn(
+        "min-h-[100dvh] bg-background",
+        showTabBar && searchView !== "map" && "pb-bottom-nav",
+      )}
+    >
+      {isDesktop && <CustomerDesktopNav favCount={favCount} />}
 
       <OfflineBanner />
 
-      <main className="min-w-0">
+      {/* Below lg the content column matches the width of the tab bar; desktop is unconstrained. */}
+      <main className="mx-auto w-full min-w-0 max-w-(--rider-shell-max-width) lg:max-w-none">
         <Outlet />
       </main>
 
-      <CustomerBottomNav favCount={favCount} />
+      {!isDesktop && <CustomerBottomNav favCount={favCount} />}
     </div>
   );
 }

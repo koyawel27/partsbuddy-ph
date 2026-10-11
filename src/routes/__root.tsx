@@ -18,6 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
+import { isRiderDetailPath } from "@/lib/rider-paths";
 
 function NotFoundComponent() {
   const router = useRouter();
@@ -260,10 +261,11 @@ function RootComponent() {
 
   const isCustomerRoute = pathname === "/customer" || pathname.startsWith("/customer/");
 
-  const isPartDetail = pathname.startsWith("/customer/parts/");
+  // Detail pages show the contact bar instead of the tab bar.
+  const isRiderDetail = isRiderDetailPath(pathname);
 
-  const toastBottomOffset = isPartDetail
-    ? "calc(var(--rider-action-dock-height) + var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem)"
+  const toastBottomOffset = isRiderDetail
+    ? "calc(var(--rider-contact-bar-height) + env(safe-area-inset-bottom) + 0.75rem)"
     : isCustomerRoute
       ? "calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem)"
       : "calc(env(safe-area-inset-bottom) + 1rem)";

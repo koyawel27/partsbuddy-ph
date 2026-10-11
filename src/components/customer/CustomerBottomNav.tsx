@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Heart, Home, Search, User } from "lucide-react";
+import { Bookmark, Home, Search, User } from "lucide-react";
 
+import { isRiderDetailPath } from "@/lib/rider-paths";
 import { cn } from "@/lib/utils";
 
 type Item = {
@@ -10,10 +11,11 @@ type Item = {
   exact?: boolean;
 };
 
+// Labels follow decision 5 (Discover, Search, Saved, Account). Routes are unchanged.
 const items: Item[] = [
   {
     to: "/customer",
-    label: "Home",
+    label: "Discover",
     icon: Home,
     exact: true,
   },
@@ -25,11 +27,11 @@ const items: Item[] = [
   {
     to: "/customer/favorites",
     label: "Saved",
-    icon: Heart,
+    icon: Bookmark,
   },
   {
     to: "/customer/profile",
-    label: "Profile",
+    label: "Account",
     icon: User,
   },
 ];
@@ -39,12 +41,14 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
     select: (state) => state.location.pathname,
   });
 
+  if (isRiderDetailPath(pathname)) return null;
+
   return (
     <nav
-      className="rider-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 shadow-[var(--shadow-raised)] backdrop-blur-md lg:hidden"
+      className="rider-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 bg-card pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-bar lg:hidden"
       aria-label="Rider navigation"
     >
-      <ul className="grid h-14 grid-cols-4">
+      <ul className="grid h-(--rider-bottom-nav-height) grid-cols-4">
         {items.map((item) => {
           const active = item.exact
             ? pathname === item.to
@@ -58,32 +62,26 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
                 to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  "group relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold leading-none transition-colors duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
                   active ? "text-primary" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span
-                  aria-hidden
                   className={cn(
-                    "absolute inset-x-3 top-0 h-0.5 origin-center bg-primary transition-transform duration-150",
-                    active ? "scale-x-100" : "scale-x-0",
+                    "relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-(--duration-base) ease-standard motion-safe:group-active:scale-95",
+                    active && "bg-primary-soft",
                   )}
-                />
+                >
+                  <Icon className={cn("h-[22px] w-[22px]", active && "stroke-[2.25]")} />
 
-                <Icon
-                  className={cn(
-                    "h-[19px] w-[19px] transition-transform duration-150",
-                    active && "stroke-[2.4] motion-safe:-translate-y-0.5",
+                  {item.to === "/customer/favorites" && favCount > 0 && (
+                    <span className="absolute right-1 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-card">
+                      {favCount > 9 ? "9+" : favCount}
+                    </span>
                   )}
-                />
+                </span>
 
                 <span className="max-w-full truncate">{item.label}</span>
-
-                {item.to === "/customer/favorites" && favCount > 0 && (
-                  <span className="absolute right-2 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-bold text-primary-foreground ring-2 ring-card">
-                    {favCount > 9 ? "9+" : favCount}
-                  </span>
-                )}
               </Link>
             </li>
           );

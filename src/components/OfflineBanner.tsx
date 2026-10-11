@@ -15,8 +15,11 @@ export function OfflineBanner() {
   }, []);
   if (online) return null;
   return (
-    <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-warning px-3 py-1.5 text-xs font-medium text-warning-foreground">
-      <WifiOff className="h-3.5 w-3.5" />
+    <div
+      role="status"
+      className="pt-safe sticky top-0 z-50 flex items-center justify-center gap-2 bg-warning-soft px-4 py-2 text-[13px] font-medium text-foreground"
+    >
+      <WifiOff aria-hidden className="h-4 w-4 shrink-0 text-warning" />
       You're offline. Some features may not work.
     </div>
   );

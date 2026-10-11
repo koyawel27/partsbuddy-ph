@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ImageOff } from "lucide-react";
 import { getSignedUrl, type UserStorageBucket } from "@/lib/storage";
 import { cn } from "@/lib/utils";
@@ -9,12 +9,15 @@ export function SignedImage({
   alt,
   className,
   fallbackClassName,
+  fallback,
 }: {
   bucket: UserStorageBucket;
   path: string | null | undefined;
   alt: string;
   className?: string;
   fallbackClassName?: string;
+  /** Shown when there is no photo or it fails to load. Defaults to a generic image icon. */
+  fallback?: ReactNode;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -64,7 +67,7 @@ export function SignedImage({
           fallbackClassName,
         )}
       >
-        <ImageOff className="h-5 w-5" />
+        {fallback ?? <ImageOff className="h-5 w-5" />}
       </div>
     );
   }

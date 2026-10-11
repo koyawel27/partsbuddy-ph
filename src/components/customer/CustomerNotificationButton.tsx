@@ -10,11 +10,10 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  tone?: "default" | "inverse";
   className?: string;
 };
 
-export function CustomerNotificationButton({ tone = "default", className }: Props) {
+export function CustomerNotificationButton({ className }: Props) {
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
 
@@ -30,24 +29,17 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
       type="button"
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
       className={cn(
-        "relative grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
-        tone === "inverse"
-          ? "border border-white/15 bg-white/10 text-primary-foreground hover:bg-white/15 focus-visible:ring-white/70 focus-visible:ring-offset-primary"
-          : "border border-border bg-card text-foreground shadow-[var(--shadow-card)] hover:bg-surface-muted focus-visible:ring-ring focus-visible:ring-offset-background",
+        "relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-card text-foreground shadow-rest transition-[background-color,transform] duration-(--duration-quick) ease-standard hover:bg-hover motion-safe:active:scale-95",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
       )}
     >
-      <Bell className="h-[18px] w-[18px]" />
+      <Bell className="h-5 w-5" />
 
       {unread > 0 && (
         <span
           aria-hidden
-          className={cn(
-            "absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full px-1 text-[9px] font-extrabold leading-none ring-2",
-            tone === "inverse"
-              ? "bg-card text-primary ring-primary"
-              : "bg-primary text-primary-foreground ring-background",
-          )}
+          className="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground ring-2 ring-background"
         >
           {unread > 9 ? "9+" : unread}
         </span>
@@ -57,13 +49,11 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
 
   const panel = (
     <>
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-4">
+      <div className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
         <div className="min-w-0">
-          <h2 className="text-[18px] font-extrabold tracking-tight text-foreground">
-            Notifications
-          </h2>
+          <h2 className="text-[18px] font-title tracking-tight text-foreground">Notifications</h2>
 
-          <p className="mt-0.5 text-[12px] text-muted-foreground">
+          <p className="mt-0.5 text-meta text-muted-foreground">
             {unread > 0
               ? `${unread} unread update${unread === 1 ? "" : "s"}`
               : "You're all caught up"}
@@ -74,14 +64,14 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
           type="button"
           aria-label="Close notifications"
           onClick={() => setOpen(false)}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" />
         </button>
       </div>
 
       {unread > 0 && !notifications.isError && (
-        <div className="flex justify-end border-b border-border px-3 py-1.5">
+        <div className="flex justify-end px-3 pb-1">
           <button
             type="button"
             disabled={markAll.isPending}
@@ -90,7 +80,7 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
                 onError: () => toast.error("Couldn't mark notifications as read. Try again."),
               })
             }
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2 text-[12px] font-bold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-touch px-3 text-[13px] font-semibold text-primary transition-colors hover:bg-primary-soft disabled:opacity-60"
           >
             <CheckCheck className="h-4 w-4" />
             {markAll.isPending ? "Marking…" : "Mark all read"}
@@ -102,38 +92,39 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
         {notifications.isLoading ? (
           <div className="space-y-2.5 p-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="h-[88px] animate-pulse rounded-2xl bg-muted/60" />
+              <div
+                key={index}
+                className="h-[88px] rounded-card bg-surface-muted motion-safe:animate-pulse"
+              />
             ))}
           </div>
         ) : notifications.isError ? (
           <div className="flex min-h-[240px] flex-col items-center justify-center px-6 text-center">
             <BellOff className="h-7 w-7 text-muted-foreground" />
 
-            <p className="mt-4 text-[14px] font-bold">Notifications couldn't load</p>
+            <p className="mt-4 text-[15px] font-title">Notifications couldn't load</p>
 
             <button
               type="button"
               disabled={notifications.isFetching}
               onClick={() => notifications.refetch()}
-              className="mt-3 min-h-9 rounded-lg px-3 text-[12px] font-bold text-primary hover:bg-primary-soft disabled:opacity-60"
+              className="mt-3 min-h-11 rounded-touch px-4 text-[13px] font-semibold text-primary hover:bg-primary-soft disabled:opacity-60"
             >
               {notifications.isFetching ? "Trying again…" : "Try again"}
             </button>
           </div>
         ) : recent.length === 0 ? (
           <div className="flex min-h-[260px] flex-col items-center justify-center px-6 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-full bg-primary-soft">
-              <BellOff className="h-5 w-5 text-primary" />
-            </span>
+            <BellOff className="h-7 w-7 text-primary" />
 
-            <p className="mt-4 text-[15px] font-extrabold">You're all caught up</p>
+            <p className="mt-4 text-[15px] font-title">You're all caught up</p>
 
-            <p className="mt-1.5 max-w-[260px] text-[12px] leading-relaxed text-muted-foreground">
+            <p className="mt-1.5 max-w-[260px] text-meta leading-relaxed text-muted-foreground">
               New stock and PartsPH updates will appear here.
             </p>
           </div>
         ) : (
-          <div className="px-4">
+          <div className="mx-4 mb-2 overflow-hidden rounded-card bg-card shadow-rest">
             {recent.map((notification) => (
               <NotificationItem key={notification.id} n={notification} audience="customer" />
             ))}
@@ -141,11 +132,11 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
         )}
       </div>
 
-      <div className="border-t border-border bg-background px-4 pb-4 pt-3">
+      <div className="px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
         <Link
           to="/customer/notifications"
           onClick={() => setOpen(false)}
-          className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary-soft px-4 text-[13px] font-extrabold text-primary transition-colors hover:bg-primary-soft/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="flex min-h-12 w-full items-center justify-center rounded-touch bg-primary-soft px-4 text-[14px] font-semibold text-primary transition-colors hover:bg-primary-soft-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           See all notifications
         </Link>
@@ -159,9 +150,9 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
         <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>
 
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-50 bg-black/30 backdrop-blur-[1px] data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/40 data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
 
-          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[78vh] flex-col overflow-hidden rounded-t-3xl border border-border bg-background shadow-2xl outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom">
+          <Dialog.Content className="fixed inset-x-0 bottom-0 z-50 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-sheet bg-background shadow-sheet outline-none duration-(--duration-sheet) ease-standard data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom">
             <Dialog.Title className="sr-only">Notifications</Dialog.Title>
 
             <Dialog.Description className="sr-only">
@@ -185,7 +176,7 @@ export function CustomerNotificationButton({ tone = "default", className }: Prop
           align="end"
           sideOffset={10}
           collisionPadding={16}
-          className="z-50 flex max-h-[520px] w-[390px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-background shadow-2xl outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
+          className="z-50 flex max-h-[520px] w-[390px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-card bg-background shadow-sheet outline-none data-[state=closed]:animate-out data-[state=open]:animate-in data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95"
         >
           {panel}
         </Popover.Content>

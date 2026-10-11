@@ -1,12 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Heart, Search, Store } from "lucide-react";
+import { Bookmark, CheckCircle2, Search, Store } from "lucide-react";
 import { toast } from "sonner";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { DistanceBadge } from "@/components/customer/DistanceBadge";
 import { SignedImage } from "@/components/customer/SignedImage";
+import { EmptyState } from "@/components/EmptyState";
+import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
+import { PhotoTile } from "@/components/system/PhotoTile";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useFavorites, useToggleFavorite, type FavoriteShop } from "@/hooks/useFavorites";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
 
@@ -37,6 +42,8 @@ function FavoritesPage() {
   const { data, isLoading } = useFavorites();
   const loc = useUserLocation();
   const toggleFavorite = useToggleFavorite();
+  // One responsive tree: the other layout is never mounted.
+  const isDesktop = useIsDesktop();
 
   function removeSavedShop(favorite: FavoriteShop) {
     if (toggleFavorite.isPending) return;
@@ -72,145 +79,147 @@ function FavoritesPage() {
 
   return (
     <div className="flex flex-col pb-6 lg:pb-12">
-      <header className="border-b border-border bg-card px-4 pb-4 pt-5 md:px-6 lg:px-8">
-        <div className="flex items-start justify-between gap-3">
-          <p className="pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-            Your shortlist
-          </p>
+      <header className="pt-safe">
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 md:px-6 lg:px-8 lg:pt-8">
+          <div className="min-w-0">
+            <h1 className="text-title">Saved shops</h1>
 
-          <div className="lg:hidden">
-            <CustomerNotificationButton />
-          </div>
-        </div>
-
-        <div className="mt-1 flex items-end justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight">Saved shops</h1>
-
-            <p className="mt-1 text-[12px] text-muted-foreground">
+            <p className="mt-1 text-meta text-muted-foreground">
               Keep useful motorcycle parts shops close at hand.
             </p>
+
+            {data && data.length > 0 && (
+              <p className="mt-1 text-meta font-semibold text-foreground">{data.length} saved</p>
+            )}
           </div>
 
-          {data && data.length > 0 && (
-            <span className="shrink-0 text-[11px] font-bold text-muted-foreground">
-              {data.length} saved
-            </span>
-          )}
+          {!isDesktop && <CustomerNotificationButton />}
         </div>
       </header>
 
-      <div className="px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:py-8">
+      <div className="px-4 py-4 md:px-6 lg:px-8 lg:py-6">
         {isLoading ? (
-          <>
-            <div className="border-y border-border lg:hidden">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={i}
-                  className="h-[76px] animate-pulse border-b border-border bg-muted/60 last:border-b-0"
-                />
-              ))}
-            </div>
-
-            <div className="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+          isDesktop ? (
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4" aria-hidden>
               {Array.from({ length: 8 }).map((_, i) => (
-                <div key={i} className="h-[188px] animate-pulse rounded-2xl bg-muted" />
+                <Skeleton key={i} className="h-[188px] rounded-card" />
               ))}
             </div>
-          </>
-        ) : !data || data.length === 0 ? (
-          <div className="flex min-h-[340px] flex-col items-center justify-center px-5 text-center">
-            <div className="relative grid h-20 w-20 place-items-center">
-              <span
-                aria-hidden
-                className="absolute inset-0 rounded-full border border-primary/15"
-              />
-              <span aria-hidden className="absolute inset-3 rounded-full bg-primary-soft" />
-              <Heart className="relative h-7 w-7 text-primary" />
+          ) : (
+            <div className="space-y-3" aria-hidden>
+              {Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className="h-[76px] rounded-card" />
+              ))}
             </div>
-            <h2 className="mt-5 text-[18px] font-extrabold">No saved shops yet</h2>
-            <p className="mt-2 max-w-[290px] text-[13px] leading-relaxed text-muted-foreground">
-              Save shops you want to compare, revisit, or check for new motorcycle parts later.
-            </p>
-            <Button asChild className="mt-5 min-h-11 rounded-lg px-5">
-              <Link
-                to="/customer/search"
-                search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
-              >
-                <Search className="h-4 w-4" />
-                Find parts
-              </Link>
-            </Button>
+          )
+        ) : !data || data.length === 0 ? (
+          <EmptyState
+            icon={<Bookmark />}
+            title="No saved shops yet"
+            description="Save shops you want to compare, revisit, or check for new motorcycle parts later."
+            action={
+              <Button asChild size="lg">
+                <Link
+                  to="/customer/search"
+                  search={{ q: "", view: "list", radius: 25, sort: "nearest" }}
+                >
+                  <Search />
+                  Find parts
+                </Link>
+              </Button>
+            }
+          />
+        ) : isDesktop ? (
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+            {data.map((f) => {
+              const removePending =
+                toggleFavorite.isPending && toggleFavorite.variables?.shopId === f.shops.id;
+
+              return (
+                <SavedShopCard
+                  key={f.id}
+                  favorite={f}
+                  distanceKm={distanceTo(f, loc.location)}
+                  removePending={removePending}
+                  removeDisabled={toggleFavorite.isPending}
+                  onRemove={() => removeSavedShop(f)}
+                />
+              );
+            })}
           </div>
         ) : (
-          <>
-            {/* Mobile: existing row list, unchanged */}
-            <div className="border-t border-border lg:hidden">
-              {data.map((f) => {
-                const km =
-                  loc.location && f.shops.latitude != null && f.shops.longitude != null
-                    ? Math.round(
-                        haversine(loc.location, { lat: f.shops.latitude, lng: f.shops.longitude }) *
-                          10,
-                      ) / 10
-                    : null;
-                const removePending =
-                  toggleFavorite.isPending && toggleFavorite.variables?.shopId === f.shops.id;
+          <GroupedList>
+            {data.map((f) => {
+              const removePending =
+                toggleFavorite.isPending && toggleFavorite.variables?.shopId === f.shops.id;
 
-                return (
-                  <div key={f.id} className="relative [&>a]:pr-14">
+              return (
+                <GroupedListItem key={f.id} inset={60} className="py-2">
+                  <div className="flex items-center gap-1">
                     <ShopCard
                       shopId={f.shops.id}
                       name={f.shops.name}
                       logoUrl={f.shops.logo_url}
-                      distanceKm={km}
+                      distanceKm={distanceTo(f, loc.location)}
                       isVerified={f.shops.is_verified}
                       variant="row"
+                      className="min-w-0 flex-1"
                     />
-                    <button
-                      type="button"
-                      aria-label={`Remove ${f.shops.name} from saved shops`}
-                      aria-busy={removePending || undefined}
+
+                    <RemoveButton
+                      name={f.shops.name}
+                      pending={removePending}
                       disabled={toggleFavorite.isPending}
-                      onClick={() => removeSavedShop(f)}
-                      className="absolute right-1 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-destructive/20 bg-card text-destructive transition-colors hover:bg-destructive/5 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <Heart className="h-5 w-5 fill-current" />
-                    </button>
+                      onRemove={() => removeSavedShop(f)}
+                    />
                   </div>
-                );
-              })}
-            </div>
-
-            {/* Desktop: card grid */}
-            <div className="hidden gap-4 lg:grid lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {data.map((f) => {
-                const km =
-                  loc.location && f.shops.latitude != null && f.shops.longitude != null
-                    ? Math.round(
-                        haversine(loc.location, { lat: f.shops.latitude, lng: f.shops.longitude }) *
-                          10,
-                      ) / 10
-                    : null;
-                const removePending =
-                  toggleFavorite.isPending && toggleFavorite.variables?.shopId === f.shops.id;
-
-                return (
-                  <SavedShopCard
-                    key={f.id}
-                    favorite={f}
-                    distanceKm={km}
-                    removePending={removePending}
-                    removeDisabled={toggleFavorite.isPending}
-                    onRemove={() => removeSavedShop(f)}
-                  />
-                );
-              })}
-            </div>
-          </>
+                </GroupedListItem>
+              );
+            })}
+          </GroupedList>
         )}
       </div>
     </div>
+  );
+}
+
+function distanceTo(favorite: FavoriteShop, location: { lat: number; lng: number } | null) {
+  if (!location || favorite.shops.latitude == null || favorite.shops.longitude == null) {
+    return null;
+  }
+
+  return (
+    Math.round(
+      haversine(location, { lat: favorite.shops.latitude, lng: favorite.shops.longitude }) * 10,
+    ) / 10
+  );
+}
+
+/** Filled bookmark: the shop is saved, and tapping removes it (Undo is offered by the caller). */
+function RemoveButton({
+  name,
+  pending,
+  disabled,
+  onRemove,
+  className,
+}: {
+  name: string;
+  pending: boolean;
+  disabled: boolean;
+  onRemove: () => void;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={`Remove ${name} from saved shops`}
+      aria-busy={pending || undefined}
+      disabled={disabled}
+      onClick={onRemove}
+      className={`grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-primary transition-colors duration-(--duration-quick) hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 ${className ?? ""}`}
+    >
+      <Bookmark className="h-5 w-5 fill-current" />
+    </button>
   );
 }
 
@@ -228,31 +237,28 @@ function SavedShopCard({
   onRemove: () => void;
 }) {
   return (
-    <div className="relative h-full rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] transition-[transform,border-color,box-shadow] hover:border-primary/30 hover:shadow-[var(--shadow-raised)] motion-safe:hover:-translate-y-0.5">
+    <div className="relative h-full rounded-card bg-card shadow-rest transition-[box-shadow] duration-(--duration-base) hover:shadow-raised">
       <Link
         to="/customer/shops/$shopId"
         params={{ shopId: favorite.shops.id }}
-        className="flex h-full flex-col rounded-2xl p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-full flex-col rounded-card p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-xl border border-border bg-card p-1">
+        <PhotoTile className="grid h-14 w-14 place-items-center p-1">
           {favorite.shops.logo_url ? (
             <SignedImage
               bucket="shop-logos"
               path={favorite.shops.logo_url}
               alt={favorite.shops.name}
-              className="h-full w-full rounded-lg object-contain"
+              className="h-full w-full rounded-tag object-contain"
+              fallback={<Store aria-hidden className="h-5 w-5 text-primary" />}
             />
           ) : (
-            <div className="grid h-full w-full place-items-center rounded-lg bg-primary-soft text-primary">
-              <Store className="h-5 w-5" />
-            </div>
+            <Store aria-hidden className="h-5 w-5 text-primary" />
           )}
-        </div>
+        </PhotoTile>
 
         <div className="mt-3 flex items-start gap-1.5">
-          <h3 className="line-clamp-2 text-[15px] font-extrabold leading-snug">
-            {favorite.shops.name}
-          </h3>
+          <h3 className="line-clamp-2 break-words text-name">{favorite.shops.name}</h3>
 
           {SHOW_VERIFIED_BADGE && favorite.shops.is_verified && (
             <>
@@ -267,16 +273,13 @@ function SavedShopCard({
         </div>
       </Link>
 
-      <button
-        type="button"
-        aria-label={`Remove ${favorite.shops.name} from saved shops`}
-        aria-busy={removePending || undefined}
+      <RemoveButton
+        name={favorite.shops.name}
+        pending={removePending}
         disabled={removeDisabled}
-        onClick={onRemove}
-        className="absolute right-2.5 top-2.5 z-10 grid h-10 w-10 place-items-center rounded-full border border-destructive/20 bg-card text-destructive transition-colors hover:bg-destructive/5 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        <Heart className="h-5 w-5 fill-current" />
-      </button>
+        onRemove={onRemove}
+        className="absolute right-2 top-2"
+      />
     </div>
   );
 }

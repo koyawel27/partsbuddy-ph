@@ -1,7 +1,7 @@
 # PartsPH Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces). Screens migrate in Phases 2–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces) and Phase 2 (Rider on phones and tablets). Remaining screens migrate in Phases 3–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -125,13 +125,14 @@ The legacy scale, `rounded-sm` to `rounded-4xl`, is unchanged so unmigrated scre
 
 Shadows are tinted with petrol ink, `rgb(16 34 41)`.
 
-| Class           | Use                                                                 |
-| --------------- | ------------------------------------------------------------------- |
-| `shadow-rest`   | Resting cards (`Card`, `surface-card`, `EmptyState`, `GroupedList`) |
-| `shadow-raised` | Hover lift, floating search bar, switch thumb                       |
-| `shadow-sheet`  | Dialogs, sheets, drawers, popovers, menus, select lists, toasts     |
-| `shadow-bar`    | Bottom bars, which cast upwards                                     |
-| `shadow-side`   | Docked side sheet (Owner desktop editor)                            |
+| Class           | Use                                                                         |
+| --------------- | --------------------------------------------------------------------------- |
+| `shadow-rest`   | Resting cards (`Card`, `surface-card`, `EmptyState`, `GroupedList`)         |
+| `shadow-raised` | Hover lift, floating search bar, switch thumb                               |
+| `shadow-sheet`  | Dialogs, sheets, drawers, popovers, menus, select lists, toasts             |
+| `shadow-bar`    | Bottom bars, which cast upwards                                             |
+| `shadow-side`   | Docked side sheet (Owner desktop editor)                                    |
+| `shadow-topbar` | Sticky top bars, cast only while content scrolls under them (`useScrolled`) |
 
 **Rules:**
 
@@ -373,6 +374,47 @@ The answer line is the Rider's answer: stock and distance on one line.
 - **Reduced motion is honoured** (§7).
 - **Real-device check (Phase 6):** a low-cost Android phone at low brightness. If cards blend into the background, deepen `--background` one step.
 
+## 16a. Rider phone shell (Phase 2)
+
+**Geometry tokens** (`src/styles.css`):
+
+| Token                        | Value | Use                                                                       |
+| ---------------------------- | ----- | ------------------------------------------------------------------------- |
+| `--rider-bottom-nav-height`  | 64px  | Tab bar, before the safe-area inset                                       |
+| `--rider-contact-bar-height` | 74px  | Contact bar: 50px buttons plus 12px above and below                       |
+| `--rider-shell-max-width`    | 48rem | Width of the tab bar, the contact bar and (below `lg`) the content column |
+
+**Utilities:**
+
+- `pb-bottom-nav` and `bottom-nav-safe`: tab bar clearance and height.
+- `pb-contact-bar` and `contact-bar-safe`: detail-page clearance and bar height.
+- `pt-safe`: top inset for sticky bars. Don't combine it with another `pt-*` on the same element; put the inset on a wrapper.
+
+**Bars:**
+
+- **Tab bar:** Discover · Search · Saved · Account (decision 5; routes unchanged). The active item is a soft petrol pill with a heavier icon. It is hidden on Part and Shop detail (`isRiderDetailPath` in `src/lib/rider-paths.ts`), where the contact bar replaces it. The layout, the tab bar and the toast offsets all read that one function.
+- **Contact bar** (`ContactBar`): sheet-radius top corners, `shadow-bar`, 50px buttons, insets applied at the bottom and both sides. Toasts sit above whichever bar is showing.
+- **Top bars:** on the page background with no rule. They gain `shadow-topbar` once the page scrolls (Home, Search, Notifications).
+
+**Components:**
+
+- **`ContactActions`** (`src/components/customer/`): one implementation of Call, Viber, Directions and Facebook.
+  - A channel the shop hasn't provided is not rendered (no disabled or dead links).
+  - The first available channel is the primary action; Directions always exists because it falls back to an address search.
+  - Tracking is unchanged: `call_click` only with a phone number, `viber_click` only with a Viber number, `direction_click` on every directions tap, nothing for Facebook.
+  - `layout="bar"` is the phone row (Directions and Facebook become icon buttons with labels for assistive tech); `layout="grid"` is for desktop panels.
+- **`PartResultCard`**: the one Rider part card (`layout="list"` for phones, `"grid"` for grids and shop inventory). It shows an answer line (stock and distance), fitment from `compatible_models`, and a category glyph when there is no photo. It replaces `PartListCard`, `PartProductCard` and `PartGridCard`.
+- **`Chip`** (`src/components/system/`; the class helper is `chipClass` in `src/lib/chip.ts`, for link chips): 36px chip with a 44px hit area; selected is petrol fill with white text. Search uses chips for category and condition, writing the same URL params as the filter drawer.
+- **`ShopCard`**: a tile for scrolling rows and a row for grouped lists (`GroupedListItem`). The saved state everywhere is a bookmark (`Bookmark` icon): Saved means shops.
+
+**One tree:** Rider pages mount one responsive tree (`useIsDesktop`, breakpoint 1024px), not a hidden phone tree beside a desktop one. Authenticated routes are client-rendered (`ssr: false`), so the first render already knows the width. Don't use `useIsDesktop` in a server-rendered route without a hydration plan.
+
+**Phone rules:**
+
+- Search inputs use `inputMode="search"` and `enterKeyHint="search"`, and the return key dismisses the keyboard.
+- Distance reads "Distance unavailable" when it can't be computed.
+- Seller open status uses `computeOpenStatus` (`src/lib/shop-hours.ts`) with the viewer's device clock, as the shop page does.
+
 ## 17. Held-back features
 
 | Feature in the reference                        | Waits for                                  | Today                                                                                                                 |
@@ -395,7 +437,7 @@ When a backend track lands, its UI is switched on in a small follow-up change.
 - **Status:** `text-success` / `bg-success-soft`, and the same pattern for `warning` and `destructive`.
 - **Lines:** `border-input`, `border-border`, `border-rule`.
 - **Radius:** `rounded-tag`, `rounded-control`, `rounded-touch`, `rounded-card`, `rounded-sheet`, `rounded-field`.
-- **Elevation:** `shadow-rest`, `shadow-raised`, `shadow-sheet`, `shadow-bar`, `shadow-side`.
+- **Elevation:** `shadow-rest`, `shadow-raised`, `shadow-sheet`, `shadow-bar`, `shadow-side`, `shadow-topbar`.
 - **Type:**
   - `text-title`, `text-title-dense`, `text-price-lg`, `text-price`;
   - `text-name`, `text-name-dense`, `text-body`, `text-meta`, `text-meta-dense`;

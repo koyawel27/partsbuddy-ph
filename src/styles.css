@@ -85,6 +85,7 @@
   --shadow-sheet: var(--elevation-sheet);
   --shadow-bar: var(--elevation-bar);
   --shadow-side: var(--elevation-side);
+  --shadow-topbar: var(--elevation-topbar);
   /* Legacy names, still used as shadow-[var(--shadow-card)] and
      shadow-[var(--shadow-overlay)] in screens that have not migrated yet. */
   --shadow-card: var(--elevation-rest);
@@ -140,8 +141,8 @@
 
   /* Rider shell geometry */
   --rider-shell-max-width: 48rem;
-  --rider-bottom-nav-height: 3.5rem;
-  --rider-action-dock-height: 4.25rem;
+  --rider-bottom-nav-height: 4rem; /* 64px tab bar, before the safe-area inset */
+  --rider-contact-bar-height: 4.625rem; /* 74px: 50px buttons plus 12px above and below */
 
   /* Surfaces */
   --background: #edf2f4;
@@ -212,7 +213,7 @@
   --sidebar-border: transparent;
   --sidebar-ring: #0e5266;
 
-  /* Elevation values, exposed as shadow-rest/-raised/-sheet/-bar/-side. */
+  /* Elevation values, exposed as shadow-rest/-raised/-sheet/-bar/-side/-topbar. */
   --elevation-rest:
     0 0 0 1px rgb(16 34 41 / 0.035), 0 1px 2px rgb(16 34 41 / 0.06), 0 2px 6px rgb(16 34 41 / 0.04);
   --elevation-raised:
@@ -221,6 +222,8 @@
   --elevation-sheet: 0 16px 40px rgb(16 34 41 / 0.12), 0 3px 10px rgb(16 34 41 / 0.06);
   --elevation-bar: 0 -1px 0 rgb(16 34 41 / 0.035), 0 -6px 20px rgb(16 34 41 / 0.07);
   --elevation-side: -14px 0 36px rgb(16 34 41 / 0.09), -1px 0 3px rgb(16 34 41 / 0.04);
+  /* Top bars cast downward only while content scrolls underneath them. */
+  --elevation-topbar: 0 1px 0 rgb(16 34 41 / 0.035), 0 8px 18px -8px rgb(16 34 41 / 0.16);
 
   /* Density: touch by default. The Owner desktop shell opts into compact. */
   --control-height: 2.875rem; /* 46px */
@@ -413,21 +416,19 @@
   height: calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom));
 }
 
-/* Space and safe-area handling for drill-down action surfaces. */
-@utility pb-rider-action-dock {
-  padding-bottom: calc(
-    var(--rider-action-dock-height) + var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) +
-      1rem
-  );
+/* Detail pages hide the tab bar; the contact bar takes its place at the bottom. */
+@utility pb-contact-bar {
+  padding-bottom: calc(var(--rider-contact-bar-height) + 1.5rem + env(safe-area-inset-bottom));
 }
 
-@utility rider-action-dock-position {
-  bottom: calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom));
+@utility contact-bar-safe {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  min-height: calc(var(--rider-contact-bar-height) + env(safe-area-inset-bottom));
 }
 
-@utility rider-action-dock-safe {
-  min-height: var(--rider-action-dock-height);
-  padding-bottom: 0.75rem;
+/* Sticky top bars clear the device's top inset (notch, standalone PWA). */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
 }
 
 /* Horizontal scrolling stays available to touch and keyboard; only the

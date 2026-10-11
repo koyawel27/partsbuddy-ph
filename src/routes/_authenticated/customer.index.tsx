@@ -1,15 +1,21 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Bike, MapPin, RefreshCw, Search } from "lucide-react";
+import { ArrowRight, MapPin, RefreshCw, Search } from "lucide-react";
 
 import { CategoryChips } from "@/components/customer/CategoryChips";
 import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
-import { PartListCard } from "@/components/customer/PartListCard";
-import { PartProductCard } from "@/components/customer/PartProductCard";
+import { PartResultCard } from "@/components/customer/PartResultCard";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { EmptyState } from "@/components/EmptyState";
+import { Notice } from "@/components/Notice";
+import { CategoryIcon } from "@/components/system/CategoryIcon";
+import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
+import { useScrolled } from "@/hooks/useScrolled";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useNearbyShops, useRecentParts } from "@/hooks/useSearchParts";
+import { cn } from "@/lib/utils";
 import { CATEGORIES } from "@/lib/validation";
 
 export const Route = createFileRoute("/_authenticated/customer/")({
@@ -64,26 +70,21 @@ function CustomerHome() {
       ? `${shops.data.length} shop${shops.data.length === 1 ? "" : "s"} showing available parts`
       : "No nearby shop inventory found yet";
 
-  return (
-    <>
-      <MobileHome
-        loc={loc}
-        shops={shops}
-        recent={recent}
-        refreshing={refreshing}
-        discoveryLabel={discoveryLabel}
-        refreshDiscovery={refreshDiscovery}
-      />
+  // One responsive tree: the other layout is never mounted, so its images are never signed
+  // and its queries never subscribed twice.
+  const isDesktop = useIsDesktop();
 
-      <DesktopHome
-        loc={loc}
-        shops={shops}
-        recent={recent}
-        refreshing={refreshing}
-        discoveryLabel={discoveryLabel}
-        refreshDiscovery={refreshDiscovery}
-      />
-    </>
+  const Layout = isDesktop ? DesktopHome : MobileHome;
+
+  return (
+    <Layout
+      loc={loc}
+      shops={shops}
+      recent={recent}
+      refreshing={refreshing}
+      discoveryLabel={discoveryLabel}
+      refreshDiscovery={refreshDiscovery}
+    />
   );
 }
 
@@ -102,71 +103,49 @@ function MobileHome({
   discoveryLabel: string;
   refreshDiscovery: () => void;
 }) {
+  const scrolled = useScrolled();
+
+  const locationLabel = loc.hasLocation
+    ? "Near you"
+    : loc.status === "prompting"
+      ? "Detecting..."
+      : "Location not set";
+
   return (
-    <div className="flex flex-col pb-7 lg:hidden">
-      <header className="relative overflow-hidden bg-primary px-4 pb-12 pt-5 text-primary-foreground">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle_at_center,currentColor_1px,transparent_1px)] [background-size:18px_18px]"
-        />
+    <div className="flex flex-col pb-6">
+      <header
+        className={cn(
+          "pt-safe sticky top-0 z-30 bg-background transition-shadow duration-(--duration-base)",
+          scrolled && "shadow-topbar",
+        )}
+      >
+        <div className="flex h-14 items-center justify-between gap-3 px-4">
+          <div className="flex min-w-0 items-center gap-2">
+            <CategoryIcon category="scooter" className="h-7 w-7 text-primary" />
 
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-16 top-10 h-44 w-44 rounded-full border border-white/10"
-        />
-
-        <div className="relative">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-lg border border-white/15 bg-white/10">
-                <Bike className="h-[18px] w-[18px]" />
-              </span>
-
-              <div>
-                <p className="text-[15px] font-extrabold leading-none tracking-tight">PartsPH</p>
-
-                <p className="mt-1 text-[9px] font-bold uppercase tracking-[0.18em] text-primary-foreground/60">
-                  Rider parts finder
-                </p>
-              </div>
-            </div>
-
-            <div className="flex min-w-0 items-center gap-2">
-              <div className="flex min-w-0 max-w-[120px] items-center gap-1.5 text-[11px] font-semibold text-primary-foreground/80 sm:max-w-[180px]">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-
-                <span className="truncate">
-                  {loc.hasLocation
-                    ? "Near you"
-                    : loc.status === "prompting"
-                      ? "Detecting..."
-                      : "Location not set"}
-                </span>
-              </div>
-
-              <CustomerNotificationButton tone="inverse" />
-            </div>
+            <p className="text-[17px] font-title tracking-tight">PartsPH</p>
           </div>
 
-          <div className="mt-7 border-l-2 border-primary-foreground/30 pl-3">
-            <h1 className="max-w-[330px] text-[27px] font-extrabold leading-[1.08] tracking-[-0.025em]">
-              What part are you looking for?
-            </h1>
+          <div className="flex min-w-0 items-center gap-3">
+            <p className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
+              <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
 
-            <p className="mt-2 max-w-[340px] text-[13px] leading-relaxed text-primary-foreground/70">
-              Search available motorcycle parts from nearby local shops.
+              <span className="truncate">{locationLabel}</span>
             </p>
-          </div>
 
-          <div className="mt-5 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.08em] text-primary-foreground/60">
-            <span className="h-px w-5 bg-primary-foreground/25" />
-            <span>{discoveryLabel}</span>
+            <CustomerNotificationButton />
           </div>
         </div>
       </header>
 
-      <div className="relative z-10 -mt-6 px-4">
-        <SearchLink />
+      <div className="px-4 pt-2">
+        <h1 className="text-title">What part are you looking for?</h1>
+
+        <div className="mt-4">
+          <SearchLink />
+        </div>
+
+        <p className="mt-3 text-meta text-muted-foreground">{discoveryLabel}</p>
       </div>
 
       {!loc.hasLocation && loc.status !== "prompting" && (
@@ -175,19 +154,15 @@ function MobileHome({
         </section>
       )}
 
-      <section className="mt-7 px-4">
-        <div className="mb-3">
+      <section className="mt-6 px-4">
+        <div className="mb-2">
           <h2 className="section-title">Browse by part type</h2>
-
-          <p className="mt-1 text-[12px] text-muted-foreground">
-            Start with the category you need.
-          </p>
         </div>
 
         <CategoryChips />
       </section>
 
-      <section className="mt-8">
+      <section className="mt-7">
         <SectionHeading
           title="Available nearby"
           description="Shops with parts currently listed in stock."
@@ -200,9 +175,9 @@ function MobileHome({
                 radius: 25,
                 sort: "nearest",
               }}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 px-1 text-[12px] font-bold text-primary"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <MapPin className="h-3.5 w-3.5" />
+              <MapPin aria-hidden className="h-4 w-4" />
               Map
             </Link>
           }
@@ -212,7 +187,7 @@ function MobileHome({
           <SkeletonRow />
         ) : shops.data && shops.data.length > 0 ? (
           <>
-            <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
+            <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-1">
               {shops.data.map((shop) => (
                 <ShopCard
                   key={shop.shop_id}
@@ -226,7 +201,7 @@ function MobileHome({
               ))}
             </div>
 
-            <div className="mt-2 px-4">
+            <div className="mt-1 px-4">
               <RefreshButton refreshing={refreshing} onRefresh={refreshDiscovery} />
             </div>
           </>
@@ -237,7 +212,7 @@ function MobileHome({
         )}
       </section>
 
-      <section className="mt-8 px-4">
+      <section className="mt-7 px-4">
         <SectionHeading
           title="Recently listed"
           description="Fresh parts added by local shops."
@@ -251,7 +226,7 @@ function MobileHome({
                 radius: 25,
                 sort: "nearest",
               }}
-              className="min-h-10 shrink-0 px-1 py-2 text-[12px] font-bold text-primary"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               See all
             </Link>
@@ -261,26 +236,28 @@ function MobileHome({
         {recent.isLoading ? (
           <SkeletonList />
         ) : recent.data && recent.data.length > 0 ? (
-          <div className="flex flex-col divide-y divide-border border-y border-border">
+          <div className="flex flex-col gap-3">
             {recent.data.map((part) => (
-              <PartListCard
+              <PartResultCard
                 key={part.part_id}
                 partId={part.part_id}
                 name={part.part_name}
                 brand={part.part_brand}
                 category={part.part_category}
+                condition={part.part_condition}
                 price={part.part_price}
                 photoPath={part.part_photo_urls[0]}
+                compatibleModels={part.part_compatible_models}
+                quantity={part.part_quantity}
                 shopName={part.shop_name}
                 distanceKm={part.distance_km}
-                condition={part.part_condition}
                 isFeatured={part.is_featured}
               />
             ))}
           </div>
         ) : (
           <EmptyState
-            icon={<Search className="h-8 w-8" />}
+            icon={<Search />}
             title="No parts yet"
             description="Check back soon or search for something specific."
           />
@@ -312,7 +289,7 @@ function DesktopHome({
       : "Location off — distances unavailable";
 
   return (
-    <div className="hidden pb-12 lg:block">
+    <div className="pb-12">
       <section className="relative overflow-hidden bg-primary px-8 py-9 text-primary-foreground xl:px-10 xl:py-11">
         <div
           aria-hidden
@@ -465,14 +442,15 @@ function DesktopHome({
                 {Array.from({
                   length: 6,
                 }).map((_, index) => (
-                  <div key={index} className="h-[300px] animate-pulse rounded-2xl bg-muted" />
+                  <Skeleton key={index} className="h-[300px] rounded-card" />
                 ))}
               </div>
             ) : recent.data && recent.data.length > 0 ? (
               <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
                 {recent.data.map((part) => (
-                  <PartProductCard
+                  <PartResultCard
                     key={part.part_id}
+                    layout="grid"
                     partId={part.part_id}
                     name={part.part_name}
                     brand={part.part_brand}
@@ -480,6 +458,8 @@ function DesktopHome({
                     condition={part.part_condition}
                     price={part.part_price}
                     photoPath={part.part_photo_urls[0]}
+                    compatibleModels={part.part_compatible_models}
+                    quantity={part.part_quantity}
                     shopName={part.shop_name}
                     distanceKm={part.distance_km}
                     isFeatured={part.is_featured}
@@ -513,25 +493,26 @@ function DesktopHome({
                 {Array.from({
                   length: 5,
                 }).map((_, index) => (
-                  <div key={index} className="h-[76px] animate-pulse rounded-2xl bg-muted" />
+                  <Skeleton key={index} className="h-[76px] rounded-card" />
                 ))}
               </div>
             ) : shops.data && shops.data.length > 0 ? (
               <>
-                <div className="overflow-hidden rounded-2xl border border-border bg-card px-3 shadow-[var(--shadow-card)] [&>a]:border-b [&>a]:border-border [&>a:last-child]:border-b-0">
+                <GroupedList>
                   {shops.data.map((shop) => (
-                    <ShopCard
-                      key={shop.shop_id}
-                      variant="row"
-                      shopId={shop.shop_id}
-                      name={shop.shop_name}
-                      logoUrl={shop.shop_logo_url}
-                      distanceKm={shop.distance_km}
-                      partCount={shop.part_count}
-                      isVerified={shop.shop_is_verified}
-                    />
+                    <GroupedListItem key={shop.shop_id} inset={60}>
+                      <ShopCard
+                        variant="row"
+                        shopId={shop.shop_id}
+                        name={shop.shop_name}
+                        logoUrl={shop.shop_logo_url}
+                        distanceKm={shop.distance_km}
+                        partCount={shop.part_count}
+                        isVerified={shop.shop_is_verified}
+                      />
+                    </GroupedListItem>
                   ))}
-                </div>
+                </GroupedList>
 
                 <Button asChild variant="outline" className="mt-3 w-full rounded-lg">
                   <Link
@@ -569,15 +550,11 @@ function SearchLink() {
         sort: "nearest",
       }}
       aria-label="Search motorcycle parts"
-      className="flex min-h-[52px] items-center gap-3 rounded-xl border border-border bg-card px-3.5 text-muted-foreground shadow-[var(--shadow-raised)] transition-[border-color,box-shadow] hover:border-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/15"
     >
-      <Search className="h-4 w-4 shrink-0 text-primary" />
+      <Search aria-hidden className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
 
-      <span aria-hidden className="h-6 w-px shrink-0 bg-border" />
-
-      <span className="min-w-0 truncate text-[14px] font-medium">
-        Search parts, brands, or models...
-      </span>
+      <span className="min-w-0 truncate text-field">Search parts, brands, or models...</span>
     </Link>
   );
 }
@@ -594,23 +571,12 @@ function HeroMetric({ value, label }: { value: string | number; label: string })
 
 function LocationPrompt({ onEnable }: { onEnable: () => void }) {
   return (
-    <div className="border-l-2 border-primary bg-primary-soft/55 px-3 py-3">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[13px] font-bold">Sort parts by real distance</p>
-
-          <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-            Your location is used for nearby sorting and is not stored.
-          </p>
-        </div>
-
-        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-      </div>
-
-      <Button className="mt-3 h-9 rounded-lg px-4" onClick={onEnable}>
-        Enable location
-      </Button>
-    </div>
+    <Notice
+      tone="info"
+      title="Sort parts by real distance"
+      description="Your location is used for nearby sorting and is not stored."
+      action={<Button onClick={onEnable}>Enable location</Button>}
+    />
   );
 }
 
@@ -628,13 +594,11 @@ function SectionHeading({
   desktop?: boolean;
 }) {
   return (
-    <div className={`mb-4 flex items-end justify-between gap-4 ${padded ? "px-4" : ""}`}>
-      <div>
-        <h2 className={desktop ? "text-xl font-extrabold tracking-tight" : "section-title"}>
-          {title}
-        </h2>
+    <div className={`mb-3 flex items-start justify-between gap-4 ${padded ? "px-4" : ""}`}>
+      <div className="min-w-0">
+        <h2 className={desktop ? "text-xl font-title tracking-tight" : "section-title"}>{title}</h2>
 
-        <p className={`mt-1 text-muted-foreground ${desktop ? "text-[13px]" : "text-[12px]"}`}>
+        <p className={`mt-1 text-muted-foreground ${desktop ? "text-[13px]" : "text-meta"}`}>
           {description}
         </p>
       </div>
@@ -650,9 +614,9 @@ function RefreshButton({ refreshing, onRefresh }: { refreshing: boolean; onRefre
       type="button"
       onClick={onRefresh}
       disabled={refreshing}
-      className="inline-flex min-h-10 items-center gap-2 text-[12px] font-bold text-primary transition-opacity disabled:opacity-60"
+      className="inline-flex min-h-11 items-center gap-2 rounded-touch px-1 text-[14px] font-semibold text-primary transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60"
     >
-      <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+      <RefreshCw aria-hidden className={`h-4 w-4 ${refreshing ? "animate-spin" : ""}`} />
       Refresh listings
     </button>
   );
@@ -660,10 +624,10 @@ function RefreshButton({ refreshing, onRefresh }: { refreshing: boolean; onRefre
 
 function NoNearby({ refreshing, onRefresh }: { refreshing: boolean; onRefresh: () => void }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
-      <p className="text-[14px] font-bold">No nearby shop inventory yet</p>
+    <div className="rounded-card bg-card p-5 shadow-rest">
+      <p className="text-name">No nearby shop inventory yet</p>
 
-      <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+      <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
         Refresh discovery or search with a wider radius.
       </p>
 
@@ -674,11 +638,11 @@ function NoNearby({ refreshing, onRefresh }: { refreshing: boolean; onRefresh: (
 
 function SkeletonRow() {
   return (
-    <div className="flex gap-3 overflow-x-hidden px-4">
+    <div className="flex gap-3 overflow-x-hidden px-4 py-1" aria-hidden>
       {Array.from({
         length: 3,
       }).map((_, index) => (
-        <div key={index} className="h-32 w-40 shrink-0 animate-pulse rounded-xl bg-muted" />
+        <Skeleton key={index} className="h-36 w-40 shrink-0 rounded-card" />
       ))}
     </div>
   );
@@ -686,14 +650,11 @@ function SkeletonRow() {
 
 function SkeletonList() {
   return (
-    <div className="border-y border-border">
+    <div className="flex flex-col gap-3" aria-hidden>
       {Array.from({
         length: 4,
       }).map((_, index) => (
-        <div
-          key={index}
-          className="h-[116px] animate-pulse border-b border-border bg-muted/60 last:border-b-0"
-        />
+        <Skeleton key={index} className="h-[116px] rounded-card" />
       ))}
     </div>
   );

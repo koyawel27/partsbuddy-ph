@@ -67,10 +67,13 @@ export function NotificationItem({
       className={cn(
         "flex w-full min-h-[68px] items-start gap-3 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        customerStyle ? "border-b border-border py-3.5" : "rounded-card p-3.5",
+        // Rider rows sit in a grouped list: hairlines start at the text, not the edge.
+        customerStyle
+          ? "relative px-4 py-3.5 not-first:before:pointer-events-none not-first:before:absolute not-first:before:left-[3.25rem] not-first:before:right-0 not-first:before:top-0 not-first:before:border-t not-first:before:border-border not-first:before:content-['']"
+          : "rounded-card p-3.5",
         customerStyle
           ? n.is_read
-            ? "bg-card hover:bg-surface-muted/40"
+            ? "bg-card hover:bg-hover"
             : "bg-primary-soft/45 hover:bg-primary-soft/65"
           : n.is_read
             ? "bg-card shadow-rest hover:bg-hover"

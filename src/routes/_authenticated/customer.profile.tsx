@@ -19,6 +19,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
 import { SignedImage } from "@/components/customer/SignedImage";
 import { FormField } from "@/components/FormField";
+import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -33,6 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useProfile, useSession } from "@/hooks/useAuth";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanupUserFiles, uploadUserFile, validateImage } from "@/lib/storage";
@@ -95,6 +97,9 @@ function CustomerProfile() {
   const navigate = useNavigate();
 
   const unread = useUnreadCount();
+
+  // One responsive tree: the desktop-only and phone-only blocks are mounted one at a time.
+  const isDesktop = useIsDesktop();
 
   const avatarInput = useRef<HTMLInputElement>(null);
 
@@ -376,106 +381,95 @@ function CustomerProfile() {
     await onSignOut();
   }
 
+  const rowClass =
+    "flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
   return (
     <div className="flex flex-col pb-6">
-      <header className="border-b border-border bg-card px-4 pb-4 pt-5 md:px-6 md:pb-5 md:pt-6 lg:pb-4 lg:pt-5">
-        <div className="flex items-start justify-between gap-3">
-          <p className="pt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-            Rider account
-          </p>
+      <header className="pt-safe">
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 md:px-6 lg:px-8 lg:pt-8">
+          <div className="min-w-0">
+            <h1 className="text-title">Account</h1>
 
-          <div className="lg:hidden">
-            <CustomerNotificationButton />
+            <p className="mt-1 max-w-lg text-meta text-muted-foreground">
+              Manage your Rider information, location, and account settings.
+            </p>
           </div>
+
+          {!isDesktop && <CustomerNotificationButton />}
         </div>
-
-        <h1 className="mt-1 text-xl font-extrabold tracking-tight md:text-2xl">Profile</h1>
-
-        <p className="mt-1 max-w-lg text-[12px] leading-relaxed text-muted-foreground md:text-[13px]">
-          Manage your Rider information, location, and account settings.
-        </p>
       </header>
 
-      <div className="px-4 py-4 md:px-6 md:py-6 lg:px-8 lg:pb-8 lg:pt-6">
-        <section className="border-b border-border pb-5 md:rounded-2xl md:border md:bg-card md:p-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-center gap-4">
-              <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full border border-border bg-primary-soft">
-                {avatarPreview ? (
-                  <img
-                    src={avatarPreview}
-                    alt="Profile photo preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : profile?.avatar_url ? (
-                  <SignedImage
-                    bucket="profile-avatars"
-                    path={profile.avatar_url}
-                    alt={`${profile.full_name || "Rider"} profile photo`}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="grid h-full w-full place-items-center text-primary">
-                    <UserRound className="h-8 w-8" />
-                  </div>
-                )}
+      <div className="px-4 py-4 md:px-6 lg:px-8 lg:pb-8">
+        <section>
+          <div className="flex items-center gap-4">
+            <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-primary-soft">
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Profile photo preview"
+                  className="h-full w-full object-cover"
+                />
+              ) : profile?.avatar_url ? (
+                <SignedImage
+                  bucket="profile-avatars"
+                  path={profile.avatar_url}
+                  alt={`${profile.full_name || "Rider"} profile photo`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="grid h-full w-full place-items-center text-primary">
+                  <UserRound aria-hidden className="h-8 w-8" />
+                </div>
+              )}
 
-                {avatarBusy && (
-                  <div className="absolute inset-0 grid place-items-center bg-background/70">
-                    <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                  </div>
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[17px] font-extrabold">
-                  {profile?.full_name || "Rider"}
-                </p>
-
-                <p className="mt-1 truncate text-[12px] text-muted-foreground">{user?.email}</p>
-
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-primary">
-                  Rider
-                </p>
-              </div>
+              {avatarBusy && (
+                <div className="absolute inset-0 grid place-items-center bg-background/70">
+                  <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                </div>
+              )}
             </div>
 
-            <div className="flex flex-col gap-2 lg:items-end">
-              <div className="flex flex-wrap justify-center gap-2 md:justify-start lg:justify-end">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={avatarBusy}
-                  onClick={() => avatarInput.current?.click()}
-                  className="gap-2"
-                >
-                  <Camera className="h-4 w-4" />
-
-                  {profile?.avatar_url ? "Change photo" : "Add photo"}
-                </Button>
-
-                {profile?.avatar_url && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={avatarBusy}
-                    onClick={onRemoveAvatar}
-                    className="gap-2 border-destructive/30 text-destructive hover:bg-destructive-soft hover:text-destructive"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Remove
-                  </Button>
-                )}
-              </div>
-
-              <p className="text-[11px] leading-relaxed text-muted-foreground lg:text-right">
-                JPEG, PNG, or WebP up to 5MB. Your profile photo is kept private to your account for
-                now.
+            <div className="min-w-0 flex-1">
+              <p className="break-words text-[18px] font-title leading-tight">
+                {profile?.full_name || "Rider"}
               </p>
+
+              <p className="mt-1 break-all text-meta text-muted-foreground">{user?.email}</p>
             </div>
           </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={avatarBusy}
+              onClick={() => avatarInput.current?.click()}
+              className="gap-2"
+            >
+              <Camera />
+
+              {profile?.avatar_url ? "Change photo" : "Add photo"}
+            </Button>
+
+            {profile?.avatar_url && (
+              <Button
+                type="button"
+                variant="destructiveGhost"
+                disabled={avatarBusy}
+                onClick={onRemoveAvatar}
+                className="gap-2"
+              >
+                <Trash2 />
+                Remove
+              </Button>
+            )}
+          </div>
+
+          <p className="mt-2 text-meta leading-relaxed text-muted-foreground">
+            JPEG, PNG, or WebP up to 5MB. Your profile photo is kept private to your account for
+            now.
+          </p>
 
           <input
             ref={avatarInput}
@@ -486,13 +480,14 @@ function CustomerProfile() {
           />
         </section>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6 xl:gap-8">
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
           <div className="min-w-0">
-            <section className="py-5 md:rounded-2xl md:border md:bg-card md:p-5">
+            {/* Phone: fields sit directly on the page. Tablet and up: a resting card. */}
+            <section className="md:rounded-card md:bg-card md:p-5 md:shadow-rest">
               <div className="mb-4">
                 <h2 className="section-title">Personal details</h2>
 
-                <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
+                <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
                   Contact and general location details are private account information.
                 </p>
               </div>
@@ -517,12 +512,13 @@ function CustomerProfile() {
                   <Input
                     value={user?.email ?? ""}
                     readOnly
-                    className="bg-muted/50 text-muted-foreground"
+                    aria-readonly
+                    className="border-border bg-surface-muted text-muted-foreground"
                   />
                 </FormField>
 
-                <div className="border-t border-border pt-4">
-                  <p className="mb-3 text-[12px] font-bold text-foreground">General location</p>
+                <div className="pt-2">
+                  <h3 className="mb-3 text-name">General location</h3>
 
                   <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                     <FormField label="Province" error={errors.province?.message}>
@@ -551,163 +547,154 @@ function CustomerProfile() {
                     </FormField>
                   </div>
 
-                  <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+                  <p className="mt-3 text-meta leading-relaxed text-muted-foreground">
                     PartsPH does not require your street or house address. Your current device
                     location is still used separately when you choose nearby search.
                   </p>
                 </div>
 
-                <Button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="min-h-11 w-full rounded-lg"
-                >
-                  {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Button type="submit" disabled={isSubmitting} size="lg" className="w-full">
+                  {isSubmitting && <Loader2 className="animate-spin" />}
                   Save changes
                 </Button>
               </form>
             </section>
           </div>
 
-          <div className="min-w-0 space-y-5">
-            <section className="border-y border-border py-4 md:rounded-2xl md:border md:bg-card md:p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                Preferences
-              </p>
+          <div className="min-w-0 space-y-6">
+            <section>
+              <h2 className="mb-2 text-label text-muted-foreground">Preferences</h2>
 
-              <div className="mt-2 flex items-center justify-between gap-4">
-                <div className="min-w-0">
-                  <p className="text-[14px] font-bold">Part availability alerts</p>
+              <GroupedList>
+                <GroupedListItem>
+                  <div className="flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-name">Part availability alerts</p>
 
-                  <p className="mt-1 text-[12px] leading-relaxed text-muted-foreground">
-                    Get updates about new stock and part availability from shops you save.
-                  </p>
-                </div>
+                      <p className="mt-1 text-meta leading-relaxed text-muted-foreground">
+                        Get updates about new stock and part availability from shops you save.
+                      </p>
+                    </div>
 
-                <Switch
-                  checked={notify}
-                  onCheckedChange={onToggleNotify}
-                  className="shrink-0"
-                  aria-label="Part availability alerts"
-                />
-              </div>
+                    <Switch
+                      checked={notify}
+                      onCheckedChange={onToggleNotify}
+                      className="shrink-0"
+                      aria-label="Part availability alerts"
+                    />
+                  </div>
+                </GroupedListItem>
+              </GroupedList>
             </section>
 
-            <section className="md:rounded-2xl md:border md:bg-card md:p-5">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                  Account
-                </p>
+            <section>
+              <h2 className="mb-2 text-label text-muted-foreground">Account &amp; security</h2>
 
-                <h2 className="mt-1 section-title">Account & security</h2>
-              </div>
+              <GroupedList className="overflow-hidden">
+                <GroupedListItem inset={36} className="p-0">
+                  <Link to="/customer/notifications" className={rowClass}>
+                    <Bell aria-hidden className="h-6 w-6 shrink-0 text-primary" />
 
-              <div className="mt-3 border-y border-border">
-                <Link
-                  to="/customer/notifications"
-                  className="flex min-h-[58px] items-center gap-3 border-b border-border py-3 text-left transition-colors hover:bg-surface-muted/40 active:bg-primary-soft/40"
-                >
-                  <Bell className="h-4.5 w-4.5 shrink-0 text-primary" />
+                    <span className="min-w-0 flex-1 text-name">Notifications</span>
 
-                  <span className="min-w-0 flex-1 text-[14px] font-bold">Notifications</span>
+                    {unread > 0 && (
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+                        {unread > 9 ? "9+" : unread}
+                      </span>
+                    )}
 
-                  {unread > 0 && (
-                    <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
-                      {unread > 9 ? "9+" : unread}
+                    <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  </Link>
+                </GroupedListItem>
+
+                <GroupedListItem inset={36} className="p-0">
+                  <button type="button" onClick={onSendReset} className={rowClass}>
+                    <KeyRound aria-hidden className="h-6 w-6 shrink-0 text-primary" />
+
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-name">Change password</span>
+
+                      <span className="mt-0.5 block text-meta text-muted-foreground">
+                        Send a reset link to your email
+                      </span>
                     </span>
-                  )}
 
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </Link>
+                    <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  </button>
+                </GroupedListItem>
 
-                <button
-                  type="button"
-                  onClick={onSendReset}
-                  className="flex min-h-[58px] w-full items-center gap-3 border-b border-border py-3 text-left transition-colors hover:bg-surface-muted/40 active:bg-primary-soft/40"
-                >
-                  <KeyRound className="h-4.5 w-4.5 shrink-0 text-primary" />
+                <GroupedListItem inset={36} className="p-0">
+                  <button type="button" onClick={onSignOut} className={rowClass}>
+                    <LogOut aria-hidden className="h-6 w-6 shrink-0 text-primary" />
 
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-bold">Change password</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-name">Sign out</span>
 
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                      Send a reset link to your email
+                      <span className="mt-0.5 block text-meta text-muted-foreground">
+                        End your session on this device
+                      </span>
                     </span>
-                  </span>
+                  </button>
+                </GroupedListItem>
 
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
+                {!isDesktop && (
+                  <GroupedListItem inset={36} className="p-0">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeactivate(true)}
+                      className={`${rowClass} text-destructive hover:bg-destructive-soft`}
+                    >
+                      <Trash2 aria-hidden className="h-6 w-6 shrink-0" />
 
-                <button
-                  type="button"
-                  onClick={() => setConfirmDeactivate(true)}
-                  className="flex min-h-[58px] w-full items-center gap-3 py-3 text-left text-destructive transition-colors hover:bg-destructive-soft/60 lg:hidden"
-                >
-                  <Trash2 className="h-4.5 w-4.5 shrink-0" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-name">Deactivate account</span>
 
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-bold">Deactivate account</span>
+                        <span className="mt-0.5 block text-meta text-muted-foreground">
+                          Disable your PartsPH account and sign out
+                        </span>
+                      </span>
 
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                      Disable your PartsPH account and sign out
-                    </span>
-                  </span>
-
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="hidden min-h-[58px] w-full items-center gap-3 py-3 text-left transition-colors hover:bg-surface-muted/40 lg:flex"
-                >
-                  <LogOut className="h-4.5 w-4.5 shrink-0 text-primary" />
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-bold">Sign out</span>
-
-                    <span className="mt-0.5 block text-[11px] text-muted-foreground">
-                      End your session on this device
-                    </span>
-                  </span>
-                </button>
-              </div>
+                      <ChevronRight
+                        aria-hidden
+                        className="h-5 w-5 shrink-0 text-muted-foreground"
+                      />
+                    </button>
+                  </GroupedListItem>
+                )}
+              </GroupedList>
             </section>
 
-            <section className="hidden overflow-hidden rounded-2xl border border-destructive/30 lg:block">
-              <div className="border-b border-destructive/20 bg-destructive-soft/50 px-5 py-3">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-destructive">
-                  Danger zone
-                </p>
-              </div>
+            {isDesktop && (
+              <section>
+                <h2 className="mb-2 text-label text-destructive">Danger zone</h2>
 
-              <button
-                type="button"
-                onClick={() => setConfirmDeactivate(true)}
-                className="flex min-h-[58px] w-full items-center gap-3 bg-card px-5 py-3 text-left text-destructive transition-colors hover:bg-destructive-soft/60"
-              >
-                <Trash2 className="h-4.5 w-4.5 shrink-0" />
+                <GroupedList className="overflow-hidden">
+                  <GroupedListItem className="p-0">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmDeactivate(true)}
+                      className={`${rowClass} text-destructive hover:bg-destructive-soft`}
+                    >
+                      <Trash2 aria-hidden className="h-6 w-6 shrink-0" />
 
-                <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-bold">Deactivate account</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-name">Deactivate account</span>
 
-                  <span className="mt-0.5 block text-[11px] text-destructive/70">
-                    Disable your PartsPH account and sign out. You can reactivate by signing in.
-                  </span>
-                </span>
+                        <span className="mt-0.5 block text-meta text-muted-foreground">
+                          Disable your PartsPH account and sign out. You can reactivate by signing
+                          in.
+                        </span>
+                      </span>
 
-                <ChevronRight className="h-4 w-4 shrink-0 text-destructive/60" />
-              </button>
-            </section>
-
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-destructive/30 text-[13px] font-bold text-destructive transition-colors hover:bg-destructive-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
-            >
-              <LogOut className="h-4 w-4" />
-              Sign out
-            </button>
+                      <ChevronRight
+                        aria-hidden
+                        className="h-5 w-5 shrink-0 text-muted-foreground"
+                      />
+                    </button>
+                  </GroupedListItem>
+                </GroupedList>
+              </section>
+            )}
           </div>
         </div>
       </div>
@@ -728,9 +715,9 @@ function CustomerProfile() {
             <AlertDialogCancel disabled={deactivating}>Cancel</AlertDialogCancel>
 
             <AlertDialogAction
+              variant="destructive"
               onClick={onDeactivateAccount}
               disabled={deactivating}
-              className="bg-destructive text-destructive-foreground"
             >
               {deactivating && <Loader2 className="h-4 w-4 animate-spin" />}
               Deactivate

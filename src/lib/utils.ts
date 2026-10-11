@@ -24,7 +24,7 @@ const twMerge = extendTailwindMerge({
         "field",
       ],
       radius: ["tag", "control", "touch", "card", "sheet", "field"],
-      shadow: ["rest", "raised", "sheet", "bar", "side", "card", "overlay"],
+      shadow: ["rest", "raised", "sheet", "bar", "side", "topbar", "card", "overlay"],
       "font-weight": ["title"],
       ease: ["standard"],
     },

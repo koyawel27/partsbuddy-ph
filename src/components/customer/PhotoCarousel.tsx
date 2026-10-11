@@ -1,10 +1,22 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
+import { ImageOff } from "lucide-react";
 import { getSignedUrls } from "@/lib/storage";
 import { Carousel, CarouselContent, CarouselItem } from "@/components/ui/carousel";
-import { ImageOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) {
+export function PhotoCarousel({
+  paths,
+  alt,
+  aspectClassName = "aspect-square",
+  fallback,
+}: {
+  paths: string[];
+  alt: string;
+  /** Tailwind aspect class for the frame. Defaults to square. */
+  aspectClassName?: string;
+  /** Shown when there is no photo or one fails to load. Defaults to a generic image icon. */
+  fallback?: ReactNode;
+}) {
   const [urls, setUrls] = useState<Array<string | null>>([]);
   const [failedIndexes, setFailedIndexes] = useState<Set<number>>(() => new Set());
   const [loading, setLoading] = useState(false);
@@ -36,12 +48,14 @@ export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) 
     };
   }, [paths]);
 
+  const emptyFrame = (
+    <div className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
+      {fallback ?? <ImageOff className="h-8 w-8" />}
+    </div>
+  );
+
   if (!paths.length) {
-    return (
-      <div className="grid aspect-square w-full place-items-center bg-muted text-muted-foreground">
-        <ImageOff className="h-8 w-8" />
-      </div>
-    );
+    return <div className={cn("w-full", aspectClassName)}>{emptyFrame}</div>;
   }
 
   return (
@@ -61,9 +75,9 @@ export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) 
 
             return (
               <CarouselItem key={i}>
-                <div className="aspect-square w-full overflow-hidden bg-muted">
+                <div className={cn("w-full overflow-hidden bg-muted", aspectClassName)}>
                   {loading ? (
-                    <div className="h-full w-full animate-pulse bg-muted" />
+                    <div className="h-full w-full bg-muted motion-safe:animate-pulse" />
                   ) : src && !failed ? (
                     <img
                       src={src}
@@ -79,9 +93,7 @@ export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) 
                       }
                     />
                   ) : (
-                    <div className="grid h-full w-full place-items-center bg-muted text-muted-foreground">
-                      <ImageOff className="h-8 w-8" />
-                    </div>
+                    emptyFrame
                   )}
                 </div>
               </CarouselItem>
@@ -89,10 +101,20 @@ export function PhotoCarousel({ paths, alt }: { paths: string[]; alt: string }) 
           })}
         </CarouselContent>
       </Carousel>
+
       {paths.length > 1 && (
-        <div className="pointer-events-none absolute bottom-2 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-black/40 px-2 py-1">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-0 bottom-7 flex justify-center gap-1.5"
+        >
           {paths.map((_, i) => (
-            <span key={i} className={cn("h-1.5 w-1.5 rounded-full bg-white/50", i === idx && "bg-white")} />
+            <span
+              key={i}
+              className={cn(
+                "h-1.5 rounded-full bg-foreground/30 transition-[width,background-color] duration-(--duration-base) ease-standard",
+                i === idx ? "w-4 bg-primary" : "w-1.5",
+              )}
+            />
           ))}
         </div>
       )}
