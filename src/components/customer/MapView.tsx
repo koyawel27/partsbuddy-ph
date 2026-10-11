@@ -17,7 +17,8 @@ export type MapPin = {
 };
 
 const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as
-  string | undefined;
+  | string
+  | undefined;
 
 export function MapView({
   pins,
