@@ -35,6 +35,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { useProfile, useSession } from "@/hooks/useAuth";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
+import { cn } from "@/lib/utils";
 import { useUnreadCount } from "@/hooks/useNotifications";
 import { supabase } from "@/integrations/supabase/client";
 import { cleanupUserFiles, uploadUserFile, validateImage } from "@/lib/storage";
@@ -385,9 +386,14 @@ function CustomerProfile() {
     "flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
 
   return (
-    <div className="flex flex-col pb-6">
+    <div className={cn("flex flex-col pb-6", isDesktop && "rider-desktop-container pb-12 pt-8")}>
       <header className="pt-safe">
-        <div className="flex items-start justify-between gap-3 px-4 pt-4 md:px-6 lg:px-8 lg:pt-8">
+        <div
+          className={cn(
+            "flex items-start justify-between gap-3",
+            !isDesktop && "px-4 pt-4 md:px-6",
+          )}
+        >
           <div className="min-w-0">
             <h1 className="text-title">Account</h1>
 
@@ -400,8 +406,8 @@ function CustomerProfile() {
         </div>
       </header>
 
-      <div className="px-4 py-4 md:px-6 lg:px-8 lg:pb-8">
-        <section>
+      <div className={cn(isDesktop ? "mt-6" : "px-4 py-4 md:px-6")}>
+        <section className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:rounded-card lg:bg-card lg:p-5 lg:shadow-rest">
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-primary-soft">
               {avatarPreview ? (
@@ -439,7 +445,7 @@ function CustomerProfile() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2 lg:mt-0">
             <Button
               type="button"
               variant="secondary"
@@ -466,7 +472,7 @@ function CustomerProfile() {
             )}
           </div>
 
-          <p className="mt-2 text-meta leading-relaxed text-muted-foreground">
+          <p className="mt-2 text-meta leading-relaxed text-muted-foreground lg:col-span-2">
             JPEG, PNG, or WebP up to 5MB. Your profile photo is kept private to your account for
             now.
           </p>

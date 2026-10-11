@@ -131,7 +131,8 @@ export function PartResultCard({
       className={cn(
         "group block overflow-hidden rounded-card bg-card shadow-rest transition-[background-color,box-shadow,transform] duration-(--duration-base) ease-standard hover:bg-hover motion-safe:active:scale-[0.99]",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        list ? "flex gap-3 p-3" : "flex flex-col hover:shadow-raised",
+        // `hover:` only applies on devices that can hover, so phones keep the resting shadow.
+        list ? "flex gap-3 p-3 hover:shadow-raised" : "flex flex-col hover:shadow-raised",
         className,
       )}
     >

@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
+import { useLayoutEffect } from "react";
 
 import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
 import { CustomerDesktopNav } from "@/components/customer/CustomerDesktopNav";
@@ -19,6 +20,14 @@ function CustomerLayout() {
   const { data: favs } = useFavorites();
 
   const favCount = favs?.length ?? 0;
+
+  // The Rider app's deeper ground (src/styles.css) is set on <html>, so portalled menus and the
+  // overscroll area match the page. It is removed again when leaving the Rider app.
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("rider-ground");
+    return () => root.classList.remove("rider-ground");
+  }, []);
 
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   // Detail pages swap the tab bar for their own contact bar and pad for it themselves.

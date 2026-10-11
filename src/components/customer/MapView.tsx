@@ -17,17 +17,19 @@ export type MapPin = {
 };
 
 const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as
-  | string
-  | undefined;
+  string | undefined;
 
 export function MapView({
   pins,
   userLocation,
   center,
+  highlightedShopId,
 }: {
   pins: MapPin[];
   userLocation?: { lat: number; lng: number } | null;
   center?: { lat: number; lng: number };
+  /** Raises one shop's pin, for the desktop list↔map highlight. Purely visual. */
+  highlightedShopId?: string | null;
 }) {
   const [active, setActive] = useState<MapPin | null>(null);
   const mapCenter =
@@ -78,12 +80,12 @@ export function MapView({
           {userLocation && (
             <AdvancedMarker position={userLocation}>
               <div
-                className="h-4 w-4 rounded-full border-2 border-white bg-primary shadow-lg"
+                className="h-4 w-4 rounded-full border-2 border-white bg-primary shadow-raised"
                 aria-label="You are here"
               />
             </AdvancedMarker>
           )}
-          <ClusteredPins pins={pins} onSelect={setActive} />
+          <ClusteredPins pins={pins} onSelect={setActive} highlightedShopId={highlightedShopId} />
           {active && (
             <InfoWindow
               position={{ lat: active.lat, lng: active.lng }}
@@ -107,7 +109,7 @@ export function MapView({
           )}
         </Map>
         {isEmpty && (
-          <div className="pointer-events-none absolute inset-x-4 top-4 z-10 rounded-xl border border-border bg-card/95 p-3 text-center shadow-md backdrop-blur">
+          <div className="pointer-events-none absolute inset-x-4 top-4 z-10 rounded-card bg-card p-3 text-center shadow-sheet">
             <p className="text-sm font-semibold">No shop locations to show</p>
             <p className="mt-1 text-xs text-muted-foreground">
               No shops in these results have confirmed map coordinates yet. They may still appear in
@@ -120,7 +122,39 @@ export function MapView({
   );
 }
 
-function ClusteredPins({ pins, onSelect }: { pins: MapPin[]; onSelect: (p: MapPin) => void }) {
+/**
+ * Petrol cluster markers in place of the library's default blue/red ones. The number is how many
+ * shop pins the cluster holds, never a stock count (E2).
+ */
+const clusterRenderer = {
+  render: ({
+    count,
+    position,
+  }: {
+    count: number;
+    position: google.maps.LatLng | google.maps.LatLngLiteral;
+  }) => {
+    const content = document.createElement("div");
+    content.textContent = String(count);
+    content.className =
+      "grid h-10 w-10 place-items-center rounded-full border-2 border-white bg-primary text-[14px] font-bold tabular-nums text-primary-foreground shadow-raised";
+    return new google.maps.marker.AdvancedMarkerElement({
+      position,
+      content,
+      zIndex: Number(google.maps.Marker.MAX_ZINDEX) + count,
+    });
+  },
+};
+
+function ClusteredPins({
+  pins,
+  onSelect,
+  highlightedShopId,
+}: {
+  pins: MapPin[];
+  onSelect: (p: MapPin) => void;
+  highlightedShopId?: string | null;
+}) {
   const map = useMap();
   const clustererRef = useRef<MarkerClusterer | null>(null);
   const markers = useRef<Record<string, Marker>>({});
@@ -128,7 +162,7 @@ function ClusteredPins({ pins, onSelect }: { pins: MapPin[]; onSelect: (p: MapPi
   useEffect(() => {
     if (!map) return;
     if (!clustererRef.current) {
-      clustererRef.current = new MarkerClusterer({ map, markers: [] });
+      clustererRef.current = new MarkerClusterer({ map, markers: [], renderer: clusterRenderer });
     }
   }, [map]);
 
@@ -148,6 +182,7 @@ function ClusteredPins({ pins, onSelect }: { pins: MapPin[]; onSelect: (p: MapPi
         <PinMarker
           key={p.shopId}
           pin={p}
+          highlighted={p.shopId === highlightedShopId}
           onSelect={onSelect}
           onReady={(m) => {
             markers.current[p.shopId] = m;
@@ -161,10 +196,12 @@ function ClusteredPins({ pins, onSelect }: { pins: MapPin[]; onSelect: (p: MapPi
 
 function PinMarker({
   pin,
+  highlighted,
   onSelect,
   onReady,
 }: {
   pin: MapPin;
+  highlighted: boolean;
   onSelect: (p: MapPin) => void;
   onReady: (m: Marker) => void;
 }) {
@@ -172,6 +209,7 @@ function PinMarker({
   return (
     <AdvancedMarker
       position={{ lat: pin.lat, lng: pin.lng }}
+      zIndex={highlighted ? 1000 : undefined}
       onClick={() => onSelect(pin)}
       ref={(marker) => {
         if (marker && !readyRef.current) {
@@ -180,8 +218,14 @@ function PinMarker({
         }
       }}
     >
-      <div className="grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md">
-        <Wrench className="h-4 w-4" />
+      <div
+        className={
+          highlighted
+            ? "grid h-9 w-9 -translate-y-1 scale-110 place-items-center rounded-full border-2 border-white bg-primary-hover text-primary-foreground shadow-raised ring-4 ring-primary/30"
+            : "grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-rest motion-safe:transition-transform"
+        }
+      >
+        <Wrench aria-hidden className="h-4 w-4" />
       </div>
     </AdvancedMarker>
   );

@@ -34,6 +34,7 @@ import { useTrackEvent } from "@/hooks/useTrackEvent";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { computeOpenStatus, type OperatingHours } from "@/lib/shop-hours";
 import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
+import { cn } from "@/lib/utils";
 import { DAY_LABELS, DAYS, type DayKey } from "@/lib/validation";
 
 const shopSearchSchema = z.object({
@@ -322,7 +323,7 @@ function ShopProfile() {
 
             {openStatus && (
               <GroupedListItem className="py-0">
-                <HoursBlock shop={shop} openStatus={openStatus} mobile />
+                <HoursBlock shop={shop} openStatus={openStatus} />
               </GroupedListItem>
             )}
           </GroupedList>
@@ -346,72 +347,102 @@ function ShopProfile() {
   }
 
   return (
-    <div className="pb-6">
-      <div className="mx-auto max-w-[1220px] px-8 py-8 xl:py-10">
-        <button
-          type="button"
-          onClick={goBack}
-          className="mb-7 inline-flex min-h-10 items-center gap-2 rounded-field bg-card px-3.5 text-[13px] font-semibold shadow-rest transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Back
-        </button>
+    <div className="pb-12">
+      {/* Petrol identity band, continuing the petrol header; the facts and the contact panel
+          overlap its lower edge, as the content panel does on phones. */}
+      <div className="bg-primary text-primary-foreground">
+        <div className="rider-desktop-container pb-16 pt-5">
+          <button
+            type="button"
+            onClick={goBack}
+            className="inline-flex h-10 items-center gap-1.5 rounded-field bg-primary-hover pl-2.5 pr-3.5 text-[14px] font-semibold transition-colors hover:bg-primary-hover/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          >
+            <ChevronLeft aria-hidden className="h-4 w-4" />
+            Back
+          </button>
 
-        {/* Shop profile */}
-        <section className="grid grid-cols-[minmax(0,1fr)_360px] gap-10 pb-9 xl:grid-cols-[minmax(0,1fr)_380px] xl:gap-14">
-          <div className="min-w-0">
-            <div className="flex items-start gap-5">
-              <ShopLogo shop={shop} />
+          <div className="mt-5 flex items-start gap-5">
+            <ShopLogo shop={shop} />
 
-              <div className="min-w-0 pt-1">
-                <ShopTitle shop={shop} />
-              </div>
-            </div>
+            <div className="min-w-0 flex-1 pt-1">
+              <ShopTitle shop={shop} onDark />
 
-            <div className="mt-7 max-w-[760px]">
-              <AddressBlock shop={shop} km={km} />
-
-              <HoursBlock shop={shop} openStatus={openStatus} />
+              {openStatus && (
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-primary-hover px-2.5 py-1 text-[12px] font-semibold">
+                  <span
+                    aria-hidden
+                    className={`h-2 w-2 rounded-full ${
+                      openStatus.isOpen ? "bg-success-soft" : "bg-primary-foreground/50"
+                    }`}
+                  />
+                  {openStatus.isOpen
+                    ? openStatus.closesAt
+                      ? `Open until ${openStatus.closesAt}`
+                      : "Open now"
+                    : "Closed now"}
+                </p>
+              )}
             </div>
           </div>
+        </div>
+      </div>
 
-          <aside className="rounded-card bg-card p-6 shadow-rest">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                  Contact shop
+      <div className="rider-desktop-container -mt-10">
+        {/* Shop facts on the left, the ways to reach the shop on the right. */}
+        <section className="grid grid-cols-[minmax(0,1fr)_22.5rem] items-start gap-10 xl:gap-14">
+          <GroupedList>
+            <GroupedListItem>
+              <AddressBlock shop={shop} km={km} mobile />
+            </GroupedListItem>
+
+            {shop.phone && (
+              <GroupedListItem>
+                <div className="flex items-center gap-3">
+                  <Phone aria-hidden className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
+
+                  <p className="min-w-0 break-all text-[14px] font-medium tabular-nums">
+                    {shop.phone}
+                  </p>
+                </div>
+              </GroupedListItem>
+            )}
+
+            {openStatus && (
+              <GroupedListItem>
+                <HoursList shop={shop} />
+              </GroupedListItem>
+            )}
+          </GroupedList>
+
+          <aside className="sticky top-24 rounded-card bg-card p-5 shadow-raised">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="section-title">Contact shop</h2>
+
+                <p className="mt-1 text-meta text-muted-foreground">
+                  Reach the shop directly or get directions to visit.
                 </p>
-
-                <h2 className="mt-1 text-lg font-title">Reach the seller</h2>
               </div>
 
-              <FavoriteButton shopId={shop.id} />
+              <FavoriteButton shopId={shop.id} className="bg-surface-muted shadow-none" />
             </div>
 
-            <p className="mt-2 text-[12px] leading-relaxed text-muted-foreground">
-              Contact the shop directly or get directions to visit in person.
-            </p>
-
-            <ContactActions shop={shop} layout="grid" className="mt-5" />
+            <ContactActions shop={shop} layout="grid" className="mt-4" />
           </aside>
         </section>
 
         {/* Inventory */}
-        <section className="pt-9">
+        <section className="mt-10">
           <div className="flex items-end justify-between gap-6">
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                Shop inventory
-              </p>
+            <div className="min-w-0">
+              <h2 className="text-title">Available parts</h2>
 
-              <h2 className="mt-1 text-[24px] font-title tracking-tight">Available parts</h2>
-
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                Browse parts currently listed by {shop.name}.
+              <p className="mt-1 text-meta text-muted-foreground">
+                Parts currently listed by {shop.name}.
               </p>
             </div>
 
-            <span className="shrink-0 text-[12px] font-bold text-muted-foreground">
+            <span className="shrink-0 text-meta font-semibold text-muted-foreground">
               {filteredParts.length} part
               {filteredParts.length === 1 ? "" : "s"}
             </span>
@@ -425,7 +456,7 @@ function ShopProfile() {
             desktop
           />
 
-          <div className="mt-6">
+          <div className="mt-5">
             {partsQuery.isLoading ? (
               <InventorySkeleton columns="grid-cols-3 xl:grid-cols-4" />
             ) : filteredParts.length === 0 ? (
@@ -446,15 +477,6 @@ function ShopProfile() {
             )}
           </div>
         </section>
-
-        <div className="mt-10 py-6 text-center">
-          <Link
-            to="/customer"
-            className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Back to home
-          </Link>
-        </div>
       </div>
     </div>
   );
@@ -469,7 +491,7 @@ function ShopLogo({
   };
 }) {
   return (
-    <PhotoTile className="grid h-24 w-24 place-items-center rounded-card p-1.5">
+    <PhotoTile className="grid h-24 w-24 place-items-center rounded-card bg-card p-1.5 shadow-raised">
       {shop.logo_url ? (
         <SignedImage
           bucket="shop-logos"
@@ -488,6 +510,7 @@ function ShopLogo({
 function ShopTitle({
   shop,
   mobile = false,
+  onDark = false,
 }: {
   shop: {
     name: string;
@@ -495,29 +518,31 @@ function ShopTitle({
     is_verified: boolean;
   };
   mobile?: boolean;
+  /** Desktop identity band: the title and description sit on petrol. */
+  onDark?: boolean;
 }) {
   return (
     <>
       <div className="flex items-center gap-2">
         <h1
-          className={
-            mobile
-              ? "min-w-0 break-words text-title"
-              : "min-w-0 break-words text-[28px] font-title tracking-[-0.025em]"
-          }
+          className={mobile ? "min-w-0 break-words text-title" : "min-w-0 break-words text-title"}
         >
           {shop.name}
         </h1>
 
         {SHOW_VERIFIED_BADGE && shop.is_verified && (
           <CheckCircle2
-            className={`h-4 w-4 shrink-0 ${mobile ? "text-primary-foreground" : "text-primary"}`}
+            className={`h-4 w-4 shrink-0 ${mobile || onDark ? "text-primary-foreground" : "text-primary"}`}
           />
         )}
       </div>
 
       {!mobile && shop.description && (
-        <p className="mt-2 max-w-[650px] text-[14px] leading-relaxed text-muted-foreground">
+        <p
+          className={`mt-2 max-w-[65ch] break-words text-body leading-relaxed ${
+            onDark ? "text-primary-foreground/85" : "text-muted-foreground"
+          }`}
+        >
           {shop.description}
         </p>
       )}
@@ -557,7 +582,6 @@ function AddressBlock({
 function HoursBlock({
   shop,
   openStatus,
-  mobile = false,
 }: {
   shop: {
     operating_hours: unknown;
@@ -565,58 +589,89 @@ function HoursBlock({
   openStatus: {
     isOpen: boolean;
   } | null;
-  mobile?: boolean;
 }) {
   if (!openStatus) {
     return null;
   }
 
   return (
-    <details className={mobile ? "group text-[14px]" : "mt-5 pt-2 text-[12px]"}>
-      <summary
-        className={
-          mobile
-            ? "flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
-            : "cursor-pointer font-semibold"
-        }
-      >
+    <details className="group text-[14px]">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
         <span className={openStatus.isOpen ? "text-success" : "text-muted-foreground"}>
           {openStatus.isOpen ? "Open now" : "Closed now"} · View hours
         </span>
 
-        {mobile && (
-          <ChevronDown
-            aria-hidden
-            className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) group-open:rotate-180"
-          />
-        )}
+        <ChevronDown
+          aria-hidden
+          className="h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-(--duration-base) group-open:rotate-180"
+        />
       </summary>
 
-      <ul className={`max-w-[520px] space-y-1.5 text-muted-foreground ${mobile ? "pb-3" : "mt-3"}`}>
-        {DAYS.map((day) => {
-          const hours = (
-            shop.operating_hours as Record<
-              DayKey,
-              {
-                closed: boolean;
-                open: string;
-                close: string;
-              }
-            >
-          )?.[day];
-
-          return (
-            <li key={day} className="flex justify-between gap-4">
-              <span>{DAY_LABELS[day]}</span>
-
-              <span className="tabular-nums">
-                {!hours || hours.closed ? "Closed" : `${hours.open}–${hours.close}`}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      <HoursRows shop={shop} className="max-w-[520px] pb-3" />
     </details>
+  );
+}
+
+const TODAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+
+/** The week's opening hours. Today's row is emphasised when `highlightToday` is set. */
+function HoursRows({
+  shop,
+  className,
+  highlightToday = false,
+}: {
+  shop: {
+    operating_hours: unknown;
+  };
+  className?: string;
+  highlightToday?: boolean;
+}) {
+  const today = TODAY_KEYS[new Date().getDay()];
+
+  return (
+    <ul className={cn("space-y-1.5 text-muted-foreground", className)}>
+      {DAYS.map((day) => {
+        const hours = (
+          shop.operating_hours as Record<
+            DayKey,
+            {
+              closed: boolean;
+              open: string;
+              close: string;
+            }
+          >
+        )?.[day];
+
+        const isToday = highlightToday && day === today;
+
+        return (
+          <li
+            key={day}
+            className={cn("flex justify-between gap-4", isToday && "font-semibold text-foreground")}
+          >
+            <span>
+              {DAY_LABELS[day]}
+              {isToday && <span className="sr-only"> (today)</span>}
+            </span>
+
+            <span className="tabular-nums">
+              {!hours || hours.closed ? "Closed" : `${hours.open}–${hours.close}`}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** Desktop: the opening hours are always on show rather than behind a disclosure. */
+function HoursList({ shop }: { shop: { operating_hours: unknown } }) {
+  return (
+    <div className="text-[14px]">
+      <h2 className="text-label text-muted-foreground">Opening hours</h2>
+
+      <HoursRows shop={shop} highlightToday className="mt-2 max-w-xs" />
+    </div>
   );
 }
 

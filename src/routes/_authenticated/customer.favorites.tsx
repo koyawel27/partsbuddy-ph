@@ -14,6 +14,7 @@ import { useFavorites, useToggleFavorite, type FavoriteShop } from "@/hooks/useF
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { SHOW_VERIFIED_BADGE } from "@/lib/trust";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/customer/favorites")({
   head: () => ({
@@ -78,9 +79,14 @@ function FavoritesPage() {
   }
 
   return (
-    <div className="flex flex-col pb-6 lg:pb-12">
+    <div className={cn("flex flex-col pb-6", isDesktop && "rider-desktop-container pb-12 pt-8")}>
       <header className="pt-safe">
-        <div className="flex items-start justify-between gap-3 px-4 pt-4 md:px-6 lg:px-8 lg:pt-8">
+        <div
+          className={cn(
+            "flex items-start justify-between gap-3",
+            !isDesktop && "px-4 pt-4 md:px-6",
+          )}
+        >
           <div className="min-w-0">
             <h1 className="text-title">Saved shops</h1>
 
@@ -97,12 +103,12 @@ function FavoritesPage() {
         </div>
       </header>
 
-      <div className="px-4 py-4 md:px-6 lg:px-8 lg:py-6">
+      <div className={cn(isDesktop ? "mt-6" : "px-4 py-4 md:px-6")}>
         {isLoading ? (
           isDesktop ? (
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4" aria-hidden>
-              {Array.from({ length: 8 }).map((_, i) => (
-                <Skeleton key={i} className="h-[188px] rounded-card" />
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3" aria-hidden>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-[92px] rounded-card" />
               ))}
             </div>
           ) : (
@@ -130,7 +136,7 @@ function FavoritesPage() {
             }
           />
         ) : isDesktop ? (
-          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
             {data.map((f) => {
               const removePending =
                 toggleFavorite.isPending && toggleFavorite.variables?.shopId === f.shops.id;
@@ -241,9 +247,9 @@ function SavedShopCard({
       <Link
         to="/customer/shops/$shopId"
         params={{ shopId: favorite.shops.id }}
-        className="flex h-full flex-col rounded-card p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="flex h-full items-center gap-3 rounded-card p-4 pr-16 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <PhotoTile className="grid h-14 w-14 place-items-center p-1">
+        <PhotoTile className="grid h-14 w-14 shrink-0 place-items-center p-1">
           {favorite.shops.logo_url ? (
             <SignedImage
               bucket="shop-logos"
@@ -257,19 +263,21 @@ function SavedShopCard({
           )}
         </PhotoTile>
 
-        <div className="mt-3 flex items-start gap-1.5">
-          <h3 className="line-clamp-2 break-words text-name">{favorite.shops.name}</h3>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start gap-1.5">
+            <h3 className="line-clamp-2 min-w-0 break-words text-name">{favorite.shops.name}</h3>
 
-          {SHOW_VERIFIED_BADGE && favorite.shops.is_verified && (
-            <>
-              <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-              <span className="sr-only">Verified shop</span>
-            </>
-          )}
-        </div>
+            {SHOW_VERIFIED_BADGE && favorite.shops.is_verified && (
+              <>
+                <CheckCircle2 aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span className="sr-only">Verified shop</span>
+              </>
+            )}
+          </div>
 
-        <div className="mt-auto pt-3">
-          <DistanceBadge km={distanceKm} />
+          <div className="mt-1">
+            <DistanceBadge km={distanceKm} />
+          </div>
         </div>
       </Link>
 
@@ -278,7 +286,7 @@ function SavedShopCard({
         pending={removePending}
         disabled={removeDisabled}
         onRemove={onRemove}
-        className="absolute right-2 top-2"
+        className="absolute right-3 top-1/2 -translate-y-1/2"
       />
     </div>
   );

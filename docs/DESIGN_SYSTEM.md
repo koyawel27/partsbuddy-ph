@@ -1,7 +1,7 @@
 # PartsPH Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces) and Phase 2 (Rider on phones and tablets). Remaining screens migrate in Phases 3–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets) and Phase 3 (Rider desktop). Remaining screens migrate in Phases 4–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -415,6 +415,78 @@ The answer line is the Rider's answer: stock and distance on one line.
 - Distance reads "Distance unavailable" when it can't be computed.
 - Seller open status uses `computeOpenStatus` (`src/lib/shop-hours.ts`) with the viewer's device clock, as the shop page does.
 
+## 16b. Rider desktop (Phase 3)
+
+Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16a). Rider desktop uses touch density: only the Owner desktop goes compact.
+
+**Width:** `rider-desktop-container` (`src/styles.css`) is 80rem with 2rem side padding. The header, the Search workspace, Home, Saved, Account and both detail pages share it, so their edges line up. Notifications is a reading list and centres a narrower column.
+
+**Geometry tokens:** `--rider-desktop-nav-height` (64px) and `--rider-desktop-filterbar-height` (56px) position the sticky Search bars and the map panel.
+
+**Header** (`CustomerDesktopNav`): solid petrol (§16c), with a `shadow-topbar` only once the page scrolls (not on Search, where the filter bar below casts it).
+
+- Wordmark with the Rider mark, a search field, then Discover · Saved · Account and the notifications control. The field is the Search destination, so Search has no nav item. The active item is a white pill with petrol text and a heavier icon.
+- `/` focuses the search field unless the Rider is already typing; the field shows the key as a hint.
+
+**Search workspace** (`SearchWorkspace`):
+
+- A sticky chip bar: Category, Condition, Within N km, Reset (only when a filter is active), Sort, and Hide/Show map. Each chip opens a radio menu (`DropdownMenu`), so arrow keys, Enter and Esc work. A chip is petrol-filled while its filter is active. Filters apply immediately and write the same URL params as before.
+- Results and an inset map sit side by side (7:5), and the page scrolls normally. The map panel is sticky. The hovered or focused card raises, and its shop's pin is highlighted.
+- With the map hidden the results become a 3-column (4 at `xl`) grid.
+- **The map is mounted only while it is showing and there are results to plot, and its code is a separate chunk** (`LazyMapView`). Hide/Show is the Rider's choice, remembered in `localStorage` (`partsph:search-map-hidden`); `view=map` in the URL opens it. The `view` param is not written on desktop.
+- Pins stay petrol with no counts (E2). Cluster markers are petrol; a cluster's number is how many shop pins it holds, not stock.
+- The query, page size (20, or 100 for `view=map`), debounce, short-query rule and `search_appearance` effect still live in the page and are unchanged.
+
+**Part Detail:** gallery and specification list on the left; title, price, stock line, fitment, and a seller panel (shop, distance, open status, every contact channel through `ContactActions layout="grid"`) on the right; description below the seller.
+
+**Shop Detail:** a petrol identity band (logo, name, description, open status) continuing the header; the address, phone and full week of hours (today emphasised) and a sticky contact panel with Save overlap its lower edge; the inventory grid below. The "Back to home" footer link is dropped, as on phones.
+
+**Home:** a calm header with the location and discovery lines and two actions, category tiles with their glyphs, recently listed parts, and an "Available nearby" rail. No hero band and no metric tiles.
+
+**Saved:** horizontal shop cards (logo, name, distance, remove) in a 2/3-column grid.
+
+**Account:** the identity block and the photo actions share one resting card.
+
+## 16c. Rider ground, petrol and notifications
+
+A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel over-styled. The Rider app is **white + petrol + neutral gray + restrained status colours**.
+
+**Rider ground: white.** The Rider layout adds `rider-ground` to `<html>` (removed on leaving the Rider app), which re-values a few tokens in `src/styles.css`. The Owner app and the auth screens keep the shared values (pale blue-gray ground).
+
+| Token                                       | Shared                  | Rider                                          |
+| ------------------------------------------- | ----------------------- | ---------------------------------------------- |
+| `--background`                              | `#EDF2F4`               | `#FFFFFF`                                      |
+| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0`               | `#EFF1F2` (neutral gray)                       |
+| `--hover`, `--selected`, `--border`         | blue-gray               | neutral gray (`#F6F7F8`, `#F1F4F5`, `#E3E6E8`) |
+| `--elevation-rest/raised/sheet`             | soft petrol-ink shadows | the same recipe, a little firmer               |
+
+`--primary-soft` is **unchanged**: it is for selected states and buttons, never for page sections or grouped content.
+
+**White on white.** The borderless surface language is kept. Cards, tiles and panels separate from the white page through soft layered petrol-ink shadows (`shadow-rest`, `shadow-raised`, `shadow-sheet`), spacing, and neutral gray tints for photo tiles and subtle controls. **No outline is added around ordinary cards, category tiles, profile sections, notification groups or content panels.** Hairlines stay structural: input boundaries, list-row separators, true section dividers (the bell panel's footer), and focus and selected states.
+
+**Where petrol is used.** Always solid colour, never a page tint:
+
+- The desktop header bar and the phone Discover header and band. The content panel overlaps the band, as it does on Shop Detail.
+- The desktop Shop Detail identity band.
+- Selected states, primary actions and unread cues. The active nav item is a white pill with petrol text on the petrol bar.
+
+**On petrol:**
+
+- Focus rings are white with a petrol offset (`ring-primary-foreground ring-offset-primary`).
+- The bell is a plain white glyph with a white count (`CustomerNotificationButton tone="onPetrol"`).
+- Secondary text is `text-primary-foreground/85`, which is at least 6.5:1.
+
+**No glass.** No translucent panels, no backdrop blur and no glossy gradients. Floating surfaces are solid white with `shadow-sheet`.
+
+**Notifications are flat.** There are no cards inside cards.
+
+- Grouping uses only what the data carries: read state and age (`groupNotifications`, `src/lib/notification-groups.ts`). **Unread** comes first whatever the age, then **Recent** (read, last 7 days), then **Earlier**. Empty groups are omitted.
+- A group is a small section label (with its count) followed by rows. There is no group container.
+- Rider rows (`NotificationItem audience="customer"`) sit directly on the surface that holds them, with a hairline between rows that starts at the text. A row is an icon, a title, supporting text and a timestamp.
+- **Unread** is a 3px petrol bar on the leading edge, a dot, a petrol timestamp and a semibold title. Nothing is tinted. The Owner presentation is unchanged.
+- **Bell panel:** one solid white surface with `shadow-sheet`. A header (title, unread status, Mark all read), the grouped rows, and a footer divided by one hairline with "See all notifications". Bodies clamp to two lines here and show in full on the page.
+- **Notifications page:** a heading with the unread count and Mark all read, then the grouped rows directly on the page. When everything is read the heading says "All caught up"; the existing empty state remains for no notifications.
+
 ## 17. Held-back features
 
 | Feature in the reference                        | Waits for                                  | Today                                                                                                                 |
@@ -478,7 +550,7 @@ These are open until Phase 6 removes them.
 - **Map style (decision 15).**
   - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console.
   - Changing it to the petrol palette is a later manual step.
-  - Marker colours are in code (`MapView`). The shop pin uses petrol. Cluster markers still use the clustering library's default blue/red renderer until the map work in Phase 3.
+  - Marker colours are in code (`MapView`): shop pins and cluster markers are petrol. The Google Cloud style on the Map ID is still the old one. Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
 - **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is `#EDF2F4`.
 
 ## 21. Changing the system

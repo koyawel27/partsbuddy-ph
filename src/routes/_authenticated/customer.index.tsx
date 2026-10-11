@@ -7,8 +7,9 @@ import { PartResultCard } from "@/components/customer/PartResultCard";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
-import { CategoryIcon } from "@/components/system/CategoryIcon";
+import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
 import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
+import { KeyHint } from "@/components/system/KeyHint";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
@@ -115,154 +116,157 @@ function MobileHome({
     <div className="flex flex-col pb-6">
       <header
         className={cn(
-          "pt-safe sticky top-0 z-30 bg-background transition-shadow duration-(--duration-base)",
+          "pt-safe sticky top-0 z-30 bg-primary text-primary-foreground transition-shadow duration-(--duration-base)",
           scrolled && "shadow-topbar",
         )}
       >
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2">
-            <CategoryIcon category="scooter" className="h-7 w-7 text-primary" />
+            <CategoryIcon category="scooter" className="h-7 w-7" />
 
             <p className="text-[17px] font-title tracking-tight">PartsPH</p>
           </div>
 
           <div className="flex min-w-0 items-center gap-3">
-            <p className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
+            <p className="flex min-w-0 items-center gap-1 text-meta text-primary-foreground/85">
               <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
 
               <span className="truncate">{locationLabel}</span>
             </p>
 
-            <CustomerNotificationButton />
+            <CustomerNotificationButton tone="onPetrol" />
           </div>
         </div>
       </header>
 
-      <div className="px-4 pt-2">
+      {/* The petrol band continues the header; the content panel overlaps it, as on Shop Detail. */}
+      <div className="bg-primary px-4 pb-10 pt-2 text-primary-foreground">
         <h1 className="text-title">What part are you looking for?</h1>
 
         <div className="mt-4">
           <SearchLink />
         </div>
 
-        <p className="mt-3 text-meta text-muted-foreground">{discoveryLabel}</p>
+        <p className="mt-3 text-meta text-primary-foreground/80">{discoveryLabel}</p>
       </div>
 
-      {!loc.hasLocation && loc.status !== "prompting" && (
-        <section className="mt-5 px-4">
-          <LocationPrompt onEnable={loc.request} />
+      <div className="relative -mt-5 rounded-t-sheet bg-background pt-1">
+        {!loc.hasLocation && loc.status !== "prompting" && (
+          <section className="mt-5 px-4">
+            <LocationPrompt onEnable={loc.request} />
+          </section>
+        )}
+
+        <section className="mt-6 px-4">
+          <div className="mb-2">
+            <h2 className="section-title">Browse by part type</h2>
+          </div>
+
+          <CategoryChips />
         </section>
-      )}
 
-      <section className="mt-6 px-4">
-        <div className="mb-2">
-          <h2 className="section-title">Browse by part type</h2>
-        </div>
+        <section className="mt-7">
+          <SectionHeading
+            title="Available nearby"
+            description="Shops with parts currently listed in stock."
+            action={
+              <Link
+                to="/customer/search"
+                search={{
+                  q: "",
+                  view: "map",
+                  radius: 25,
+                  sort: "nearest",
+                }}
+                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <MapPin aria-hidden className="h-4 w-4" />
+                Map
+              </Link>
+            }
+          />
 
-        <CategoryChips />
-      </section>
+          {shops.isLoading ? (
+            <SkeletonRow />
+          ) : shops.data && shops.data.length > 0 ? (
+            <>
+              <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-1">
+                {shops.data.map((shop) => (
+                  <ShopCard
+                    key={shop.shop_id}
+                    shopId={shop.shop_id}
+                    name={shop.shop_name}
+                    logoUrl={shop.shop_logo_url}
+                    distanceKm={shop.distance_km}
+                    partCount={shop.part_count}
+                    isVerified={shop.shop_is_verified}
+                  />
+                ))}
+              </div>
 
-      <section className="mt-7">
-        <SectionHeading
-          title="Available nearby"
-          description="Shops with parts currently listed in stock."
-          action={
-            <Link
-              to="/customer/search"
-              search={{
-                q: "",
-                view: "map",
-                radius: 25,
-                sort: "nearest",
-              }}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <MapPin aria-hidden className="h-4 w-4" />
-              Map
-            </Link>
-          }
-        />
+              <div className="mt-1 px-4">
+                <RefreshButton refreshing={refreshing} onRefresh={refreshDiscovery} />
+              </div>
+            </>
+          ) : (
+            <div className="px-4">
+              <NoNearby refreshing={refreshing} onRefresh={refreshDiscovery} />
+            </div>
+          )}
+        </section>
 
-        {shops.isLoading ? (
-          <SkeletonRow />
-        ) : shops.data && shops.data.length > 0 ? (
-          <>
-            <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-1">
-              {shops.data.map((shop) => (
-                <ShopCard
-                  key={shop.shop_id}
-                  shopId={shop.shop_id}
-                  name={shop.shop_name}
-                  logoUrl={shop.shop_logo_url}
-                  distanceKm={shop.distance_km}
-                  partCount={shop.part_count}
-                  isVerified={shop.shop_is_verified}
+        <section className="mt-7 px-4">
+          <SectionHeading
+            title="Recently listed"
+            description="Fresh parts added by local shops."
+            padded={false}
+            action={
+              <Link
+                to="/customer/search"
+                search={{
+                  q: "",
+                  view: "list",
+                  radius: 25,
+                  sort: "nearest",
+                }}
+                className="inline-flex min-h-11 shrink-0 items-center rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                See all
+              </Link>
+            }
+          />
+
+          {recent.isLoading ? (
+            <SkeletonList />
+          ) : recent.data && recent.data.length > 0 ? (
+            <div className="flex flex-col gap-3">
+              {recent.data.map((part) => (
+                <PartResultCard
+                  key={part.part_id}
+                  partId={part.part_id}
+                  name={part.part_name}
+                  brand={part.part_brand}
+                  category={part.part_category}
+                  condition={part.part_condition}
+                  price={part.part_price}
+                  photoPath={part.part_photo_urls[0]}
+                  compatibleModels={part.part_compatible_models}
+                  quantity={part.part_quantity}
+                  shopName={part.shop_name}
+                  distanceKm={part.distance_km}
+                  isFeatured={part.is_featured}
                 />
               ))}
             </div>
-
-            <div className="mt-1 px-4">
-              <RefreshButton refreshing={refreshing} onRefresh={refreshDiscovery} />
-            </div>
-          </>
-        ) : (
-          <div className="px-4">
-            <NoNearby refreshing={refreshing} onRefresh={refreshDiscovery} />
-          </div>
-        )}
-      </section>
-
-      <section className="mt-7 px-4">
-        <SectionHeading
-          title="Recently listed"
-          description="Fresh parts added by local shops."
-          padded={false}
-          action={
-            <Link
-              to="/customer/search"
-              search={{
-                q: "",
-                view: "list",
-                radius: 25,
-                sort: "nearest",
-              }}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-touch px-2 text-[14px] font-semibold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              See all
-            </Link>
-          }
-        />
-
-        {recent.isLoading ? (
-          <SkeletonList />
-        ) : recent.data && recent.data.length > 0 ? (
-          <div className="flex flex-col gap-3">
-            {recent.data.map((part) => (
-              <PartResultCard
-                key={part.part_id}
-                partId={part.part_id}
-                name={part.part_name}
-                brand={part.part_brand}
-                category={part.part_category}
-                condition={part.part_condition}
-                price={part.part_price}
-                photoPath={part.part_photo_urls[0]}
-                compatibleModels={part.part_compatible_models}
-                quantity={part.part_quantity}
-                shopName={part.shop_name}
-                distanceKm={part.distance_km}
-                isFeatured={part.is_featured}
-              />
-            ))}
-          </div>
-        ) : (
-          <EmptyState
-            icon={<Search />}
-            title="No parts yet"
-            description="Check back soon or search for something specific."
-          />
-        )}
-      </section>
+          ) : (
+            <EmptyState
+              icon={<Search />}
+              title="No parts yet"
+              description="Check back soon or search for something specific."
+            />
+          )}
+        </section>
+      </div>
     </div>
   );
 }
@@ -283,257 +287,199 @@ function DesktopHome({
   refreshDiscovery: () => void;
 }) {
   const locationLabel = loc.hasLocation
-    ? "Location on — results sorted by distance"
+    ? "Near you"
     : loc.status === "prompting"
-      ? "Detecting your location..."
-      : "Location off — distances unavailable";
+      ? "Detecting..."
+      : "Location not set";
 
   return (
-    <div className="pb-12">
-      <section className="relative overflow-hidden bg-primary px-8 py-9 text-primary-foreground xl:px-10 xl:py-11">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-[0.08] [background-image:radial-gradient(circle_at_center,currentColor_1px,transparent_1px)] [background-size:18px_18px]"
-        />
+    <div className="rider-desktop-container pb-12 pt-8">
+      <header className="flex items-end justify-between gap-6">
+        <div className="min-w-0">
+          <h1 className="text-title">What part are you looking for?</h1>
 
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-16 -top-24 h-96 w-96 rounded-full border border-white/10"
-        />
-
-        <div className="relative grid grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] items-center gap-12 xl:gap-16">
-          <div>
-            <h1 className="max-w-[560px] text-[36px] font-extrabold leading-[1.06] tracking-[-0.03em] xl:text-[42px]">
-              Find motorcycle parts near you.
-            </h1>
-
-            <p className="mt-4 max-w-[520px] text-[15px] leading-relaxed text-primary-foreground/75">
-              Search live inventory from nearby local shops — filter by part type, condition, and
-              distance. Use the search bar above to start.
-            </p>
-
-            <div className="mt-6 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.1em] text-primary-foreground/75">
-              <MapPin className="h-3.5 w-3.5 shrink-0" />
+          <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-meta text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
               {locationLabel}
-            </div>
+            </span>
 
-            <div className="mt-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-primary-foreground/55">
-              <span className="h-px w-5 bg-primary-foreground/25" />
-              {discoveryLabel}
-            </div>
+            <span>{discoveryLabel}</span>
 
-            {!loc.hasLocation && loc.status !== "prompting" && (
-              <Button variant="secondary" className="mt-5 h-10" onClick={loc.request}>
-                <MapPin className="h-4 w-4" />
-                Enable location
-              </Button>
-            )}
-          </div>
+            <KeyHint keys={["/"]} label="to search" />
+          </p>
+        </div>
 
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-sm">
-            <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-primary-foreground/60">
-              Nearby discovery
-            </p>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button asChild variant="secondary">
+            <Link
+              to="/customer/search"
+              search={{
+                q: "",
+                view: "list",
+                radius: 25,
+                sort: "nearest",
+              }}
+            >
+              <Search />
+              Browse all parts
+            </Link>
+          </Button>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <HeroMetric value={shops.data?.length ?? 0} label="Nearby shops" />
+          <Button asChild variant="subtle">
+            <Link
+              to="/customer/search"
+              search={{
+                q: "",
+                view: "map",
+                radius: 25,
+                sort: "nearest",
+              }}
+            >
+              <MapPin />
+              Open map
+            </Link>
+          </Button>
+        </div>
+      </header>
 
-              <HeroMetric value={recent.data?.length ?? 0} label="Recent listings" />
-            </div>
+      {!loc.hasLocation && loc.status !== "prompting" && (
+        <section className="mt-6">
+          <LocationPrompt onEnable={loc.request} />
+        </section>
+      )}
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button asChild variant="secondary" className="h-10">
+      <section className="mt-8">
+        <h2 className="section-title">Browse by part type</h2>
+
+        <div className="mt-3 grid grid-cols-5 gap-3 xl:grid-cols-9">
+          {CATEGORIES.map((category) => (
+            <Link
+              key={category.value}
+              to="/customer/search"
+              search={{
+                q: "",
+                category: category.value,
+                view: "list",
+                radius: 25,
+                sort: "nearest",
+              }}
+              className="flex flex-col items-center gap-2 rounded-card bg-card px-2 py-4 text-center text-[14px] font-semibold shadow-rest transition-[background-color,box-shadow] duration-(--duration-base) ease-standard hover:bg-hover hover:shadow-raised focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <CategoryIcon
+                category={category.value as PartCategory}
+                className="h-6 w-6 text-primary"
+              />
+
+              {category.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="mt-10 grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_21.25rem] xl:gap-10">
+        <section className="min-w-0">
+          <SectionHeading
+            title="Recently listed"
+            description="Fresh parts added by local shops."
+            padded={false}
+            action={
+              <Button asChild variant="ghost" size="sm">
                 <Link
                   to="/customer/search"
                   search={{
                     q: "",
                     view: "list",
                     radius: 25,
-                    sort: "nearest",
+                    sort: "newest",
                   }}
                 >
-                  <Search className="h-4 w-4" />
-                  Browse all parts
+                  See all
+                  <ArrowRight />
                 </Link>
               </Button>
+            }
+          />
 
-              <Button
-                asChild
-                variant="outline"
-                className="h-10 border-white/25 bg-transparent text-primary-foreground hover:bg-white/10 hover:text-primary-foreground"
-              >
-                <Link
-                  to="/customer/search"
-                  search={{
-                    q: "",
-                    view: "map",
-                    radius: 25,
-                    sort: "nearest",
-                  }}
-                >
-                  <MapPin className="h-4 w-4" />
-                  Open map
-                </Link>
-              </Button>
+          {recent.isLoading ? (
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3" aria-hidden>
+              {Array.from({
+                length: 6,
+              }).map((_, index) => (
+                <Skeleton key={index} className="h-[300px] rounded-card" />
+              ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="px-6 py-8 xl:px-8">
-        <section>
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-xl font-extrabold tracking-tight">Browse by part type</h2>
-
-              <p className="mt-1 text-[13px] text-muted-foreground">
-                Jump straight into the category you need.
-              </p>
+          ) : recent.data && recent.data.length > 0 ? (
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+              {recent.data.map((part) => (
+                <PartResultCard
+                  key={part.part_id}
+                  layout="grid"
+                  partId={part.part_id}
+                  name={part.part_name}
+                  brand={part.part_brand}
+                  category={part.part_category}
+                  condition={part.part_condition}
+                  price={part.part_price}
+                  photoPath={part.part_photo_urls[0]}
+                  compatibleModels={part.part_compatible_models}
+                  quantity={part.part_quantity}
+                  shopName={part.shop_name}
+                  distanceKm={part.distance_km}
+                  isFeatured={part.is_featured}
+                />
+              ))}
             </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-4 gap-2 xl:grid-cols-5 2xl:grid-cols-9">
-            {CATEGORIES.map((category) => (
-              <Link
-                key={category.value}
-                to="/customer/search"
-                search={{
-                  q: "",
-                  category: category.value,
-                  view: "list",
-                  radius: 25,
-                  sort: "nearest",
-                }}
-                className="rounded-xl border border-border bg-card px-4 py-3 text-center text-[13px] font-semibold transition-colors hover:border-primary/30 hover:bg-primary-soft hover:text-primary"
-              >
-                {category.label}
-              </Link>
-            ))}
-          </div>
+          ) : (
+            <EmptyState
+              icon={<Search />}
+              title="No parts yet"
+              description="Check back soon or search for something specific."
+            />
+          )}
         </section>
 
-        <div className="mt-10 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
-          <section className="min-w-0">
-            <SectionHeading
-              title="Recently listed"
-              description="Fresh parts added by local shops."
-              padded={false}
-              desktop
-              action={
-                <Button asChild variant="ghost" size="sm">
-                  <Link
-                    to="/customer/search"
-                    search={{
-                      q: "",
-                      view: "list",
-                      radius: 25,
-                      sort: "newest",
-                    }}
-                  >
-                    See all
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-              }
-            />
+        <aside className="min-w-0">
+          <SectionHeading
+            title="Available nearby"
+            description="Shops with parts currently listed in stock."
+            padded={false}
+          />
 
-            {recent.isLoading ? (
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-                {Array.from({
-                  length: 6,
-                }).map((_, index) => (
-                  <Skeleton key={index} className="h-[300px] rounded-card" />
-                ))}
-              </div>
-            ) : recent.data && recent.data.length > 0 ? (
-              <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
-                {recent.data.map((part) => (
-                  <PartResultCard
-                    key={part.part_id}
-                    layout="grid"
-                    partId={part.part_id}
-                    name={part.part_name}
-                    brand={part.part_brand}
-                    category={part.part_category}
-                    condition={part.part_condition}
-                    price={part.part_price}
-                    photoPath={part.part_photo_urls[0]}
-                    compatibleModels={part.part_compatible_models}
-                    quantity={part.part_quantity}
-                    shopName={part.shop_name}
-                    distanceKm={part.distance_km}
-                    isFeatured={part.is_featured}
-                  />
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                icon={<Search className="h-8 w-8" />}
-                title="No parts yet"
-                description="Check back soon or search for something specific."
-              />
-            )}
-          </section>
-
-          <aside className="min-w-0">
-            <div className="mb-4 flex items-end justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-extrabold tracking-tight">Available nearby</h2>
-
-                <p className="mt-1 text-[13px] text-muted-foreground">
-                  Shops with parts currently in stock.
-                </p>
-              </div>
-
-              <RefreshButton refreshing={refreshing} onRefresh={refreshDiscovery} />
+          {shops.isLoading ? (
+            <div className="space-y-2" aria-hidden>
+              {Array.from({
+                length: 5,
+              }).map((_, index) => (
+                <Skeleton key={index} className="h-[76px] rounded-card" />
+              ))}
             </div>
-
-            {shops.isLoading ? (
-              <div className="space-y-2">
-                {Array.from({
-                  length: 5,
-                }).map((_, index) => (
-                  <Skeleton key={index} className="h-[76px] rounded-card" />
+          ) : shops.data && shops.data.length > 0 ? (
+            <>
+              <GroupedList>
+                {shops.data.map((shop) => (
+                  <GroupedListItem key={shop.shop_id} inset={60}>
+                    <ShopCard
+                      variant="row"
+                      shopId={shop.shop_id}
+                      name={shop.shop_name}
+                      logoUrl={shop.shop_logo_url}
+                      distanceKm={shop.distance_km}
+                      partCount={shop.part_count}
+                      isVerified={shop.shop_is_verified}
+                    />
+                  </GroupedListItem>
                 ))}
-              </div>
-            ) : shops.data && shops.data.length > 0 ? (
-              <>
-                <GroupedList>
-                  {shops.data.map((shop) => (
-                    <GroupedListItem key={shop.shop_id} inset={60}>
-                      <ShopCard
-                        variant="row"
-                        shopId={shop.shop_id}
-                        name={shop.shop_name}
-                        logoUrl={shop.shop_logo_url}
-                        distanceKm={shop.distance_km}
-                        partCount={shop.part_count}
-                        isVerified={shop.shop_is_verified}
-                      />
-                    </GroupedListItem>
-                  ))}
-                </GroupedList>
+              </GroupedList>
 
-                <Button asChild variant="outline" className="mt-3 w-full rounded-lg">
-                  <Link
-                    to="/customer/search"
-                    search={{
-                      q: "",
-                      view: "map",
-                      radius: 25,
-                      sort: "nearest",
-                    }}
-                  >
-                    <MapPin className="h-4 w-4" />
-                    Open map
-                  </Link>
-                </Button>
-              </>
-            ) : (
-              <NoNearby refreshing={refreshing} onRefresh={refreshDiscovery} />
-            )}
-          </aside>
-        </div>
+              <div className="mt-1">
+                <RefreshButton refreshing={refreshing} onRefresh={refreshDiscovery} />
+              </div>
+            </>
+          ) : (
+            <NoNearby refreshing={refreshing} onRefresh={refreshDiscovery} />
+          )}
+        </aside>
       </div>
     </div>
   );
@@ -550,22 +496,12 @@ function SearchLink() {
         sort: "nearest",
       }}
       aria-label="Search motorcycle parts"
-      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) hover:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/15"
+      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
     >
       <Search aria-hidden className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
 
       <span className="min-w-0 truncate text-field">Search parts, brands, or models...</span>
     </Link>
-  );
-}
-
-function HeroMetric({ value, label }: { value: string | number; label: string }) {
-  return (
-    <div className="rounded-xl border border-white/10 bg-black/10 px-3 py-3">
-      <p className="text-lg font-extrabold">{value}</p>
-
-      <p className="mt-0.5 text-[10px] font-medium text-primary-foreground/65">{label}</p>
-    </div>
   );
 }
 
@@ -585,22 +521,18 @@ function SectionHeading({
   description,
   action,
   padded = true,
-  desktop = false,
 }: {
   title: string;
   description: string;
   action?: React.ReactNode;
   padded?: boolean;
-  desktop?: boolean;
 }) {
   return (
     <div className={`mb-3 flex items-start justify-between gap-4 ${padded ? "px-4" : ""}`}>
       <div className="min-w-0">
-        <h2 className={desktop ? "text-xl font-title tracking-tight" : "section-title"}>{title}</h2>
+        <h2 className="section-title">{title}</h2>
 
-        <p className={`mt-1 text-muted-foreground ${desktop ? "text-[13px]" : "text-meta"}`}>
-          {description}
-        </p>
+        <p className="mt-1 text-meta text-muted-foreground">{description}</p>
       </div>
 
       {action}

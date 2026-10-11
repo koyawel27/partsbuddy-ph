@@ -35,9 +35,12 @@ function timeAgo(iso: string) {
 export function NotificationItem({
   n,
   audience = "shop_owner",
+  compact = false,
 }: {
   n: NotificationRow;
   audience?: "customer" | "shop_owner";
+  /** Rider panel rows clamp the body to two lines; the full page shows all of it. */
+  compact?: boolean;
 }) {
   const { Icon, className, label } = iconFor(n.type);
   const mark = useMarkNotification();
@@ -58,7 +61,66 @@ export function NotificationItem({
     }
   }
 
-  const customerStyle = audience === "customer";
+  if (audience === "customer") {
+    // Rider rows are flat: they sit directly on whatever surface holds them (the bell sheet or the
+    // page) with a hairline between rows that starts at the text. Unread is a petrol bar on the
+    // leading edge, a dot, a petrol timestamp and a heavier title, so it never relies on colour
+    // alone and nothing is tinted.
+    const unread = !n.is_read;
+
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        className={cn(
+          "relative flex w-full min-h-[68px] items-start gap-3 bg-card px-4 py-3.5 text-left transition-colors duration-(--duration-quick) ease-standard hover:bg-hover",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+          "not-first:before:pointer-events-none not-first:before:absolute not-first:before:left-[3.25rem] not-first:before:right-0 not-first:before:top-0 not-first:before:border-t not-first:before:border-border not-first:before:content-['']",
+          unread &&
+            "after:pointer-events-none after:absolute after:inset-y-0 after:left-0 after:w-[3px] after:bg-primary after:content-['']",
+        )}
+      >
+        <span
+          className={cn("mt-0.5 grid h-6 w-6 shrink-0 place-items-center", className)}
+          aria-hidden
+        >
+          <Icon className={cn("h-5 w-5", unread && "stroke-[2.25]")} />
+        </span>
+        <span className="sr-only">
+          {label}. {unread ? "Unread" : "Read"}.
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-start justify-between gap-3">
+            <p
+              className={cn(
+                "min-w-0 break-words text-[15px] leading-snug text-foreground",
+                unread ? "font-semibold" : "font-medium",
+              )}
+            >
+              {n.title}
+            </p>
+            <span
+              className={cn(
+                "flex shrink-0 items-center gap-1.5 pt-0.5 text-[12px] tabular-nums",
+                unread ? "font-semibold text-primary" : "text-foreground-tertiary",
+              )}
+            >
+              {timeAgo(n.created_at)}
+              {unread && <span className="h-2 w-2 rounded-full bg-primary" aria-hidden />}
+            </span>
+          </div>
+          <p
+            className={cn(
+              "mt-1 break-words text-[13px] leading-relaxed text-muted-foreground",
+              compact && "line-clamp-2",
+            )}
+          >
+            {n.body}
+          </p>
+        </div>
+      </button>
+    );
+  }
 
   return (
     <button
@@ -67,17 +129,10 @@ export function NotificationItem({
       className={cn(
         "flex w-full min-h-[68px] items-start gap-3 text-left transition-colors",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        // Rider rows sit in a grouped list: hairlines start at the text, not the edge.
-        customerStyle
-          ? "relative px-4 py-3.5 not-first:before:pointer-events-none not-first:before:absolute not-first:before:left-[3.25rem] not-first:before:right-0 not-first:before:top-0 not-first:before:border-t not-first:before:border-border not-first:before:content-['']"
-          : "rounded-card p-3.5",
-        customerStyle
-          ? n.is_read
-            ? "bg-card hover:bg-hover"
-            : "bg-primary-soft/45 hover:bg-primary-soft/65"
-          : n.is_read
-            ? "bg-card shadow-rest hover:bg-hover"
-            : "bg-primary-soft hover:bg-primary-soft-hover",
+        "rounded-card p-3.5",
+        n.is_read
+          ? "bg-card shadow-rest hover:bg-hover"
+          : "bg-primary-soft hover:bg-primary-soft-hover",
       )}
     >
       <span className={cn("grid h-6 w-6 shrink-0 place-items-center", className)} aria-hidden>

@@ -1,6 +1,6 @@
 # PartsPH design-system implementation plan
 
-**Status:** approved 2026-10-06. Batch 1 (Phase 0 and Phase 1) is implemented in the working tree; Phase 2 starts only after explicit approval.
+**Status:** approved 2026-10-06. Phases 0 to 3 are implemented; Phase 4 starts only after explicit approval.
 
 **Design reference:** `docs/design/final-direction.html` (the approved "Petrol, refined" direction). Tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`, which wins where the two disagree.
 
@@ -509,6 +509,22 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 - **Account:** the Rider Profile screen is headed "Account" to match the tab bar.
 - **Search map on phones:** the 24px page overscroll below the map is removed.
 - **Desktop:** shared components changed, so the desktop trees take the new cards, contact actions and tokens, but their layouts are untouched until Phase 3.
+
+**Phase 3 implementation notes (Rider desktop).** `docs/DESIGN_SYSTEM.md` §16b records the result.
+
+- **Search workspace:** the chip bar uses radio menus (`DropdownMenu`) rather than popovers, for arrow-key navigation and typeahead. Hide/Show map is a local, remembered choice; the `view` param keeps its meaning (`view=map` opens the map and widens the first page to 100) but is not written on desktop. Only the first 20 results (or 100 for `view=map`) are pinned, as before.
+- **Lazy map:** `MapView` is its own chunk behind `LazyMapView`, and is mounted only while visible with results to plot. The phone map uses the same wrapper.
+- **`pins` is now memoised.** It used to be a new array every render, which re-ran the marker effect on every render; this only reduces effect runs.
+- **Home:** the dark hero, the dot pattern and the "Nearby shops" / "Recent listings" metric tiles are gone (decision 3). "Open map" moved into the header.
+- **Part and Shop Detail:** layouts rebuilt for desktop; mobile trees untouched. Shop Detail shows the full week of hours instead of a disclosure.
+- **Unchanged on purpose:** every query, mutation and analytics call; the `search_appearance` effect; signed-image helpers; the map's marker lifecycle. The info window still reads "N parts", which counts loaded results (E2), because it is existing phone behaviour.
+
+**Phase 3 visual refinement (white ground, petrol, flat notifications).** `docs/DESIGN_SYSTEM.md` §16c records the result. It changes presentation only: no routes, queries, mutations, analytics or map behaviour changed.
+
+- A tinted blue-gray Rider ground and tinted sections were tried and rejected. The Rider app keeps a white ground through a scoped `rider-ground` class (the Owner app keeps the shared tokens until Phase 4). White cards separate by soft shadow and spacing, with no outlines on ordinary containers.
+- The desktop header is solid petrol, and so are the phone Discover band and the desktop Shop Detail identity band.
+- Notifications are grouped by read state and age (no invented categories) and are flat: no card inside the bell panel, no group cards on the page.
+- Known limit: this was checked on localhost only. The live map was not checked.
 
 **Backend tracks**, run separately, each needing migrations, an RLS review and your approval:
 

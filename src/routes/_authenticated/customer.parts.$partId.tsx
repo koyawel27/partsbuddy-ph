@@ -3,8 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, SearchX, Store } from "lucide-react";
 
 import { EmptyState } from "@/components/EmptyState";
-import { ContactActions, ContactBar } from "@/components/customer/ContactActions";
-import { DistanceBadge, StockBadge } from "@/components/customer/DistanceBadge";
+import { ContactActions, ContactBar, type ContactShop } from "@/components/customer/ContactActions";
+import { DistanceBadge } from "@/components/customer/DistanceBadge";
 import { PhotoCarousel } from "@/components/customer/PhotoCarousel";
 import { SignedImage } from "@/components/customer/SignedImage";
 import { AnswerLine } from "@/components/system/AnswerLine";
@@ -140,7 +140,7 @@ function PartDetail() {
   }, [loc.location, data]);
 
   if (isLoading) {
-    return <PartDetailSkeleton />;
+    return <PartDetailSkeleton desktop={isDesktop} />;
   }
 
   if (!data) {
@@ -272,207 +272,143 @@ function PartDetail() {
 
   return (
     <div className="pb-12">
-      <div className="mx-auto max-w-[1180px] px-8 py-8 xl:py-10">
+      <div className="rider-desktop-container pt-6">
         <button
           type="button"
           onClick={goBack}
-          className="mb-7 inline-flex min-h-10 items-center gap-2 rounded-field bg-card px-3.5 text-[13px] font-semibold shadow-rest transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="inline-flex h-10 items-center gap-1.5 rounded-field bg-card pl-2.5 pr-3.5 text-[14px] font-semibold shadow-rest transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
-          <ChevronLeft className="h-4 w-4" />
-          Back to results
+          <ChevronLeft aria-hidden className="h-4 w-4" />
+          Back
         </button>
 
-        <div className="grid grid-cols-[430px_minmax(0,1fr)] items-start gap-12 xl:grid-cols-[440px_minmax(0,1fr)] xl:gap-16">
-          {/* Gallery */}
-          <section className="min-w-0">
-            <div className="overflow-hidden rounded-card bg-card shadow-rest">
+        <div className="mt-5 grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-10 xl:gap-14">
+          {/* Photos and specifications */}
+          <div className="min-w-0">
+            <div className="overflow-hidden rounded-card bg-surface-muted shadow-rest">
               <PhotoCarousel
                 paths={data.photo_urls}
                 alt={data.name}
+                aspectClassName="aspect-[4/3]"
                 fallback={<CategoryIcon category={glyph} className="h-16 w-16" />}
               />
             </div>
 
             {data.photo_urls.length > 0 && (
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
+              <p className="mt-2 text-meta text-muted-foreground">
                 Photos are supplied by the shop.
               </p>
             )}
-          </section>
 
-          {/* Product information */}
-          <section className="min-w-0 pt-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <PartBadges
-                category={data.category}
-                condition={data.condition}
-                quantity={data.quantity}
-                threshold={data.low_stock_threshold}
-              />
-            </div>
+            <GroupedList className="mt-6">
+              <GroupedListItem>
+                <SpecRow
+                  label="Category"
+                  value={
+                    <span className="inline-flex items-center gap-1.5">
+                      <CategoryIcon category={glyph} className="h-[18px] w-[18px]" />
+                      {CATEGORY_LABEL.get(data.category) ?? titleCase(data.category)}
+                    </span>
+                  }
+                />
+              </GroupedListItem>
 
-            <h1 className="mt-4 max-w-[620px] text-[34px] font-title leading-[1.08] tracking-[-0.035em]">
-              {data.name}
-            </h1>
+              <GroupedListItem>
+                <SpecRow label="Condition" value={titleCase(data.condition)} />
+              </GroupedListItem>
 
-            {data.brand && (
-              <p className="mt-2 text-[12px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                {data.brand}
-              </p>
-            )}
-
-            <p className="mt-6 text-[36px] font-bold leading-none tabular-nums">
-              {formatPeso(data.price)}
-            </p>
-
-            {/* Facts */}
-            <div className="mt-7 grid grid-cols-2 py-4 xl:grid-cols-4">
-              <Fact label="Condition" value={data.condition} />
-
-              <Fact label="Availability" value={data.quantity > 0 ? "In stock" : "Out of stock"} />
-
-              <Fact label="Category" value={data.category} />
-
-              <div className="min-w-0 px-3 py-2 first:pl-0 xl:last:pr-0">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Seller distance
-                </p>
-
-                <div className="mt-2">
-                  <DistanceBadge km={km} />
-                </div>
-              </div>
-            </div>
-
-            {/* Seller */}
-            {shop && (
-              <>
-                <div className="mt-6">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                    Available from
-                  </p>
-
-                  <Link
-                    to="/customer/shops/$shopId"
-                    params={{
-                      shopId: shop.id,
-                    }}
-                    className="mt-3 flex items-center gap-4 rounded-card bg-card p-4 shadow-rest transition-colors hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <ShopLogoTile name={shop.name} logoUrl={shop.logo_url} />
-
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-name">{shop.name}</p>
-
-                      <div className="mt-1.5">
-                        <DistanceBadge km={km} />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-[13px] font-semibold text-primary">
-                      View shop
-                      <ChevronRight className="h-4 w-4" />
-                    </div>
-                  </Link>
-                </div>
-
-                <ContactActions shop={shop} layout="grid" className="mt-5" />
-              </>
-            )}
-          </section>
-        </div>
-
-        {/* Supporting product information */}
-        {(data.description || data.compatible_models.length > 0) && (
-          <section className="mt-10 pt-8">
-            <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.7fr)]">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                  Product information
-                </p>
-
-                <h2 className="mt-1 text-xl font-title tracking-tight">Description</h2>
-
-                {data.description ? (
-                  <p className="mt-4 max-w-[720px] whitespace-pre-line text-[14px] leading-7 text-foreground/85">
-                    {data.description}
-                  </p>
-                ) : (
-                  <p className="mt-4 text-[13px] text-muted-foreground">
-                    No additional description provided by the seller.
-                  </p>
-                )}
-              </div>
-
-              {data.compatible_models.length > 0 && (
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                    Fitment
-                  </p>
-
-                  <h2 className="mt-1 text-lg font-title">Compatible models</h2>
-
-                  <FitmentTags models={data.compatible_models} showIcon={false} />
-                </div>
+              {data.brand && (
+                <GroupedListItem>
+                  <SpecRow label="Brand" value={data.brand} />
+                </GroupedListItem>
               )}
+            </GroupedList>
+          </div>
+
+          {/* The answer, the seller and the ways to reach them */}
+          <div className="min-w-0">
+            <h1 className="break-words text-title">{data.name}</h1>
+
+            {data.brand && <p className="mt-1 text-meta text-muted-foreground">{data.brand}</p>}
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <p className="text-price-lg tabular-nums">{formatPeso(data.price)}</p>
+
+              <Badge variant="secondary" className="capitalize">
+                {data.condition}
+              </Badge>
             </div>
-          </section>
-        )}
+
+            <AnswerLine
+              className="mt-2 text-[14px]"
+              quantity={data.quantity}
+              lowStockThreshold={data.low_stock_threshold}
+            />
+
+            {data.compatible_models.length > 0 && (
+              <section className="mt-5">
+                <h2 className="text-label text-muted-foreground">Fits</h2>
+
+                <FitmentTags models={data.compatible_models} showIcon={false} />
+              </section>
+            )}
+
+            {shop && (
+              <section aria-label="Seller" className="mt-6">
+                <SellerPanel shop={shop} km={km} />
+              </section>
+            )}
+
+            {data.description && (
+              <section className="mt-8">
+                <h2 className="section-title">Part details</h2>
+
+                <p className="mt-2 max-w-[65ch] whitespace-pre-line break-words text-body text-foreground/85">
+                  {data.description}
+                </p>
+              </section>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function PartDetailSkeleton() {
-  return (
-    <div aria-busy="true" aria-label="Loading part" className="mx-auto max-w-[1180px]">
-      <Skeleton className="aspect-[4/3] w-full rounded-none lg:mx-8 lg:mt-8 lg:aspect-[16/7] lg:w-auto lg:rounded-card" />
+function PartDetailSkeleton({ desktop }: { desktop: boolean }) {
+  if (desktop) {
+    return (
+      <div aria-busy="true" aria-label="Loading part" className="rider-desktop-container pt-6">
+        <Skeleton className="h-10 w-20 rounded-field" />
 
-      <div className="relative -mt-5 space-y-3 rounded-t-sheet bg-background px-4 pb-6 pt-5 lg:mt-0 lg:px-8">
+        <div className="mt-5 grid grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-start gap-10 xl:gap-14">
+          <div className="space-y-4">
+            <Skeleton className="aspect-[4/3] w-full rounded-card" />
+            <Skeleton className="h-28 w-full rounded-card" />
+          </div>
+
+          <div className="space-y-3">
+            <Skeleton className="h-8 w-3/4" />
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-9 w-1/4" />
+            <Skeleton className="h-36 w-full rounded-card" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div aria-busy="true" aria-label="Loading part">
+      <Skeleton className="aspect-[4/3] w-full rounded-none" />
+
+      <div className="relative -mt-5 space-y-3 rounded-t-sheet bg-background px-4 pb-6 pt-5">
         <Skeleton className="h-8 w-3/4" />
         <Skeleton className="h-4 w-1/2" />
         <Skeleton className="h-9 w-1/3" />
         <Skeleton className="h-20 w-full rounded-card" />
         <Skeleton className="h-28 w-full rounded-card" />
       </div>
-    </div>
-  );
-}
-
-function PartBadges({
-  category,
-  condition,
-  quantity,
-  threshold,
-}: {
-  category: string;
-  condition: string;
-  quantity: number;
-  threshold: number;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <Badge variant="secondary" className="capitalize">
-        {category}
-      </Badge>
-
-      <Badge variant="secondary" className="capitalize">
-        {condition}
-      </Badge>
-
-      <StockBadge quantity={quantity} threshold={threshold} />
-    </div>
-  );
-}
-
-function Fact({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="min-w-0 px-3 py-2 first:pl-0">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-        {label}
-      </p>
-
-      <p className="mt-2 truncate text-[13px] font-bold capitalize">{value}</p>
     </div>
   );
 }
@@ -592,5 +528,59 @@ function SellerCard({
 
       <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-muted-foreground" />
     </Link>
+  );
+}
+
+/** Desktop seller panel: the shop, its open status and every contact channel in one card. */
+function SellerPanel({
+  shop,
+  km,
+}: {
+  shop: {
+    id: string;
+    name: string;
+    logo_url: string | null;
+    operating_hours: Parameters<typeof computeOpenStatus>[0];
+  } & ContactShop;
+  km: number | null;
+}) {
+  const openStatus = computeOpenStatus(shop.operating_hours);
+
+  return (
+    <div className="rounded-card bg-card p-4 shadow-rest">
+      <Link
+        to="/customer/shops/$shopId"
+        params={{
+          shopId: shop.id,
+        }}
+        className="-m-1 flex items-center gap-3 rounded-touch p-1 transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <ShopLogoTile name={shop.name} logoUrl={shop.logo_url} />
+
+        <div className="min-w-0 flex-1">
+          <p className="line-clamp-2 break-words text-name">{shop.name}</p>
+
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <DistanceBadge km={km} />
+
+            {openStatus &&
+              (openStatus.isOpen ? (
+                <StatusText tone="ok">
+                  {openStatus.closesAt ? `Open until ${openStatus.closesAt}` : "Open now"}
+                </StatusText>
+              ) : (
+                <StatusText tone="neutral">Closed now</StatusText>
+              ))}
+          </div>
+        </div>
+
+        <span className="inline-flex shrink-0 items-center gap-0.5 text-[14px] font-semibold text-primary">
+          View shop
+          <ChevronRight aria-hidden className="h-4 w-4" />
+        </span>
+      </Link>
+
+      <ContactActions shop={shop} layout="grid" className="mt-4" />
+    </div>
   );
 }
