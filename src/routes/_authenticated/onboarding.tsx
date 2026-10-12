@@ -30,6 +30,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useSession } from "@/hooks/useAuth";
+import { useOwnerGround } from "@/hooks/useOwnerGround";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { requireShopOwner } from "@/lib/route-guards";
 import { cleanupUserFiles, uploadUserFile } from "@/lib/storage";
@@ -68,6 +69,8 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
 const STEPS = ["Shop details", "Location", "Finish"];
 
 function Onboarding() {
+  useOwnerGround();
+
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const [coords, setCoords] = useState<Coords | null>(null);

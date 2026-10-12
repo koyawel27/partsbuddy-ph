@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 import { isRiderDetailPath } from "@/lib/rider-paths";
+import { ownerBottomBar } from "@/lib/owner-paths";
 
 function NotFoundComponent() {
   const router = useRouter();
@@ -264,11 +265,16 @@ function RootComponent() {
   // Detail pages show the contact bar instead of the tab bar.
   const isRiderDetail = isRiderDetailPath(pathname);
 
+  // Owner pages carry the tab bar, or the part editor's save bar, at the bottom.
+  const ownerBar = ownerBottomBar(pathname);
+
   const toastBottomOffset = isRiderDetail
     ? "calc(var(--rider-contact-bar-height) + env(safe-area-inset-bottom) + 0.75rem)"
-    : isCustomerRoute
+    : isCustomerRoute || ownerBar === "tab"
       ? "calc(var(--rider-bottom-nav-height) + env(safe-area-inset-bottom) + 0.75rem)"
-      : "calc(env(safe-area-inset-bottom) + 1rem)";
+      : ownerBar === "save"
+        ? "calc(var(--owner-save-bar-height) + env(safe-area-inset-bottom) + 0.75rem)"
+        : "calc(env(safe-area-inset-bottom) + 1rem)";
 
   return (
     <QueryClientProvider client={queryClient}>

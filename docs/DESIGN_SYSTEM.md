@@ -1,7 +1,7 @@
 # PartsPH Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets) and Phase 3 (Rider desktop). Remaining screens migrate in Phases 4–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop) and Phase 4 (Shop Owner on phones and tablets). Remaining screens migrate in Phases 5–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -20,17 +20,17 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 
 ### Surfaces and text
 
-| Token                                       | Value     | Use                                                                           |
-| ------------------------------------------- | --------- | ----------------------------------------------------------------------------- |
-| `--background`                              | `#EDF2F4` | Page ground. One step deeper than white, so borderless cards separate by tone |
-| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                         |
-| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons           |
-| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                 |
-| `--hover`                                   | `#F5F8F9` | Row and card hover                                                            |
-| `--selected`                                | `#E9F2F5` | Selected table row                                                            |
-| `--foreground`                              | `#102229` | Ink: primary text                                                             |
-| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                       |
-| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                |
+| Token                                       | Value     | Use                                                                                                               |
+| ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `--background`                              | `#EDF2F4` | Shared page ground, now used only by the auth screens. The Rider and Owner apps re-value it to white (§16c, §16d) |
+| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                                                             |
+| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons                                               |
+| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                                                     |
+| `--hover`                                   | `#F5F8F9` | Row and card hover                                                                                                |
+| `--selected`                                | `#E9F2F5` | Selected table row                                                                                                |
+| `--foreground`                              | `#102229` | Ink: primary text                                                                                                 |
+| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                                                           |
+| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                                                    |
 
 ### Lines
 
@@ -281,15 +281,15 @@ A selected state always has a cue stronger than a pale fill.
 
 ### App-level components (`src/components/`)
 
-| Component                       | Treatment                                                                                                                                                                     |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                            |
-| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                        |
-| `FormSection`                   | **Interim:** a borderless resting card with a plain petrol glyph.<br>**Final:** "heading plus spacing", applied when the form screens drop their nested field boxes (Phase 4) |
-| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2               |
-| `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                            |
-| `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                              |
-| `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                        |
+| Component                       | Treatment                                                                                                                                                                                                                                              |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                                                                                                     |
+| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                                                                                                 |
+| `FormSection`                   | "Heading plus spacing": no card. Phones stack the heading above its fields; from `md` the heading takes its own column (13rem) beside them. Sections are divided by one hairline. Used by the part editor, Shop profile, Account and Onboarding (§16d) |
+| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2                                                                                        |
+| `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                                                                                                     |
+| `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                                                                                                       |
+| `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                                                                                                 |
 
 ### Shared presentational pieces (`src/components/system/`)
 
@@ -451,7 +451,7 @@ Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16
 
 A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel over-styled. The Rider app is **white + petrol + neutral gray + restrained status colours**.
 
-**Rider ground: white.** The Rider layout adds `rider-ground` to `<html>` (removed on leaving the Rider app), which re-values a few tokens in `src/styles.css`. The Owner app and the auth screens keep the shared values (pale blue-gray ground).
+**Rider ground: white.** The Rider layout adds `rider-ground` to `<html>` (removed on leaving the Rider app), which re-values a few tokens in `src/styles.css`. The Owner app takes the same values through `owner-ground` (§16d). Only the auth screens keep the shared pale blue-gray ground.
 
 | Token                                       | Shared                  | Rider                                          |
 | ------------------------------------------- | ----------------------- | ---------------------------------------------- |
@@ -487,6 +487,55 @@ A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel
 - **Bell panel:** one solid white surface with `shadow-sheet`. A header (title, unread status, Mark all read), the grouped rows, and a footer divided by one hairline with "See all notifications". Bodies clamp to two lines here and show in full on the page.
 - **Notifications page:** a heading with the unread count and Mark all read, then the grouped rows directly on the page. When everything is read the heading says "All caught up"; the existing empty state remains for no notifications.
 
+## 16d. Owner phones and tablets (Phase 4)
+
+The Owner app below 1024px. The desktop (`lg` and up) keeps its sidebar, table and dashboard until Phase 5; only the shared pieces below changed there.
+
+**Ground:** white, through `owner-ground` on `<html>` (`useOwnerGround`, set by `AppShell` and Onboarding). It uses the same token values as `rider-ground`, so cards separate by shadow and spacing and nothing is outlined. The 1024px-and-up Owner screens are on the white ground too.
+
+**Geometry** (`src/styles.css`):
+
+| Token / utility           | Value        | Use                                                                                 |
+| ------------------------- | ------------ | ----------------------------------------------------------------------------------- |
+| `--owner-shell-max-width` | 56rem        | Fluid column on tablets, then centred. The tab bar and the save bar share it        |
+| `owner-shell-width`       | utility      | `width: 100%` plus the max width, centred                                           |
+| `--owner-save-bar-height` | 74px         | The part editor's sticky save bar. `src/lib/owner-paths.ts` and the toaster read it |
+| Tab bar                   | 64px + inset | Reuses `--rider-bottom-nav-height`, `pb-bottom-nav` and `bottom-nav-safe`           |
+
+**Navigation** (`BottomNav`, decision 5): **Today · Stock · Add · Shop · Account**, routes unchanged (`/dashboard`, `/inventory`, `/parts/new`, `/shop`, `/settings`). Add is a solid petrol pill (the primary task) inside the bar, not a floating button. Notifications moved to `OwnerBell` in the header: a link to `/notifications` with an unread count capped at 9+. Plans sit under Account. Editing a part keeps Stock current; Insights keeps Today current. The desktop sidebar uses the same names.
+
+**Header** (`AppShell`): the page background, no rule and no blur, with `shadow-topbar` once the page scrolls. Tablet widths use `md:` for content layout and keep the bottom bar; the sidebar takes over at `lg`.
+
+**Today** (`/dashboard`, `TodayView`): a petrol identity band (logo, shop name, plan crown, bell) with a plain statement of whether Riders can see the shop and why not.
+
+- **Visible to Riders** means the shop is switched on and at least one part is available with quantity above zero. It is shown only once the parts have loaded.
+- **Stock overview:** one card of four counts (Parts, In stock, Low, Out), each a link into Stock with that filter.
+- **Needs attention:** Out of stock first, then Low, then parts with no photo. Each row has the stepper (or "Add photo"). Rows keep their position while the screen is open, so a row does not move under the thumb as + is tapped. Six rows, then "See all in Stock".
+- **Notices:** shop switched off, location not confirmed, no available part (when there are parts), free-plan limit.
+- **No analytics are read here.** Insights is one tap away.
+- **Tablets:** the overview and Insights share a row above a full-width queue; the rows then run single-line.
+- **Desktop** still renders `DesktopDashboard` (the previous layout) until Phase 5. The low-stock count uses Stock's definition on both, and the desktop list that includes zero-quantity parts is headed "Low and out of stock".
+
+**Stock definitions** (`stockState` in `src/lib/stock-state.ts`, one source for Today and Stock): out is quantity 0; low is above 0 and at or below the part's own threshold; in is above it.
+
+**Stock** (`/inventory`, `PartRow`): search, filter chips with counts (the counts follow the search), sort, then a grouped list.
+
+- **Phone row:** photo or category glyph, name (two lines), price · brand · condition; below it the stock state and the −/+ stepper. The whole top block opens the editor; the ⋮ menu has Edit and Delete.
+- **Container query:** at 42rem and wider the row is one line, so tablets (and Today's tablet queue) show more parts.
+- **State:** the `filter` search param (`/inventory?filter=out`) is the initial and current filter; search, sort and page stay in memory. Page sizes are 10 below `lg` and 20 at `lg`.
+- **Stepper failures** show a toast and roll the value back. Delete keeps its dialog open, with a pending state, until the delete and the photo cleanup finish.
+- **One tree:** the table (`lg`) or the rows (below `lg`) mount, never both.
+
+**Editors** (`PartEditor`, Shop profile, Account): `FormSection` with no field boxes. The condition is a segmented control (a radio group underneath). The part editor's save bar is sticky with sheet-radius top corners, and from `md` it also offers Cancel. Shop profile's save bar sits above the tab bar and says "You have unsaved changes" when anything differs from the saved shop. Both editors fill once per record, so a window refocus does not discard edits.
+
+**Photos** (`PhotoUploader`): tint tiles with no frame; the empty "add" tile is a tint tile, not a dashed outline. Remove buttons have a 44px hit area.
+
+**Hours** (`OperatingHoursEditor`): a grouped list, one row per day: the day, an Open/Closed word, the switch, then the two time fields (below the day on phones, beside it from `sm`).
+
+**Insights** (`/insights`): period selector (a segmented control), activity counts with trends, contact breakdown, the chart, top parts and inventory value. Under the period selector it says plainly that the numbers are raw counts that can repeat a Rider and that impressions are not logged consistently (E8).
+
+**Plans:** the plan the seller is on carries a "Current plan" tag, and Premium sits one step higher (raised). No outlines. The demo disclaimers are unchanged word for word.
+
 ## 17. Held-back features
 
 | Feature in the reference                        | Waits for                                  | Today                                                                                                                 |
@@ -497,7 +546,7 @@ A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel
 | Owner table "Updated" column                    | E4                                         | Category is shown instead (decision 8)                                                                                |
 | Featured, Premium, Boost prominence             | E1: sort integrity, required before launch | Behaviour kept, neutral styling (decision 3)                                                                          |
 | Verified badge                                  | A verification policy (ROADMAP 3.3)        | Hidden behind `SHOW_VERIFIED_BADGE = false` in `src/lib/trust.ts`; the `is_verified` column is unchanged (decision 4) |
-| Trustworthy insights                            | E8                                         | Raw event counts, not de-duplicated; unchanged in this pass                                                           |
+| Trustworthy insights                            | E8                                         | Raw event counts, not de-duplicated; unchanged in this pass. Insights says so on the page (§16d)                      |
 | Price filter                                    | —                                          | Not part of this redesign (decision 17)                                                                               |
 
 When a backend track lands, its UI is switched on in a small follow-up change.

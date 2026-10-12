@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
 import { PlanCard } from "@/components/PlanCard";
 import { UpgradeModal } from "@/components/UpgradeModal";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -70,26 +71,24 @@ function Pricing() {
 
   return (
     <AppShell title="Plans" showBack>
-      <div className="mx-auto w-full max-w-[1180px] px-4 pb-8 pt-4 lg:px-8 lg:pb-10 lg:pt-6">
-        <div className="max-w-2xl">
-          <p className="text-sm text-muted-foreground">
-            Choose the plan that fits how you manage and grow your shop.
-          </p>
-        </div>
+      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:px-8 lg:pt-4">
+        <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          Choose the plan that fits how you manage and grow your shop.
+        </p>
 
         {!isOwner && (
-          <Card className="mt-4 p-4 text-sm text-muted-foreground">
+          <p className="mt-4 rounded-card bg-surface-muted p-4 text-sm text-muted-foreground">
             Premium plans are for shop owners.
-          </Card>
+          </p>
         )}
 
-        <section className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+        <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
           <PlanCard
             name="Free"
             price="₱0"
             description="Everything you need to start listing parts and running your shop."
             current={tier === "free"}
-            className={cn(tier === "free" ? "order-1" : "order-2", "lg:order-none")}
+            className={cn(tier === "free" ? "order-1" : "order-2", "md:order-none")}
             features={[
               "Up to 50 parts",
               "Standard placement in Rider search",
@@ -105,7 +104,7 @@ function Pricing() {
             highlight
             current={isPremium}
             label={isPremium ? undefined : "Best for growing shops"}
-            className={cn(isPremium ? "order-1" : "order-2", "lg:order-none")}
+            className={cn(isPremium ? "order-1" : "order-2", "md:order-none")}
             features={[
               "Unlimited parts",
               "Priority placement in Rider search",
@@ -133,20 +132,18 @@ function Pricing() {
 
         {isPremium && (
           <section className="mt-5">
-            <Card className="overflow-hidden">
-              <div className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <Card className="p-5 sm:p-6">
+              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
                 <div className="flex min-w-0 gap-3">
-                  <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft">
-                    <ShieldCheck className="h-5 w-5 text-primary" />
-                  </div>
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-bold text-foreground">Subscription status</h2>
+                      <h2 className="text-[16px] font-title text-foreground">
+                        Subscription status
+                      </h2>
 
-                      <span className="rounded-full bg-success-soft px-2.5 py-1 text-[10px] font-bold text-success">
-                        Premium
-                      </span>
+                      <Badge variant="success">Premium</Badge>
                     </div>
 
                     <p className="mt-1 text-sm text-muted-foreground">
@@ -154,8 +151,8 @@ function Pricing() {
                     </p>
 
                     {periodDate && (
-                      <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-                        <CalendarDays className="h-4 w-4 shrink-0" />
+                      <div className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
+                        <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
 
                         <span>
                           {sub?.cancel_at_period_end ? "Access ends" : "Renews"} on{" "}
@@ -168,8 +165,8 @@ function Pricing() {
 
                 <div className="shrink-0">
                   <Button
-                    variant="outline"
-                    className="w-full sm:w-auto"
+                    variant="subtle"
+                    className="w-full md:w-auto"
                     disabled={sub?.cancel_at_period_end || cancel.isPending}
                     onClick={async () => {
                       try {
@@ -193,48 +190,38 @@ function Pricing() {
           </section>
         )}
 
-        <section className="mt-5 grid gap-3 lg:grid-cols-2">
-          <Card className="p-4 sm:p-5">
-            <div className="flex gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft">
-                <Info className="h-4 w-4 text-primary" />
-              </div>
+        <section className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8">
+          <div className="flex gap-3">
+            <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
-              <div>
-                <h2 className="text-sm font-bold text-foreground">Good to know</h2>
+            <div>
+              <h2 className="text-[15px] font-title text-foreground">Good to know</h2>
 
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Verified status is separate from Premium. Listing boosts are optional promotions
-                  and are not included with either plan.
-                </p>
-              </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                Verified status is separate from Premium. Listing boosts are optional promotions and
+                are not included with either plan.
+              </p>
             </div>
-          </Card>
+          </div>
 
-          <Card className="p-4 sm:p-5">
-            <div className="flex gap-3">
-              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary-soft">
-                <Sparkles className="h-4 w-4 text-primary" />
-              </div>
+          <div className="flex gap-3">
+            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
-              <div>
-                <h2 className="text-sm font-bold text-foreground">Listing boosts</h2>
+            <div>
+              <h2 className="text-[15px] font-title text-foreground">Listing boosts</h2>
 
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Boosts cost <span className="font-semibold text-foreground">₱49 for 7 days</span>{" "}
-                  and can be purchased separately from your subscription.
-                </p>
-              </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                Boosts cost <span className="font-semibold text-foreground">₱49 for 7 days</span>{" "}
+                and can be purchased separately from your subscription.
+              </p>
             </div>
-          </Card>
+          </div>
         </section>
 
-        <div className="mt-5 rounded-xl border border-dashed border-border px-4 py-3 text-center">
-          <p className="text-[11px] leading-relaxed text-muted-foreground">
-            Demo environment — no real payment will be collected. Premium activation currently
-            simulates a 30-day subscription.
-          </p>
-        </div>
+        <p className="mt-6 rounded-card bg-surface-muted px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground">
+          Demo environment — no real payment will be collected. Premium activation currently
+          simulates a 30-day subscription.
+        </p>
       </div>
 
       <UpgradeModal open={open} onOpenChange={setOpen} shopId={shop?.id} />

@@ -146,6 +146,10 @@
   --rider-desktop-nav-height: 4rem; /* 64px desktop header */
   --rider-desktop-filterbar-height: 3.5rem; /* 56px Search filter bar under the header */
 
+  /* Owner shell geometry (phones and tablets). The tab bar reuses --rider-bottom-nav-height. */
+  --owner-shell-max-width: 56rem; /* 896px: tablets get a fluid column, then it centres */
+  --owner-save-bar-height: 4.625rem; /* 74px: the editor's sticky save bar. Toasts sit above it */
+
   /* Surfaces */
   --background: #edf2f4;
   --foreground: #102229;
@@ -252,16 +256,18 @@
   }
 }
 
-/* Rider ground: white. The Rider app sits on white (the shared default is a pale blue-gray, which
-   the Owner app keeps). It is applied to <html> by the Rider layout, so portalled menus and the
-   overscroll area match, and removed when leaving the Rider app.
+/* Rider and Owner ground: white. Both apps sit on white (the shared default is a pale blue-gray,
+   which only the auth screens keep). The class is applied to <html> by the Rider layout
+   (`rider-ground`) and by the Owner shell (`owner-ground`), so portalled menus and the overscroll
+   area match, and removed when leaving the app.
    The borderless surface language is kept. White cards stay readable on a white page through
    soft, layered, petrol-ink shadows (a little firmer than the shared ones), spacing, and neutral
    gray tints for photo tiles and subtle controls. No outline is added to cards: hairlines remain
    only where they are structural (inputs, list rows, true section dividers, focus and selected
    states). Soft petrol keeps its shared value and is for selected states and buttons, not for
    page sections. Text pairs on white are the shared ones: ink 16.4, secondary 7.4, tertiary 5.5. */
-:root.rider-ground {
+:root.rider-ground,
+:root.owner-ground {
   --background: #ffffff;
   --surface-muted: #eff1f2;
   --muted: #eff1f2;
@@ -407,6 +413,14 @@
   min-height: 100dvh;
   margin-inline: auto;
   background-color: var(--color-background);
+}
+
+/* Owner phone and tablet column: fluid up to --owner-shell-max-width, then centred. The tab bar and
+   the save bar share it so their edges line up with the content. */
+@utility owner-shell-width {
+  width: 100%;
+  max-width: var(--owner-shell-max-width);
+  margin-inline: auto;
 }
 
 @utility rider-shell-width {

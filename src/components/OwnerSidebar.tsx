@@ -18,17 +18,17 @@ import { cn } from "@/lib/utils";
 const items = [
   {
     to: "/dashboard",
-    label: "Dashboard",
+    label: "Today",
     icon: LayoutDashboard,
   },
   {
     to: "/inventory",
-    label: "Inventory",
+    label: "Stock",
     icon: Box,
   },
   {
     to: "/parts/new",
-    label: "Add Part",
+    label: "Add part",
     icon: Plus,
   },
   {
@@ -39,7 +39,7 @@ const items = [
   },
   {
     to: "/shop",
-    label: "Shop Profile",
+    label: "Shop",
     icon: Store,
   },
   {
@@ -49,7 +49,7 @@ const items = [
   },
   {
     to: "/settings",
-    label: "Settings",
+    label: "Account",
     icon: Settings,
   },
 ] as const;

@@ -12,6 +12,7 @@ import {
   Store,
   Trash2,
   UserRound,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -20,6 +21,8 @@ import { z } from "zod";
 
 import { AppShell } from "@/components/AppShell";
 import { FormField } from "@/components/FormField";
+import { FormSection } from "@/components/FormSection";
+import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,7 +34,6 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 
@@ -49,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       {
-        title: "Settings — PartsPH",
+        title: "Account — PartsPH",
       },
       {
         name: "description",
@@ -57,7 +59,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
       },
       {
         property: "og:title",
-        content: "Settings — PartsPH",
+        content: "Account — PartsPH",
       },
       {
         property: "og:description",
@@ -216,233 +218,139 @@ function Settings() {
   }
 
   return (
-    <AppShell title="Settings">
-      <div className="mx-auto w-full max-w-[1120px] px-4 pb-8 pt-4 lg:px-8 lg:pb-10 lg:pt-6">
-        <div className="mb-5">
-          <p className="text-sm text-muted-foreground">
-            Manage your shop account, preferences, and security.
-          </p>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <Card className="p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                <UserRound className="h-5 w-5" />
-              </div>
-
+    <AppShell title="Account">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:px-8 lg:pt-4">
+        <div className="space-y-6">
+          <FormSection
+            title="Profile"
+            icon={<UserRound className="h-4 w-4" />}
+            description="Update how your name appears across PartsPH."
+          >
+            <div className="flex items-center justify-between gap-3 rounded-card bg-surface-muted px-4 py-3">
               <div className="min-w-0">
-                <h2 className="font-bold text-foreground">Profile</h2>
+                <p className="text-label text-muted-foreground">Account type</p>
 
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Update how your name appears across PartsPH.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-xl border border-border bg-surface-muted/40 px-3.5 py-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                Account type
-              </p>
-
-              <div className="mt-1.5 flex items-center gap-2">
-                <Store className="h-4 w-4 text-primary" />
-
-                <p className="text-sm font-bold text-foreground">
+                <p className="mt-0.5 text-[15px] font-semibold text-foreground">
                   {profile?.role === "shop_owner" ? "Shop Owner" : "Rider"}
                 </p>
               </div>
+
+              <Store className="h-5 w-5 shrink-0 text-primary" aria-hidden />
             </div>
 
             <form
               onSubmit={handleSubmit(saveName)}
-              className="mt-5 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
+              className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end"
             >
               <FormField label="Display name" htmlFor="fn" error={errors.full_name?.message}>
-                <Input id="fn" className="h-11" {...register("full_name")} />
+                <Input
+                  id="fn"
+                  autoComplete="name"
+                  aria-invalid={!!errors.full_name}
+                  {...register("full_name")}
+                />
               </FormField>
 
-              <Button
-                type="submit"
-                className="h-11 w-full sm:w-auto sm:px-5"
-                disabled={isSubmitting}
-              >
+              <Button type="submit" className="w-full sm:w-auto sm:px-5" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save changes
               </Button>
             </form>
-          </Card>
+          </FormSection>
 
-          <Card className="p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                <Store className="h-5 w-5" />
-              </div>
-
-              <div>
-                <h2 className="font-bold text-foreground">Shop</h2>
-
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Manage your public shop and subscription.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 space-y-2">
-              <Link
-                to="/shop"
-                className="group flex min-h-14 items-center gap-3 rounded-xl border border-border px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-muted text-primary">
-                  <Store className="h-4 w-4" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">Shop profile</p>
-
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Details, location, hours, and shop status.
-                  </p>
-                </div>
-
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-              </Link>
-
-              <Link
-                to="/pricing"
-                className="group flex min-h-14 items-center gap-3 rounded-xl border border-border px-3.5 py-3 transition-colors hover:border-primary/30 hover:bg-primary-soft/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-muted text-primary">
-                  <Crown className="h-4 w-4" />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-foreground">Plans</p>
-
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    View your current plan and Premium options.
-                  </p>
-                </div>
-
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </Card>
-
-          <Card className="p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                <Bell className="h-5 w-5" />
-              </div>
-
-              <div>
-                <h2 className="font-bold text-foreground">Notifications</h2>
-
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Choose which shop alerts need your attention.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-5 rounded-xl border border-border">
-              <div className="flex items-center justify-between gap-4 px-3.5 py-3.5">
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground">Low stock alerts</p>
-
-                  <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                    Notify me when inventory reaches its low-stock threshold.
-                  </p>
-                </div>
-
-                <Switch
-                  checked={notify}
-                  onCheckedChange={toggleNotify}
-                  className="shrink-0"
-                  aria-label="Low stock notifications"
+          <FormSection
+            title="Shop"
+            icon={<Store className="h-4 w-4" />}
+            description="Manage your public shop and subscription."
+          >
+            <GroupedList>
+              <GroupedListItem inset={32} className="p-0">
+                <SettingsLink
+                  to="/shop"
+                  icon={Store}
+                  title="Shop profile"
+                  description="Details, location, hours, and shop status."
                 />
-              </div>
+              </GroupedListItem>
 
-              <div className="border-t border-border">
-                <Link
-                  to="/notifications"
-                  className="group flex items-center gap-3 px-3.5 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-surface-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <Bell className="h-4 w-4 text-primary" />
+              <GroupedListItem inset={32} className="p-0">
+                <SettingsLink
+                  to="/pricing"
+                  icon={Crown}
+                  title="Plans"
+                  description="View your current plan and Premium options."
+                />
+              </GroupedListItem>
+            </GroupedList>
+          </FormSection>
 
-                  <span className="flex-1">View notifications</span>
+          <FormSection
+            title="Notifications"
+            icon={<Bell className="h-4 w-4" />}
+            description="Choose which shop alerts need your attention."
+          >
+            <GroupedList>
+              <GroupedListItem className="py-2">
+                <div className="flex min-h-14 items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-name text-foreground">Low stock alerts</p>
 
-                  <ChevronRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </div>
-            </div>
-          </Card>
+                    <p className="mt-0.5 text-meta text-muted-foreground">
+                      Notify me when inventory reaches its low-stock threshold.
+                    </p>
+                  </div>
 
-          <Card className="p-4 sm:p-5">
-            <div className="flex items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
+                  <Switch
+                    checked={notify}
+                    onCheckedChange={toggleNotify}
+                    className="shrink-0"
+                    aria-label="Low stock notifications"
+                  />
+                </div>
+              </GroupedListItem>
 
-              <div>
-                <h2 className="font-bold text-foreground">Security & access</h2>
+              <GroupedListItem inset={32} className="p-0">
+                <SettingsLink to="/notifications" icon={Bell} title="View notifications" />
+              </GroupedListItem>
+            </GroupedList>
+          </FormSection>
 
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Manage password access and your current session.
-                </p>
-              </div>
-            </div>
+          <FormSection
+            title="Security & access"
+            icon={<ShieldCheck className="h-4 w-4" />}
+            description="Manage password access and your current session."
+          >
+            <GroupedList>
+              <GroupedListItem inset={32} className="p-0">
+                <SettingsAction icon={KeyRound} title="Change password" onClick={sendResetEmail} />
+              </GroupedListItem>
 
-            <div className="mt-5 space-y-2">
+              <GroupedListItem inset={32} className="p-0">
+                <SettingsAction icon={LogOut} title="Log out" onClick={signOut} />
+              </GroupedListItem>
+            </GroupedList>
+          </FormSection>
+
+          <FormSection
+            title="Deactivate account"
+            icon={<Trash2 className="h-4 w-4" />}
+            description="Deactivating your account hides your profile and shop until you choose to reactivate."
+          >
+            <div>
               <Button
-                variant="outline"
-                className="h-11 w-full justify-start gap-2.5"
-                onClick={sendResetEmail}
+                type="button"
+                variant="destructiveGhost"
+                className="w-full bg-destructive-soft sm:w-auto"
+                onClick={() => setConfirmDeactivate(true)}
               >
-                <KeyRound className="h-4 w-4" />
-                Change password
-              </Button>
-
-              <Button
-                variant="outline"
-                className="h-11 w-full justify-start gap-2.5"
-                onClick={signOut}
-              >
-                <LogOut className="h-4 w-4" />
-                Log out
+                <Trash2 aria-hidden />
+                Deactivate account
               </Button>
             </div>
-          </Card>
+          </FormSection>
         </div>
 
-        <Card className="mt-4 border-destructive/25 p-4 sm:p-5">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-destructive-soft text-destructive">
-                <Trash2 className="h-5 w-5" />
-              </div>
-
-              <div>
-                <h2 className="font-bold text-foreground">Danger zone</h2>
-
-                <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-                  Deactivating your account hides your profile and shop until you choose to
-                  reactivate.
-                </p>
-              </div>
-            </div>
-
-            <Button
-              variant="outline"
-              className="h-10 shrink-0 border-destructive/40 text-destructive hover:bg-destructive-soft hover:text-destructive sm:w-auto"
-              onClick={() => setConfirmDeactivate(true)}
-            >
-              <Trash2 className="h-4 w-4" />
-              Deactivate account
-            </Button>
-          </div>
-        </Card>
-
-        <p className="mt-6 text-center text-[11px] text-muted-foreground">
+        <p className="mt-8 text-center text-[12px] text-foreground-tertiary">
           PartsPH Shop Manager · v0.1.0
         </p>
       </div>
@@ -464,9 +372,9 @@ function Settings() {
             <AlertDialogCancel disabled={deactivating}>Cancel</AlertDialogCancel>
 
             <AlertDialogAction
+              variant="destructive"
               onClick={deactivateAccount}
               disabled={deactivating}
-              className="bg-destructive text-destructive-foreground"
             >
               {deactivating && <Loader2 className="h-4 w-4 animate-spin" />}
               Deactivate
@@ -475,5 +383,57 @@ function Settings() {
         </AlertDialogContent>
       </AlertDialog>
     </AppShell>
+  );
+}
+
+const rowClass =
+  "group flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-card px-4 py-3 text-left transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
+function SettingsLink({
+  to,
+  icon: Icon,
+  title,
+  description,
+}: {
+  to: "/shop" | "/pricing" | "/notifications";
+  icon: LucideIcon;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <Link to={to} className={rowClass}>
+      <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+
+      <span className="min-w-0 flex-1">
+        <span className="block text-name text-foreground">{title}</span>
+
+        {description && (
+          <span className="block text-meta text-muted-foreground">{description}</span>
+        )}
+      </span>
+
+      <ChevronRight
+        className="h-4 w-4 shrink-0 text-foreground-tertiary transition-transform group-hover:translate-x-0.5"
+        aria-hidden
+      />
+    </Link>
+  );
+}
+
+function SettingsAction({
+  icon: Icon,
+  title,
+  onClick,
+}: {
+  icon: LucideIcon;
+  title: string;
+  onClick: () => void;
+}) {
+  return (
+    <button type="button" onClick={onClick} className={rowClass}>
+      <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden />
+
+      <span className="min-w-0 flex-1 text-name text-foreground">{title}</span>
+    </button>
   );
 }

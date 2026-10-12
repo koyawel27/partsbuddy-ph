@@ -526,6 +526,17 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 - Notifications are grouped by read state and age (no invented categories) and are flat: no card inside the bell panel, no group cards on the page.
 - Known limit: this was checked on localhost only. The live map was not checked.
 
+**Phase 4 implementation notes (Owner phones and tablets).** `docs/DESIGN_SYSTEM.md` §16d records the result. No routes were removed, and no query, mutation or analytics call changed.
+
+- **Shell:** the 480px cap is gone; the column is fluid up to 56rem. The tab bar is Today · Stock · Add · Shop · Account (decision 5), and notifications moved to a header bell that links to `/notifications` (the Owner has no bell panel; the Owner notification rows are unchanged). The Owner app is on the white ground.
+- **Today:** a petrol identity band with a "Visible to Riders" statement, a stock overview linking into Stock, and a Needs attention queue (Out, Low, No photo) with quick restock. It reads no analytics. Desktop keeps the previous dashboard (`DesktopDashboard`) until Phase 5.
+- **Insights:** a new `/insights` route (decision 6) holds the period selector, activity counts, chart, top parts and inventory value, unchanged in meaning. It states that the counts are raw (E8). It is linked from Today; the desktop sidebar has no entry until Phase 5.
+- **Stock:** one row component for phones and tablets (`PartRow`), a container query for the single-line tablet row, filter chips with counts, and the `filter` search param. The table is unchanged and mounts only at `lg`. The two screens share one definition of out, low and in (decision 11). Delete has a pending state and a failed stepper update shows a message (decision 11).
+- **Editors:** `FormSection` is final (heading plus spacing). The part editor fills once per part id (decision 11, "editor reset-on-refetch"), and Shop profile does the same. Shop profile has a save bar above the tab bar that reports unsaved changes.
+- **Not built from §7:** the "How Riders see it" preview in the editor. It needs a Rider-card preview that carries no shop or distance, and is better judged once the Rider card API is settled.
+- **Small additions:** the desktop sidebar labels now match decision 5; `/inventory` accepts `?filter=`. The latter is the only piece of "Inventory state in the URL" (§10, Phase 5) that was pulled forward, because Today links to it.
+- **Verified:** type-check, lint on touched files and the production build; 360, 390, 430, 768, 1023 and 1280 widths against a mocked Supabase (no real data was read or written); the Rider app still sets `rider-ground` and its own tab bar. Not verified: the hosted map, real photos, a real device.
+
 **Backend tracks**, run separately, each needing migrations, an RLS review and your approval:
 
 - E1: sort integrity;

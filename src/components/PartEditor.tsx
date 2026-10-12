@@ -1,7 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 import { Image as ImageIcon, Loader2, Package, Tag, Wrench, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
@@ -28,7 +28,10 @@ import { useSession } from "@/hooks/useAuth";
 import { usePart, useSavePart, useShopParts } from "@/hooks/useParts";
 import { useMyShop } from "@/hooks/useShop";
 import { cleanupUserFiles, getSignedUrl, uploadUserFile } from "@/lib/storage";
+import { cn } from "@/lib/utils";
 import { CATEGORIES, partSchema, type PartFormValues } from "@/lib/validation";
+
+const CONDITIONS = ["new", "used", "refurbished"] as const;
 
 export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string }) {
   const { user } = useSession();
@@ -38,6 +41,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
 
   const save = useSavePart(shop?.id);
   const navigate = useNavigate();
+  const router = useRouter();
 
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [tag, setTag] = useState("");
@@ -61,8 +65,14 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
     },
   });
 
+  // The form is filled once per part. The part query refetches on window focus, and resetting
+  // then would throw away whatever the seller has typed since opening the editor.
+  const filledFor = useRef<string | null>(null);
+
   useEffect(() => {
-    if (mode === "edit" && part) {
+    if (mode === "edit" && part && filledFor.current !== part.id) {
+      filledFor.current = part.id;
+
       reset({
         name: part.name,
         description: part.description ?? "",
@@ -195,95 +205,118 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
     <AppShell title={mode === "create" ? "Add part" : "Edit part"} showBack bottomNav={false}>
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="mx-auto w-full max-w-[1040px] space-y-4 px-4 py-4 pb-2 lg:px-8 lg:py-6"
+        className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-2 md:px-6 lg:px-8 lg:pt-4"
       >
-        {mode === "edit" && id && part && <ListingBoostCard partId={id} shopId={shop?.id} />}
+        <div className="space-y-6 pb-6">
+          {mode === "edit" && id && part && <ListingBoostCard partId={id} shopId={shop?.id} />}
 
-        <FormSection
-          title="Photos"
-          icon={<ImageIcon className="h-4 w-4" />}
-          description="The first photo becomes the main listing image Riders see."
-        >
-          <PhotoUploader photos={photos} onChange={setPhotos} max={4} variant="part" />
-        </FormSection>
-
-        <FormSection title="Part information" icon={<Package className="h-4 w-4" />}>
-          <FormField label="Part name" htmlFor="name" required error={errors.name?.message}>
-            <Input id="name" className="h-12 text-[15px] font-medium" {...register("name")} />
-          </FormField>
-
-          <FormField
-            label="Description"
-            htmlFor="desc"
-            error={errors.description?.message}
-            hint="Mention fitment notes, warranty, or condition details. Max 500 characters."
+          <FormSection
+            title="Photos"
+            icon={<ImageIcon className="h-4 w-4" />}
+            description="The first photo becomes the main listing image Riders see."
           >
-            <Textarea id="desc" rows={3} {...register("description")} />
-          </FormField>
+            <PhotoUploader photos={photos} onChange={setPhotos} max={4} variant="part" />
+          </FormSection>
 
-          <div className="grid grid-cols-1 gap-4 min-[360px]:grid-cols-2 min-[360px]:gap-3">
-            <FormField label="Category" required error={errors.category?.message}>
-              <Select
-                value={category}
-                onValueChange={(value) => setValue("category", value as PartFormValues["category"])}
-              >
-                <SelectTrigger className="h-12">
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  {CATEGORIES.map((categoryOption) => (
-                    <SelectItem key={categoryOption.value} value={categoryOption.value}>
-                      {categoryOption.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <FormSection title="Part information" icon={<Package className="h-4 w-4" />}>
+            <FormField label="Part name" htmlFor="name" required error={errors.name?.message}>
+              <Input
+                id="name"
+                aria-invalid={!!errors.name}
+                autoComplete="off"
+                {...register("name")}
+              />
             </FormField>
 
-            <FormField label="Brand" htmlFor="brand" error={errors.brand?.message}>
-              <Input id="brand" className="h-12" {...register("brand")} />
-            </FormField>
-          </div>
-
-          <FormField label="Condition" required>
-            <RadioGroup
-              value={condition}
-              onValueChange={(value) => setValue("condition", value as PartFormValues["condition"])}
-              className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3"
+            <FormField
+              label="Description"
+              htmlFor="desc"
+              error={errors.description?.message}
+              hint="Mention fitment notes, warranty, or condition details. Max 500 characters."
             >
-              {(["new", "used", "refurbished"] as const).map((conditionOption) => (
-                <Label
-                  key={conditionOption}
-                  htmlFor={`c-${conditionOption}`}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-2.5 py-3 text-[14px] font-semibold capitalize transition-colors ${
-                    conditionOption === "refurbished" ? "col-span-2 min-[380px]:col-span-1" : ""
-                  } ${
-                    condition === conditionOption
-                      ? "border-primary bg-primary-soft text-primary"
-                      : "border-border bg-background text-foreground hover:border-primary/40"
-                  }`}
+              <Textarea
+                id="desc"
+                rows={3}
+                aria-invalid={!!errors.description}
+                {...register("description")}
+              />
+            </FormField>
+
+            <div className="grid grid-cols-1 gap-4 min-[380px]:grid-cols-2">
+              <FormField label="Category" required error={errors.category?.message}>
+                <Select
+                  value={category}
+                  onValueChange={(value) =>
+                    setValue("category", value as PartFormValues["category"])
+                  }
                 >
-                  <RadioGroupItem
-                    id={`c-${conditionOption}`}
-                    value={conditionOption}
-                    className="shrink-0"
-                  />
+                  <SelectTrigger aria-label="Category">
+                    {/* Shown explicitly: the value is set after the form loads, and the
+                        trigger would otherwise stay blank until the list is opened. */}
+                    <SelectValue>
+                      {CATEGORIES.find((option) => option.value === category)?.label}
+                    </SelectValue>
+                  </SelectTrigger>
 
-                  <span className="min-w-0 whitespace-nowrap">{conditionOption}</span>
-                </Label>
-              ))}
-            </RadioGroup>
-          </FormField>
-        </FormSection>
+                  <SelectContent>
+                    {CATEGORIES.map((categoryOption) => (
+                      <SelectItem key={categoryOption.value} value={categoryOption.value}>
+                        {categoryOption.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
 
-        <FormSection title="Pricing & stock" icon={<Tag className="h-4 w-4" />}>
-          <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3">
-            <div className="rounded-xl border border-border bg-background p-3">
+              <FormField label="Brand" htmlFor="brand" error={errors.brand?.message}>
+                <Input
+                  id="brand"
+                  autoComplete="off"
+                  aria-invalid={!!errors.brand}
+                  {...register("brand")}
+                />
+              </FormField>
+            </div>
+
+            <FormField label="Condition" required>
+              <RadioGroup
+                value={condition}
+                onValueChange={(value) =>
+                  setValue("condition", value as PartFormValues["condition"])
+                }
+                aria-label="Condition"
+                className="grid grid-cols-3 gap-1 rounded-touch bg-surface-muted p-1"
+              >
+                {CONDITIONS.map((conditionOption) => (
+                  <Label
+                    key={conditionOption}
+                    htmlFor={`c-${conditionOption}`}
+                    className={cn(
+                      "flex min-h-11 cursor-pointer items-center justify-center rounded-control px-2 text-[14px] font-semibold capitalize transition-colors duration-(--duration-quick) ease-standard has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                      condition === conditionOption
+                        ? "bg-primary text-primary-foreground shadow-rest"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    <RadioGroupItem
+                      id={`c-${conditionOption}`}
+                      value={conditionOption}
+                      className="sr-only"
+                    />
+
+                    {conditionOption}
+                  </Label>
+                ))}
+              </RadioGroup>
+            </FormField>
+          </FormSection>
+
+          <FormSection title="Pricing & stock" icon={<Tag className="h-4 w-4" />}>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4">
               <FormField label="Price" htmlFor="price" required error={errors.price?.message}>
                 <div className="relative">
                   <span
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground"
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[15px] font-semibold text-muted-foreground"
                     aria-hidden
                   >
                     ₱
@@ -295,7 +328,8 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
                     type="number"
                     step="0.01"
                     min="0"
-                    className="h-10 bg-surface-muted/40 pl-7"
+                    className="pl-8"
+                    aria-invalid={!!errors.price}
                     aria-describedby="price-currency"
                     {...register("price")}
                   />
@@ -305,111 +339,126 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
                   </span>
                 </div>
               </FormField>
-            </div>
 
-            <div className="rounded-xl border border-border bg-background p-3">
               <FormField label="Quantity" htmlFor="qty" required error={errors.quantity?.message}>
                 <Input
                   id="qty"
                   inputMode="numeric"
                   type="number"
                   min="0"
-                  className="h-10 bg-surface-muted/40"
+                  aria-invalid={!!errors.quantity}
                   {...register("quantity")}
                 />
               </FormField>
-            </div>
 
-            <div className="col-span-2 rounded-xl border border-border bg-background p-3 md:col-span-1">
               <FormField
                 label="Low stock threshold"
                 htmlFor="lst"
                 error={errors.low_stock_threshold?.message}
-                hint="Alert at this amount."
+                className="col-span-2 md:col-span-1"
               >
                 <Input
                   id="lst"
                   inputMode="numeric"
                   type="number"
                   min="0"
-                  className="h-10 bg-surface-muted/40"
+                  aria-invalid={!!errors.low_stock_threshold}
                   {...register("low_stock_threshold")}
                 />
               </FormField>
             </div>
-          </div>
-        </FormSection>
 
-        <FormSection
-          title="Compatibility"
-          icon={<Wrench className="h-4 w-4" />}
-          description="List the motorcycle models this part fits."
-        >
-          <FormField
-            label="Compatible models"
-            htmlFor="model-input"
-            hint="Type a model, then press Enter or tap Add."
+            <p className="text-[13px] leading-relaxed text-muted-foreground">
+              A quantity of zero hides this part from Riders. The low stock alert fires when
+              quantity falls to the threshold or below.
+            </p>
+          </FormSection>
+
+          <FormSection
+            title="Compatibility"
+            icon={<Wrench className="h-4 w-4" />}
+            description="List the motorcycle models this part fits."
           >
-            <div className="flex gap-2">
-              <Input
-                id="model-input"
-                value={tag}
-                onChange={(event) => setTag(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    addModel();
-                  }
-                }}
-                className="h-12 min-w-0 flex-1"
-                placeholder="e.g. Yamaha Mio Sporty"
-              />
+            <FormField
+              label="Compatible models"
+              htmlFor="model-input"
+              hint="Type a model, then press Enter or tap Add."
+            >
+              <div className="flex gap-2">
+                <Input
+                  id="model-input"
+                  value={tag}
+                  onChange={(event) => setTag(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.preventDefault();
+                      addModel();
+                    }
+                  }}
+                  enterKeyHint="done"
+                  className="min-w-0 flex-1"
+                  placeholder="e.g. Yamaha Mio Sporty"
+                />
 
-              <Button
-                type="button"
-                variant="outline"
-                className="h-12 shrink-0 px-4"
-                onClick={addModel}
-              >
-                Add
-              </Button>
-            </div>
-
-            {models.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2">
-                {models.map((model) => (
-                  <span
-                    key={model}
-                    className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border bg-secondary py-1 pl-3 pr-1.5 text-[13px] font-medium"
-                  >
-                    <span className="min-w-0 truncate">{model}</span>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const next = models.filter((item) => item !== model);
-
-                        setModels(next);
-                        setValue("compatible_models", next);
-                      }}
-                      className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-label={`Remove ${model}`}
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </span>
-                ))}
+                <Button type="button" variant="secondary" className="shrink-0" onClick={addModel}>
+                  Add
+                </Button>
               </div>
-            )}
-          </FormField>
-        </FormSection>
 
-        <div className="sticky bottom-0 -mx-4 border-t border-border bg-card px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 lg:-mx-8 lg:px-8">
-          <Button type="submit" size="lg" className="h-12 w-full" disabled={disabled}>
-            {disabled && <Loader2 className="h-4 w-4 animate-spin" />}
+              {models.length > 0 && (
+                <ul className="mt-3 flex flex-wrap gap-2" aria-label="Compatible models">
+                  {models.map((model) => (
+                    <li
+                      key={model}
+                      className="inline-flex h-9 max-w-full items-center rounded-control bg-surface-muted pl-3 text-[14px] font-medium"
+                    >
+                      <span className="min-w-0 truncate">{model}</span>
 
-            {mode === "create" ? "Add part" : "Save changes"}
-          </Button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const next = models.filter((item) => item !== model);
+
+                          setModels(next);
+                          setValue("compatible_models", next);
+                        }}
+                        className="-my-1 grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-label={`Remove ${model}`}
+                      >
+                        <X className="h-4 w-4" aria-hidden />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </FormField>
+          </FormSection>
+        </div>
+
+        <div className="sticky bottom-0 z-20 -mx-4 mt-auto rounded-t-sheet bg-card px-4 pt-3 shadow-bar pb-[env(safe-area-inset-bottom)] md:-mx-6 md:px-6 lg:-mx-8 lg:px-8">
+          <div className="flex items-center gap-3 pb-3">
+            <Button
+              type="button"
+              variant="subtle"
+              size="lg"
+              className="hidden md:inline-flex"
+              disabled={disabled}
+              onClick={() => router.history.back()}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              type="submit"
+              size="lg"
+              className="flex-1 md:ml-auto md:flex-none md:px-10"
+              disabled={disabled}
+            >
+              {disabled && <Loader2 className="h-4 w-4 animate-spin" />}
+
+              {disabled ? "Saving…" : mode === "create" ? "Add part" : "Save changes"}
+            </Button>
+          </div>
         </div>
       </form>
 

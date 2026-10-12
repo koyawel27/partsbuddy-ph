@@ -1,13 +1,15 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
 import { InventoryTableRow } from "@/components/InventoryTableRow";
 import { Notice } from "@/components/Notice";
-import { PartCard } from "@/components/PartCard";
+import { PartRow } from "@/components/owner/PartRow";
+import { Chip } from "@/components/system/Chip";
+import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,25 +32,42 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useSession } from "@/hooks/useAuth";
-import { useDeletePart, useShopParts, useUpdateQuantity } from "@/hooks/useParts";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
+import { useDeletePart, useShopParts } from "@/hooks/useParts";
 import { useMyShop } from "@/hooks/useShop";
+import { useStockChange } from "@/hooks/useStockChange";
 import { requireShopOwner } from "@/lib/route-guards";
+import { stockState } from "@/lib/stock-state";
 import { cleanupUserFiles } from "@/lib/storage";
-import { cn } from "@/lib/utils";
+
+const FILTERS = ["all", "in", "low", "out"] as const;
+
+type Filter = (typeof FILTERS)[number];
 
 export const Route = createFileRoute("/_authenticated/inventory")({
   beforeLoad: requireShopOwner,
 
+  // Today links straight to a stock state (for example /inventory?filter=out).
+  validateSearch: (search: Record<string, unknown>): { filter?: Exclude<Filter, "all"> } => {
+    const filter = search.filter;
+
+    // The router merges what this returns over the raw search, so an unknown value has to be
+    // overwritten with `undefined`; returning `{}` would leave "?filter=bogus" in place.
+    return filter === "in" || filter === "low" || filter === "out"
+      ? { filter }
+      : { filter: undefined };
+  },
+
   head: () => ({
     meta: [
-      { title: "Inventory — PartsPH" },
+      { title: "Stock — PartsPH" },
       {
         name: "description",
         content: "Search, filter, and update your shop's parts inventory.",
       },
       {
         property: "og:title",
-        content: "Inventory — PartsPH",
+        content: "Stock — PartsPH",
       },
       {
         property: "og:description",
@@ -61,10 +80,6 @@ export const Route = createFileRoute("/_authenticated/inventory")({
   component: Inventory,
 });
 
-const FILTERS = ["all", "in", "low", "out"] as const;
-
-type Filter = (typeof FILTERS)[number];
-
 const FILTER_LABEL: Record<Filter, string> = {
   all: "All",
   in: "In stock",
@@ -72,10 +87,33 @@ const FILTER_LABEL: Record<Filter, string> = {
   out: "Out",
 };
 
+const EMPTY_FILTER_TITLE: Record<Exclude<Filter, "all">, string> = {
+  in: "No parts in stock",
+  low: "No parts running low",
+  out: "No parts out of stock",
+};
+
 type Sort = "new" | "az" | "priceAsc" | "priceDesc";
 
 const MOBILE_PAGE_SIZE = 10;
 const DESKTOP_PAGE_SIZE = 20;
+
+function RowSkeletons({ count = 4 }: { count?: number }) {
+  return (
+    <div className="rounded-card bg-card shadow-rest">
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="flex gap-3 px-4 py-3">
+          <Skeleton className="h-14 w-14 shrink-0" />
+
+          <div className="min-w-0 flex-1 space-y-2 py-1">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-3.5 w-1/3" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function Inventory() {
   const { user } = useSession();
@@ -98,41 +136,41 @@ function Inventory() {
   } = useShopParts(shop?.id);
 
   const [q, setQ] = useState("");
-  const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("new");
   const [page, setPage] = useState(1);
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [isDesktop, setIsDesktop] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const search = Route.useSearch();
+  const filter: Filter = search.filter ?? "all";
 
   const del = useDeletePart();
-  const qty = useUpdateQuantity(shop?.id);
+  const { changeQuantity, warnIfLastAvailable } = useStockChange(shop?.id, parts);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    const media = window.matchMedia("(min-width: 1024px)");
+  // One tree: the dense table on desktop, the touch rows on phones and tablets. Only the
+  // visible one mounts, so photos are signed once.
+  const isDesktop = useIsDesktop();
 
-    const sync = () => {
-      setIsDesktop(media.matches);
-    };
-
-    sync();
-    media.addEventListener("change", sync);
-
-    return () => {
-      media.removeEventListener("change", sync);
-    };
-  }, []);
+  function setFilter(next: Filter) {
+    navigate({
+      to: "/inventory",
+      search: next === "all" ? {} : { filter: next },
+      replace: true,
+    });
+  }
 
   const pageSize = isDesktop ? DESKTOP_PAGE_SIZE : MOBILE_PAGE_SIZE;
 
-  const filtered = useMemo(() => {
+  // Text search first, so the filter counts describe what the search found.
+  const searched = useMemo(() => {
     const terms = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
 
-    let result = parts.filter((part) => {
-      if (terms.length === 0) {
-        return true;
-      }
+    if (terms.length === 0) {
+      return parts;
+    }
 
+    return parts.filter((part) => {
       const searchableText = [
         part.name,
         part.brand ?? "",
@@ -146,19 +184,23 @@ function Inventory() {
 
       return terms.every((term) => searchableText.includes(term));
     });
+  }, [parts, q]);
 
-    if (filter === "in") {
-      result = result.filter((part) => part.quantity > part.low_stock_threshold);
+  const counts = useMemo(() => {
+    const result = { all: searched.length, in: 0, low: 0, out: 0 };
+
+    for (const part of searched) {
+      result[stockState(part)] += 1;
     }
 
-    if (filter === "low") {
-      result = result.filter(
-        (part) => part.quantity > 0 && part.quantity <= part.low_stock_threshold,
-      );
-    }
+    return result;
+  }, [searched]);
 
-    if (filter === "out") {
-      result = result.filter((part) => part.quantity === 0);
+  const filtered = useMemo(() => {
+    let result = searched;
+
+    if (filter !== "all") {
+      result = result.filter((part) => stockState(part) === filter);
     }
 
     if (sort === "az") {
@@ -174,7 +216,7 @@ function Inventory() {
     }
 
     return result;
-  }, [parts, q, filter, sort]);
+  }, [searched, filter, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
 
@@ -200,28 +242,14 @@ function Inventory() {
 
   const availableCount = parts.filter((part) => part.is_available && part.quantity > 0).length;
 
-  function warnIfLastAvailable(partId: string) {
-    const remaining = parts.filter(
-      (part) => part.id !== partId && part.is_available && part.quantity > 0,
-    ).length;
-
-    if (remaining === 0) {
-      toast.warning(
-        "Your shop will no longer appear in Rider discovery until another part is available with quantity above zero.",
-      );
-    }
-  }
-
   if (shopPending) {
     return (
-      <AppShell title="Inventory">
+      <AppShell title="Stock">
         <div className="space-y-4 px-4 py-4 lg:px-8 lg:py-6">
-          <Skeleton className="h-10 w-full rounded-xl lg:h-11" />
+          <Skeleton className="h-(--control-height) w-full" />
 
-          <div className="space-y-3 lg:hidden">
-            {[1, 2, 3].map((item) => (
-              <Skeleton key={item} className="h-40 rounded-xl" />
-            ))}
+          <div className="lg:hidden">
+            <RowSkeletons />
           </div>
 
           <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
@@ -238,7 +266,7 @@ function Inventory() {
 
   if (shopError) {
     return (
-      <AppShell title="Inventory">
+      <AppShell title="Stock">
         <div className="px-4 py-4 lg:px-8 lg:py-6">
           <Notice
             tone="error"
@@ -257,7 +285,7 @@ function Inventory() {
 
   if (!shop) {
     return (
-      <AppShell title="Inventory">
+      <AppShell title="Stock">
         <div className="px-4 py-4 lg:px-8 lg:py-6">
           <Notice
             tone="warning"
@@ -283,7 +311,7 @@ function Inventory() {
 
   if (partsFailed) {
     return (
-      <AppShell title="Inventory">
+      <AppShell title="Stock">
         <div className="px-4 py-4 lg:px-8 lg:py-6">
           <Notice
             tone="error"
@@ -302,9 +330,9 @@ function Inventory() {
 
   return (
     <AppShell
-      title="Inventory"
+      title="Stock"
       right={
-        <Button asChild size="sm" className="hidden gap-1.5 lg:inline-flex">
+        <Button asChild className="hidden gap-1.5 md:inline-flex">
           <Link to="/parts/new">
             <Plus className="h-4 w-4" />
             Add Part
@@ -312,7 +340,7 @@ function Inventory() {
         </Button>
       }
     >
-      <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-3 lg:px-8 lg:pb-8 lg:pt-5">
+      <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-2 lg:px-8 lg:pb-8 lg:pt-5">
         <div className="hidden lg:block">
           <p className="text-sm text-muted-foreground">
             Manage listings, stock levels, and availability across your shop.
@@ -326,7 +354,7 @@ function Inventory() {
               title="Not visible in Rider discovery"
               description="Add at least one available part with a quantity greater than zero."
               action={
-                <Button asChild size="sm" variant="outline">
+                <Button asChild size="sm">
                   <Link to="/parts/new">
                     <Plus className="h-3.5 w-3.5" />
                     Add Part
@@ -337,81 +365,91 @@ function Inventory() {
           </div>
         )}
 
-        <section className="mt-3 lg:mt-5">
-          <div className="rounded-2xl border border-border bg-card p-3 lg:p-4">
-            <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div className="relative min-w-0 flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <section className="mt-3 lg:mt-5 lg:rounded-card lg:bg-card lg:p-4 lg:shadow-rest">
+          <div className="relative min-w-0">
+            <Search
+              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-tertiary"
+              aria-hidden
+            />
 
-                <Input
-                  value={q}
-                  onChange={(event) => setQ(event.target.value)}
-                  placeholder="Search name, brand, category, or model"
-                  className="pl-9 lg:h-10"
-                />
-              </div>
+            <Input
+              type="search"
+              inputMode="search"
+              enterKeyHint="search"
+              aria-label="Search your parts"
+              value={q}
+              onChange={(event) => setQ(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.currentTarget.blur();
+                }
+              }}
+              placeholder="Search parts, brands, or models"
+              className="pl-10"
+            />
+          </div>
 
-              <div className="no-scrollbar -mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:overflow-visible lg:px-0 lg:pb-0">
-                {FILTERS.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setFilter(item)}
-                    aria-pressed={filter === item}
-                    className={cn(
-                      "shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
-                      filter === item
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    {FILTER_LABEL[item]}
-                  </button>
-                ))}
-              </div>
-
-              <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
-                <SelectTrigger className="h-9 w-full text-xs lg:h-10 lg:w-[150px]">
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="new">Newest</SelectItem>
-
-                  <SelectItem value="az">Name A-Z</SelectItem>
-
-                  <SelectItem value="priceAsc">Price ↑</SelectItem>
-
-                  <SelectItem value="priceDesc">Price ↓</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div
+            role="group"
+            aria-label="Filter by stock"
+            className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0"
+          >
+            {FILTERS.map((item) => (
+              <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
+                {FILTER_LABEL[item]}
+                <span
+                  className={
+                    filter === item
+                      ? "tabular-nums text-primary-foreground/85"
+                      : "tabular-nums text-foreground-tertiary"
+                  }
+                >
+                  {counts[item]}
+                </span>
+              </Chip>
+            ))}
           </div>
         </section>
 
         {!partsPending && (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-            <p>
-              <span className="font-semibold text-foreground">{filtered.length}</span>{" "}
+          <div className="mt-4 flex items-center justify-between gap-3">
+            <p className="min-w-0 text-meta text-muted-foreground">
+              <span className="font-semibold tabular-nums text-foreground">{filtered.length}</span>{" "}
               {filtered.length === 1 ? "part" : "parts"}
-              {filtered.length !== parts.length && <span> matching {parts.length} total</span>}
+              {filtered.length !== parts.length && (
+                <span className="tabular-nums"> of {parts.length}</span>
+              )}
+              {filtered.length > pageSize && (
+                <span className="hidden tabular-nums sm:inline">
+                  {" "}
+                  · showing {showingStart}–{showingEnd}
+                </span>
+              )}
             </p>
 
-            {filtered.length > 0 && (
-              <p>
-                Showing {showingStart}–{showingEnd} of {filtered.length}
-              </p>
-            )}
+            <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
+              <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Sort parts">
+                <SelectValue />
+              </SelectTrigger>
+
+              <SelectContent>
+                <SelectItem value="new">Newest</SelectItem>
+
+                <SelectItem value="az">Name A-Z</SelectItem>
+
+                <SelectItem value="priceAsc">Price ↑</SelectItem>
+
+                <SelectItem value="priceDesc">Price ↓</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         )}
 
         <div className="mt-3">
           {partsPending ? (
             <>
-              <div className="space-y-3 lg:hidden">
-                {[1, 2, 3].map((item) => (
-                  <Skeleton key={item} className="h-40 rounded-xl" />
-                ))}
+              <div className="lg:hidden">
+                <RowSkeletons />
               </div>
 
               <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
@@ -424,11 +462,19 @@ function Inventory() {
             </>
           ) : filtered.length === 0 ? (
             <EmptyState
-              title={parts.length === 0 ? "No parts yet" : "No matches"}
+              title={
+                parts.length === 0
+                  ? "No parts yet"
+                  : filter !== "all" && q.trim() === ""
+                    ? EMPTY_FILTER_TITLE[filter]
+                    : "No matches"
+              }
               description={
                 parts.length === 0
                   ? "Add your first part to start building your inventory."
-                  : "Try another search term or stock filter."
+                  : filter !== "all" && q.trim() === ""
+                    ? "Choose All to see every part."
+                    : "Try another search term or stock filter."
               }
               action={
                 parts.length === 0 ? (
@@ -445,94 +491,66 @@ function Inventory() {
                 ) : undefined
               }
             />
+          ) : isDesktop ? (
+            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
+              <div className="grid grid-cols-[minmax(200px,2fr)_minmax(90px,0.65fr)_minmax(165px,1fr)_minmax(110px,0.8fr)_80px] items-center gap-3 border-b border-border bg-surface-muted/60 px-4 py-3">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Part
+                </p>
+
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Price
+                </p>
+
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Stock
+                </p>
+
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Category
+                </p>
+
+                <p className="text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Actions
+                </p>
+              </div>
+
+              {pageItems.map((part) => (
+                <InventoryTableRow
+                  key={part.id}
+                  part={part}
+                  onEdit={() =>
+                    navigate({
+                      to: "/parts/$id",
+                      params: {
+                        id: part.id,
+                      },
+                    })
+                  }
+                  onDelete={() => setDeleteId(part.id)}
+                  onQuantity={(next) => changeQuantity(part.id, next)}
+                />
+              ))}
+            </div>
           ) : (
-            <>
-              <div className="flex flex-col gap-3 lg:hidden">
-                {pageItems.map((part) => (
-                  <PartCard
-                    key={part.id}
+            <GroupedList>
+              {pageItems.map((part) => (
+                <GroupedListItem key={part.id} inset={68} className="py-2.5">
+                  <PartRow
                     part={part}
-                    onEdit={() =>
-                      navigate({
-                        to: "/parts/$id",
-                        params: {
-                          id: part.id,
-                        },
-                      })
-                    }
+                    onQuantity={(next) => changeQuantity(part.id, next)}
                     onDelete={() => setDeleteId(part.id)}
-                    onQuantity={(next) => {
-                      qty.mutate({
-                        id: part.id,
-                        quantity: next,
-                      });
-
-                      if (next === 0) {
-                        warnIfLastAvailable(part.id);
-                      }
-                    }}
                   />
-                ))}
-              </div>
-
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)] lg:block">
-                <div className="grid grid-cols-[minmax(200px,2fr)_minmax(90px,0.65fr)_minmax(165px,1fr)_minmax(110px,0.8fr)_80px] items-center gap-3 border-b border-border bg-surface-muted/60 px-4 py-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Part
-                  </p>
-
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Price
-                  </p>
-
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Stock
-                  </p>
-
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Category
-                  </p>
-
-                  <p className="text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Actions
-                  </p>
-                </div>
-
-                {pageItems.map((part) => (
-                  <InventoryTableRow
-                    key={part.id}
-                    part={part}
-                    onEdit={() =>
-                      navigate({
-                        to: "/parts/$id",
-                        params: {
-                          id: part.id,
-                        },
-                      })
-                    }
-                    onDelete={() => setDeleteId(part.id)}
-                    onQuantity={(next) => {
-                      qty.mutate({
-                        id: part.id,
-                        quantity: next,
-                      });
-
-                      if (next === 0) {
-                        warnIfLastAvailable(part.id);
-                      }
-                    }}
-                  />
-                ))}
-              </div>
-            </>
+                </GroupedListItem>
+              ))}
+            </GroupedList>
           )}
         </div>
 
         {!partsPending && filtered.length > pageSize && (
-          <div className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 lg:justify-center lg:gap-8">
+          <div className="mt-5 flex items-center justify-between gap-3 lg:justify-center lg:gap-8">
             <Button
-              variant="outline"
-              size="sm"
+              variant="subtle"
               disabled={page === 1}
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               className="gap-1.5"
@@ -541,13 +559,13 @@ function Inventory() {
               Previous
             </Button>
 
-            <p className="shrink-0 text-xs font-medium text-muted-foreground">
-              Page <span className="font-bold text-foreground">{page}</span> of {totalPages}
+            <p className="shrink-0 text-meta font-medium text-muted-foreground">
+              Page <span className="font-bold tabular-nums text-foreground">{page}</span> of{" "}
+              <span className="tabular-nums">{totalPages}</span>
             </p>
 
             <Button
-              variant="outline"
-              size="sm"
+              variant="subtle"
               disabled={page === totalPages}
               onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
               className="gap-1.5"
@@ -562,7 +580,8 @@ function Inventory() {
       <AlertDialog
         open={!!deleteId}
         onOpenChange={(open) => {
-          if (!open) {
+          // The dialog stays open while the delete is running.
+          if (!open && !deleting) {
             setDeleteId(null);
           }
         }}
@@ -575,13 +594,20 @@ function Inventory() {
           </AlertDialogHeader>
 
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
 
             <AlertDialogAction
-              onClick={async () => {
+              variant="destructive"
+              disabled={deleting}
+              onClick={async (event) => {
+                // Keep the dialog open until the delete has finished.
+                event.preventDefault();
+
                 if (!deleteId) {
                   return;
                 }
+
+                setDeleting(true);
 
                 try {
                   const partToDelete = parts.find((part) => part.id === deleteId);
@@ -607,10 +633,12 @@ function Inventory() {
                   toast.error(error instanceof Error ? error.message : "Failed to delete");
                 }
 
+                setDeleting(false);
                 setDeleteId(null);
               }}
             >
-              Delete
+              {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {deleting ? "Deleting…" : "Delete"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

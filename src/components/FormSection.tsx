@@ -2,11 +2,14 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Grouping surface for related form fields. Purely presentational.
+ * Grouping for related form fields: a heading plus spacing, with no card around the fields.
+ * Purely presentational.
  *
- * A resting card with no outline; the optional icon is a plain petrol glyph, not a
- * tinted square. Screens move to the final "heading plus spacing" treatment when their
- * nested field boxes are removed (docs/design/IMPLEMENTATION_PLAN.md, Phase 4).
+ * On phones the heading sits above its fields. From `md` (tablets) it moves into its own
+ * column, so the fields use a readable width instead of stretching a phone layout. Sections
+ * are divided by one hairline, which is a real section boundary.
+ *
+ * The optional icon is a plain petrol glyph, never a tinted square.
  */
 export function FormSection({
   title,
@@ -26,29 +29,34 @@ export function FormSection({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("scroll-mt-20 rounded-card bg-card p-4 shadow-rest", className)}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-start gap-2">
-          {icon && (
-            <span
-              className="mt-0.5 shrink-0 text-primary [&_svg]:h-[18px] [&_svg]:w-[18px]"
-              aria-hidden
-            >
-              {icon}
-            </span>
-          )}
-          <div className="min-w-0">
-            <h2 className="text-[16px] font-title leading-snug text-foreground">{title}</h2>
-            {description && (
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                {description}
-              </p>
+    <section
+      id={id}
+      className={cn(
+        "scroll-mt-20 not-first:border-t not-first:border-border not-first:pt-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-x-8",
+        className,
+      )}
+    >
+      <div className="min-w-0">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-start gap-2">
+            {icon && (
+              <span
+                className="mt-0.5 shrink-0 text-primary [&_svg]:h-[18px] [&_svg]:w-[18px]"
+                aria-hidden
+              >
+                {icon}
+              </span>
             )}
+            <h2 className="min-w-0 text-[16px] font-title leading-snug text-foreground">{title}</h2>
           </div>
+          {action && <div className="shrink-0">{action}</div>}
         </div>
-        {action && <div className="shrink-0">{action}</div>}
+        {description && (
+          <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">{description}</p>
+        )}
       </div>
-      <div className="mt-4 space-y-4">{children}</div>
+
+      <div className="mt-4 min-w-0 space-y-4 md:mt-0">{children}</div>
     </section>
   );
 }

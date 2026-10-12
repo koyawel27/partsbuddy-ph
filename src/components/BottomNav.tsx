@@ -1,68 +1,76 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, Box, LayoutDashboard, Plus, User } from "lucide-react";
+import { Boxes, ListChecks, Plus, Store, User } from "lucide-react";
+
 import { cn } from "@/lib/utils";
-import { useUnreadCount } from "@/hooks/useNotifications";
 
 type NavItem = {
-  to: "/dashboard" | "/inventory" | "/parts/new" | "/notifications" | "/settings";
+  to: "/dashboard" | "/inventory" | "/parts/new" | "/shop" | "/settings";
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: typeof ListChecks;
+  /** Extra path prefixes that keep this item current (sibling pages). */
+  also?: string[];
   primary?: boolean;
 };
+
+// Labels follow decision 5 (Today · Stock · Add · Shop · Account). Routes are unchanged.
+// Notifications moved to the header bell; Plans live under Account.
 const items: NavItem[] = [
-  { to: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { to: "/inventory", label: "Inventory", icon: Box },
+  { to: "/dashboard", label: "Today", icon: ListChecks, also: ["/insights"] },
+  { to: "/inventory", label: "Stock", icon: Boxes },
   { to: "/parts/new", label: "Add", icon: Plus, primary: true },
-  { to: "/notifications", label: "Alerts", icon: Bell },
-  { to: "/settings", label: "Profile", icon: User },
+  { to: "/shop", label: "Shop", icon: Store },
+  { to: "/settings", label: "Account", icon: User, also: ["/pricing"] },
 ];
+
+function isActive(pathname: string, item: NavItem) {
+  const roots = [item.to, ...(item.also ?? [])];
+  const onRoot = roots.some((root) => pathname === root || pathname.startsWith(`${root}/`));
+
+  // Editing an existing part belongs to Stock; only /parts/new belongs to Add.
+  if (item.to === "/inventory") {
+    return onRoot || (pathname.startsWith("/parts/") && pathname !== "/parts/new");
+  }
+
+  return onRoot;
+}
 
 export function BottomNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const badge = useUnreadCount();
+
   return (
-    <nav className="bottom-nav-safe fixed bottom-0 left-1/2 z-40 w-full max-w-[480px] -translate-x-1/2 border-t border-border bg-card shadow-[var(--shadow-raised)] lg:hidden">
-      <ul className="grid h-14 grid-cols-5">
-        {items.map((it) => {
-          const active = pathname === it.to || pathname.startsWith(it.to + "/");
-          const Icon = it.icon;
-          if (it.primary) {
-            return (
-              <li key={it.to} className="flex items-center justify-center">
-                <Link
-                  to={it.to}
-                  className="grid h-12 w-12 -translate-y-3 place-items-center rounded-full border-4 border-card bg-primary text-primary-foreground shadow-[var(--shadow-raised)] transition-transform hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-95"
-                  aria-label={it.label}
-                >
-                  <Icon className="h-5 w-5" />
-                </Link>
-              </li>
-            );
-          }
+    <nav
+      className="owner-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 rounded-t-sheet bg-card pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-bar lg:hidden"
+      aria-label="Shop owner navigation"
+    >
+      <ul className="grid h-(--rider-bottom-nav-height) grid-cols-5">
+        {items.map((item) => {
+          const active = isActive(pathname, item);
+          const Icon = item.icon;
+
           return (
-            <li key={it.to} className="flex">
+            <li key={item.to} className="flex">
               <Link
-                to={it.to}
+                to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex flex-1 flex-col items-center justify-center gap-1 px-0.5 text-[10px] font-semibold leading-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                  active ? "text-primary" : "text-muted-foreground hover:text-foreground",
+                  "group relative flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold leading-none transition-colors duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                  active || item.primary
+                    ? "text-primary"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span
                   className={cn(
-                    "grid h-6 w-11 place-items-center rounded-full transition-colors",
-                    active && "bg-primary-soft",
+                    "grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-(--duration-base) ease-standard motion-safe:group-active:scale-95",
+                    item.primary
+                      ? "bg-primary text-primary-foreground group-hover:bg-primary-hover"
+                      : active && "bg-primary-soft",
                   )}
                 >
-                  <Icon className="h-[18px] w-[18px]" />
+                  <Icon className={cn("h-[22px] w-[22px]", active && "stroke-[2.25]")} />
                 </span>
-                <span className="max-w-full truncate">{it.label}</span>
-                {it.to === "/notifications" && badge > 0 && (
-                  <span className="absolute right-2 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-destructive px-1 text-[9px] font-bold text-destructive-foreground">
-                    {badge > 9 ? "9+" : badge}
-                  </span>
-                )}
+
+                <span className="max-w-full truncate">{item.label}</span>
               </Link>
             </li>
           );

@@ -7,6 +7,10 @@ const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
   { value: "90d", label: "90 days" },
 ];
 
+/**
+ * Segmented control (docs/DESIGN_SYSTEM.md "Selected states"): a petrol-filled segment with
+ * white semibold text on a tint track. Segments are 44px tall for touch.
+ */
 export function PeriodSelector({
   value,
   onChange,
@@ -15,7 +19,11 @@ export function PeriodSelector({
   onChange: (v: AnalyticsPeriod) => void;
 }) {
   return (
-    <div className="inline-flex w-max rounded-full bg-secondary p-0.5">
+    <div
+      role="group"
+      aria-label="Time period"
+      className="inline-flex w-max rounded-touch bg-surface-muted p-1"
+    >
       {PERIODS.map((p) => (
         <button
           key={p.value}
@@ -23,8 +31,10 @@ export function PeriodSelector({
           aria-pressed={value === p.value}
           onClick={() => onChange(p.value)}
           className={cn(
-            "shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors",
-            value === p.value ? "bg-card text-foreground shadow" : "text-muted-foreground",
+            "h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-control px-4 text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            value === p.value
+              ? "bg-primary text-primary-foreground shadow-rest"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {p.label}

@@ -27,23 +27,21 @@ export function ListingBoostCard({
     : null;
 
   return (
-    <section className="rounded-card bg-surface-muted px-3 py-3 sm:px-4 sm:py-3.5">
+    <section className="rounded-card bg-surface-muted p-4">
       <div className="sm:flex sm:items-center sm:justify-between sm:gap-4">
-        <div className="flex min-w-0 items-start gap-2.5 sm:items-center">
-          <div className="grid h-8 w-8 shrink-0 place-items-center text-muted-foreground sm:h-9 sm:w-9">
-            <Star className="h-4 w-4 sm:h-[18px] sm:w-[18px]" aria-hidden />
-          </div>
+        <div className="flex min-w-0 items-start gap-3">
+          <Star className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[13px] font-bold text-foreground sm:text-sm">
+              <h2 className="text-[15px] font-title text-foreground">
                 {featured ? "Listing boosted" : "Boost this listing"}
               </h2>
 
               {featured && <FeaturedBadge />}
             </div>
 
-            <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
+            <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
               {featured
                 ? `Featured in Rider search until ${endDate}.`
                 : `Featured placement in Rider search for ${FEATURED_DURATION_DAYS} days.`}
@@ -52,20 +50,19 @@ export function ListingBoostCard({
         </div>
 
         {!featured && (
-          <div className="mt-2.5 flex items-center justify-between gap-3 pl-[42px] sm:mt-0 sm:shrink-0 sm:justify-end sm:pl-0">
-            <div className="flex items-baseline gap-1 sm:block sm:text-right">
-              <span className="text-lg font-black leading-none text-foreground">
+          <div className="mt-3 flex items-center justify-between gap-3 pl-8 sm:mt-0 sm:shrink-0 sm:justify-end sm:pl-0">
+            <div className="flex items-baseline gap-1.5 sm:block sm:text-right">
+              <span className="text-lg font-bold leading-none tabular-nums text-foreground">
                 ₱{FEATURED_PRICE_PHP}
               </span>
 
-              <span className="text-[10px] text-muted-foreground sm:mt-1 sm:block">
+              <span className="text-[12px] text-muted-foreground sm:mt-1 sm:block">
                 {FEATURED_DURATION_DAYS}-day boost
               </span>
             </div>
 
             <Button
               type="button"
-              size="sm"
               variant="secondary"
               disabled={boost.isPending}
               onClick={async () => {
@@ -76,12 +73,12 @@ export function ListingBoostCard({
                   toast.error(error instanceof Error ? error.message : "Failed to boost listing");
                 }
               }}
-              className="h-8 gap-1.5 rounded-lg px-3 text-xs sm:h-9 sm:px-4"
+              className="gap-1.5"
             >
               {boost.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Star className="h-3.5 w-3.5" />
+                <Star className="h-4 w-4" />
               )}
               Boost
             </Button>
@@ -90,7 +87,7 @@ export function ListingBoostCard({
       </div>
 
       {!featured && (
-        <p className="mt-1.5 pl-[42px] text-[9px] leading-relaxed text-muted-foreground sm:mt-1 sm:text-[10px]">
+        <p className="mt-2 pl-8 text-[12px] leading-relaxed text-muted-foreground">
           Demo only — no real payment will be collected.
         </p>
       )}

@@ -30,8 +30,8 @@ export const Route = createFileRoute("/_authenticated/notifications")({
 
 function SkeletonRow() {
   return (
-    <div className="flex min-h-[68px] items-start gap-3 rounded-2xl border border-border bg-card p-3.5">
-      <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
+    <div className="flex min-h-[68px] items-start gap-3 rounded-card bg-card p-3.5 shadow-rest">
+      <Skeleton className="h-6 w-6 shrink-0" />
       <div className="min-w-0 flex-1 space-y-2">
         <Skeleton className="h-4 w-2/3" />
         <Skeleton className="h-3 w-full" />
@@ -54,22 +54,21 @@ function NotificationsPage() {
       right={
         unread > 0 && !isError ? (
           <Button
-            size="sm"
-            variant="outline"
+            variant="secondary"
             disabled={markAll.isPending}
             onClick={() =>
               markAll.mutate(undefined, {
                 onError: () => toast.error("Couldn't mark notifications as read. Try again."),
               })
             }
-            className="h-9 shrink-0 gap-1.5 text-[13px]"
+            className="shrink-0 gap-1.5"
           >
             <CheckCheck className="h-3.5 w-3.5" /> {markAll.isPending ? "Marking…" : "Mark all"}
           </Button>
         ) : undefined
       }
     >
-      <div className="px-4 py-4">
+      <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-2 md:px-6">
         {unread > 0 && !isError && (
           <p className="mb-3 text-[13px] font-medium text-muted-foreground">
             {unread} unread {unread === 1 ? "notification" : "notifications"}
@@ -86,7 +85,7 @@ function NotificationsPage() {
                   <Button size="sm" disabled={isFetching} onClick={() => refetch()}>
                     {isFetching ? "Retrying…" : "Try again"}
                   </Button>
-                  <Button size="sm" variant="outline" asChild>
+                  <Button size="sm" variant="secondary" asChild>
                     <Link to="/settings">Back to Settings</Link>
                   </Button>
                 </>

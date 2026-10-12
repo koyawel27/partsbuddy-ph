@@ -107,14 +107,14 @@ function PickerInner({
         }}
       />
 
-      <Button type="button" variant="outline" className="h-11 w-full gap-2" onClick={useMyLocation} disabled={locating}>
+      <Button type="button" variant="secondary" className="w-full gap-2" onClick={useMyLocation} disabled={locating}>
         {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
         Use my current location
       </Button>
       {geoError && <Notice tone="error" title="Location unavailable" description={geoError} />}
 
-      <div className="relative h-64 w-full overflow-hidden rounded-2xl border border-border">
-        <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-card/90 px-2.5 py-1 text-[12px] font-semibold text-foreground shadow-sm">
+      <div className="relative h-64 w-full overflow-hidden rounded-card">
+        <span className="pointer-events-none absolute left-2 top-2 z-10 rounded-full bg-card px-2.5 py-1 text-[12px] font-semibold text-foreground shadow-rest">
           Tap or drag the pin
         </span>
         <Map
@@ -153,7 +153,7 @@ function PickerInner({
       </p>
 
       {pin && (
-        <div className="rounded-xl border border-success/30 bg-success-soft p-3">
+        <div className="rounded-card bg-success-soft p-3">
           <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
             <MapPin className="h-4 w-4 shrink-0 text-success" aria-hidden /> Location selected
           </p>
@@ -166,13 +166,13 @@ function PickerInner({
 
       <div className="flex flex-col gap-2 min-[360px]:flex-row">
         {onCancel && (
-          <Button type="button" variant="outline" className="h-11 flex-1" onClick={onCancel}>
+          <Button type="button" variant="subtle" className="flex-1" onClick={onCancel}>
             Cancel
           </Button>
         )}
         <Button
           type="button"
-          className="h-11 flex-1"
+          className="flex-1"
           disabled={!pin || !isValidCoords(pin.lat, pin.lng)}
           onClick={() => pin && onConfirm({ lat: pin.lat, lng: pin.lng, formattedAddress: formatted })}
         >
@@ -199,7 +199,7 @@ function Recenter({ target }: { target: Coords | null }) {
 export function ShopLocationPreview({ coords, className }: { coords: Coords; className?: string }) {
   if (!API_KEY) return null;
   return (
-    <div className={`relative ${className ?? "h-40 w-full overflow-hidden rounded-xl border"}`}>
+    <div className={`relative ${className ?? "h-40 w-full overflow-hidden rounded-card"}`}>
       <APIProvider apiKey={API_KEY}>
         <Map
           defaultCenter={coords}
@@ -309,7 +309,7 @@ function AddressSearch({
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search your shop address"
-          className="h-11 pl-9"
+          className="pl-9"
           disabled={unsupported}
         />
         {busy && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
@@ -322,7 +322,7 @@ function AddressSearch({
         />
       ) : (
         items.length > 0 && (
-          <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <ul className="divide-y divide-border overflow-hidden rounded-touch bg-card shadow-sheet">
             {items.map((s) => (
               <li key={s.id}>
                 <button
