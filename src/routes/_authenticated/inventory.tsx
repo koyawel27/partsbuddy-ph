@@ -1,13 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
-import { InventoryTableRow } from "@/components/InventoryTableRow";
 import { Notice } from "@/components/Notice";
 import { PartRow } from "@/components/owner/PartRow";
+import { StockTable, type StockSort } from "@/components/owner/StockTable";
 import { Chip } from "@/components/system/Chip";
 import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import {
@@ -93,10 +93,36 @@ const EMPTY_FILTER_TITLE: Record<Exclude<Filter, "all">, string> = {
   out: "No parts out of stock",
 };
 
-type Sort = "new" | "az" | "priceAsc" | "priceDesc";
+type Sort = StockSort;
+
+const SORT_LABEL: Record<Sort, string> = {
+  new: "Newest first",
+  az: "Name A–Z",
+  priceAsc: "Price, low to high",
+  priceDesc: "Price, high to low",
+};
 
 const MOBILE_PAGE_SIZE = 10;
 const DESKTOP_PAGE_SIZE = 20;
+
+function TableSkeleton() {
+  return (
+    <div className="overflow-hidden rounded-card bg-card shadow-rest">
+      <Skeleton className="h-10 rounded-none" />
+
+      {[1, 2, 3, 4, 5, 6].map((item) => (
+        <div key={item} className="flex items-center gap-3 px-5 py-2.5">
+          <Skeleton className="h-10 w-10 shrink-0" />
+
+          <div className="min-w-0 flex-1 space-y-2">
+            <Skeleton className="h-4 w-1/3" />
+            <Skeleton className="h-3 w-1/5" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function RowSkeletons({ count = 4 }: { count?: number }) {
   return (
@@ -151,6 +177,35 @@ function Inventory() {
   // One tree: the dense table on desktop, the touch rows on phones and tablets. Only the
   // visible one mounts, so photos are signed once.
   const isDesktop = useIsDesktop();
+
+  const searchRef = useRef<HTMLInputElement>(null);
+
+  // "/" jumps to the search field on desktop, unless the seller is already typing or a dialog is
+  // open. The table owns the other shortcuts.
+  useEffect(() => {
+    if (!isDesktop) return;
+
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key !== "/" || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.defaultPrevented || deleteId) return;
+
+      const target = event.target;
+
+      if (
+        target instanceof HTMLElement &&
+        target.closest("input, textarea, select, [contenteditable='true']")
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      searchRef.current?.focus();
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isDesktop, deleteId]);
 
   function setFilter(next: Filter) {
     navigate({
@@ -252,12 +307,8 @@ function Inventory() {
             <RowSkeletons />
           </div>
 
-          <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
-            <Skeleton className="h-12 rounded-none" />
-
-            {[1, 2, 3, 4, 5].map((item) => (
-              <Skeleton key={item} className="h-[82px] rounded-none border-t border-border" />
-            ))}
+          <div className="hidden lg:block">
+            <TableSkeleton />
           </div>
         </div>
       </AppShell>
@@ -332,7 +383,7 @@ function Inventory() {
     <AppShell
       title="Stock"
       right={
-        <Button asChild className="hidden gap-1.5 md:inline-flex">
+        <Button asChild className="hidden gap-1.5 md:inline-flex lg:hidden">
           <Link to="/parts/new">
             <Plus className="h-4 w-4" />
             Add Part
@@ -340,15 +391,9 @@ function Inventory() {
         </Button>
       }
     >
-      <div className="mx-auto w-full max-w-[1440px] px-4 pb-6 pt-2 lg:px-8 lg:pb-8 lg:pt-5">
-        <div className="hidden lg:block">
-          <p className="text-sm text-muted-foreground">
-            Manage listings, stock levels, and availability across your shop.
-          </p>
-        </div>
-
+      <div className="mx-auto w-full max-w-[84rem] px-4 pb-6 pt-2 lg:px-8 lg:pb-10 lg:pt-2">
         {!partsPending && availableCount === 0 && (
-          <div className="mt-3 lg:mt-4">
+          <div className="mt-3 lg:mt-0">
             <Notice
               tone="warning"
               title="Not visible in Rider discovery"
@@ -365,14 +410,26 @@ function Inventory() {
           </div>
         )}
 
-        <section className="mt-3 lg:mt-5 lg:rounded-card lg:bg-card lg:p-4 lg:shadow-rest">
-          <div className="relative min-w-0">
+        {/* Desktop: search and the stock filters are two groups, not one control. The groups sit 32px
+            apart and wrap onto a second line rather than squeeze together. */}
+        <section className="mt-3 lg:mt-4 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-3 lg:rounded-card lg:bg-card lg:p-3 lg:shadow-rest">
+          <div className="relative min-w-0 lg:w-72 lg:shrink-0 xl:w-80">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-tertiary"
               aria-hidden
             />
 
+            {isDesktop && q === "" && (
+              <kbd
+                aria-hidden
+                className="pointer-events-none absolute right-3 top-1/2 min-w-5 -translate-y-1/2 rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-center font-sans text-[11px] font-semibold leading-none text-muted-foreground"
+              >
+                /
+              </kbd>
+            )}
+
             <Input
+              ref={searchRef}
               type="search"
               inputMode="search"
               enterKeyHint="search"
@@ -384,7 +441,8 @@ function Inventory() {
                   event.currentTarget.blur();
                 }
               }}
-              placeholder="Search parts, brands, or models"
+              placeholder={isDesktop ? "Search your parts" : "Search parts, brands, or models"}
+              aria-keyshortcuts={isDesktop ? "/" : undefined}
               className="pl-10"
             />
           </div>
@@ -392,7 +450,7 @@ function Inventory() {
           <div
             role="group"
             aria-label="Filter by stock"
-            className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0"
+            className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-0 lg:overflow-visible lg:px-0"
           >
             {FILTERS.map((item) => (
               <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
@@ -425,23 +483,28 @@ function Inventory() {
                   · showing {showingStart}–{showingEnd}
                 </span>
               )}
+              {isDesktop && <span> · {SORT_LABEL[sort]}</span>}
             </p>
 
-            <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
-              <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Sort parts">
-                <SelectValue />
-              </SelectTrigger>
+            {/* On desktop the Part and Price headers sort the table, so there is one place to do
+                it. Phones and tablets keep the select. */}
+            {!isDesktop && (
+              <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
+                <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Sort parts">
+                  <SelectValue />
+                </SelectTrigger>
 
-              <SelectContent>
-                <SelectItem value="new">Newest</SelectItem>
+                <SelectContent>
+                  <SelectItem value="new">Newest</SelectItem>
 
-                <SelectItem value="az">Name A-Z</SelectItem>
+                  <SelectItem value="az">Name A-Z</SelectItem>
 
-                <SelectItem value="priceAsc">Price ↑</SelectItem>
+                  <SelectItem value="priceAsc">Price ↑</SelectItem>
 
-                <SelectItem value="priceDesc">Price ↓</SelectItem>
-              </SelectContent>
-            </Select>
+                  <SelectItem value="priceDesc">Price ↓</SelectItem>
+                </SelectContent>
+              </Select>
+            )}
           </div>
         )}
 
@@ -452,12 +515,8 @@ function Inventory() {
                 <RowSkeletons />
               </div>
 
-              <div className="hidden overflow-hidden rounded-2xl border border-border bg-card lg:block">
-                <Skeleton className="h-11 rounded-none" />
-
-                {[1, 2, 3, 4, 5].map((item) => (
-                  <Skeleton key={item} className="h-[82px] rounded-none border-t border-border" />
-                ))}
+              <div className="hidden lg:block">
+                <TableSkeleton />
               </div>
             </>
           ) : filtered.length === 0 ? (
@@ -492,46 +551,13 @@ function Inventory() {
               }
             />
           ) : isDesktop ? (
-            <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-card)]">
-              <div className="grid grid-cols-[minmax(200px,2fr)_minmax(90px,0.65fr)_minmax(165px,1fr)_minmax(110px,0.8fr)_80px] items-center gap-3 border-b border-border bg-surface-muted/60 px-4 py-3">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Part
-                </p>
-
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Price
-                </p>
-
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Stock
-                </p>
-
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Category
-                </p>
-
-                <p className="text-right text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                  Actions
-                </p>
-              </div>
-
-              {pageItems.map((part) => (
-                <InventoryTableRow
-                  key={part.id}
-                  part={part}
-                  onEdit={() =>
-                    navigate({
-                      to: "/parts/$id",
-                      params: {
-                        id: part.id,
-                      },
-                    })
-                  }
-                  onDelete={() => setDeleteId(part.id)}
-                  onQuantity={(next) => changeQuantity(part.id, next)}
-                />
-              ))}
-            </div>
+            <StockTable
+              parts={pageItems}
+              sort={sort}
+              onSortChange={setSort}
+              onDelete={(id) => setDeleteId(id)}
+              onQuantity={(id, next) => changeQuantity(id, next)}
+            />
           ) : (
             <GroupedList>
               {pageItems.map((part) => (

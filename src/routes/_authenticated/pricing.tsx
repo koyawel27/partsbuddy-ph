@@ -71,7 +71,7 @@ function Pricing() {
 
   return (
     <AppShell title="Plans" showBack>
-      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:px-8 lg:pt-4">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:max-w-[84rem] lg:px-8 lg:pb-10 lg:pt-2">
         <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
           Choose the plan that fits how you manage and grow your shop.
         </p>
@@ -82,146 +82,155 @@ function Pricing() {
           </p>
         )}
 
-        <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5">
-          <PlanCard
-            name="Free"
-            price="₱0"
-            description="Everything you need to start listing parts and running your shop."
-            current={tier === "free"}
-            className={cn(tier === "free" ? "order-1" : "order-2", "md:order-none")}
-            features={[
-              "Up to 50 parts",
-              "Standard placement in Rider search",
-              "Performance dashboard",
-            ]}
-          />
+        {/* Desktop: the plans and the seller's subscription state on the left, the plain-language
+            notes and the demo disclaimer in a column on the right. The DOM order is unchanged. */}
+        <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
+          <div className="min-w-0">
+            <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:mt-0">
+              <PlanCard
+                name="Free"
+                price="₱0"
+                description="Everything you need to start listing parts and running your shop."
+                current={tier === "free"}
+                className={cn(tier === "free" ? "order-1" : "order-2", "md:order-none")}
+                features={[
+                  "Up to 50 parts",
+                  "Standard placement in Rider search",
+                  "Performance dashboard",
+                ]}
+              />
 
-          <PlanCard
-            name="Premium"
-            price={`₱${PREMIUM_PRICE_PHP}`}
-            priceSuffix="/ month"
-            description="Designed for active shops that need more listings and stronger visibility."
-            highlight
-            current={isPremium}
-            label={isPremium ? undefined : "Best for growing shops"}
-            className={cn(isPremium ? "order-1" : "order-2", "md:order-none")}
-            features={[
-              "Unlimited parts",
-              "Priority placement in Rider search",
-              "Performance dashboard",
-            ]}
-            footer={
-              isOwner && !isPremium ? (
-                <Button
-                  className="w-full"
-                  onClick={() =>
-                    shop
-                      ? setOpen(true)
-                      : navigate({
-                          to: "/onboarding",
-                        })
-                  }
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Upgrade to Premium
-                </Button>
-              ) : null
-            }
-          />
-        </section>
+              <PlanCard
+                name="Premium"
+                price={`₱${PREMIUM_PRICE_PHP}`}
+                priceSuffix="/ month"
+                description="Designed for active shops that need more listings and stronger visibility."
+                highlight
+                current={isPremium}
+                label={isPremium ? undefined : "Best for growing shops"}
+                className={cn(isPremium ? "order-1" : "order-2", "md:order-none")}
+                features={[
+                  "Unlimited parts",
+                  "Priority placement in Rider search",
+                  "Performance dashboard",
+                ]}
+                footer={
+                  isOwner && !isPremium ? (
+                    <Button
+                      className="w-full"
+                      onClick={() =>
+                        shop
+                          ? setOpen(true)
+                          : navigate({
+                              to: "/onboarding",
+                            })
+                      }
+                    >
+                      <Sparkles className="h-4 w-4" />
+                      Upgrade to Premium
+                    </Button>
+                  ) : null
+                }
+              />
+            </section>
 
-        {isPremium && (
-          <section className="mt-5">
-            <Card className="p-5 sm:p-6">
-              <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-                <div className="flex min-w-0 gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+            {isPremium && (
+              <section className="mt-5">
+                <Card className="p-5 sm:p-6">
+                  <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+                    <div className="flex min-w-0 gap-3">
+                      <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-[16px] font-title text-foreground">
-                        Subscription status
-                      </h2>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h2 className="text-[16px] font-title text-foreground">
+                            Subscription status
+                          </h2>
 
-                      <Badge variant="success">Premium</Badge>
+                          <Badge variant="success">Premium</Badge>
+                        </div>
+
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          Your shop currently has Premium benefits enabled.
+                        </p>
+
+                        {periodDate && (
+                          <div className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
+                            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+
+                            <span>
+                              {sub?.cancel_at_period_end ? "Access ends" : "Renews"} on{" "}
+                              <span className="font-semibold text-foreground">{periodDate}</span>
+                            </span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Your shop currently has Premium benefits enabled.
-                    </p>
+                    <div className="shrink-0">
+                      <Button
+                        variant="subtle"
+                        className="w-full md:w-auto"
+                        disabled={sub?.cancel_at_period_end || cancel.isPending}
+                        onClick={async () => {
+                          try {
+                            await cancel.mutateAsync();
 
-                    {periodDate && (
-                      <div className="mt-3 flex items-center gap-2 text-[13px] text-muted-foreground">
-                        <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-
-                        <span>
-                          {sub?.cancel_at_period_end ? "Access ends" : "Renews"} on{" "}
-                          <span className="font-semibold text-foreground">{periodDate}</span>
-                        </span>
-                      </div>
-                    )}
+                            toast.success("Will not renew at period end");
+                          } catch (error) {
+                            toast.error(error instanceof Error ? error.message : "Failed");
+                          }
+                        }}
+                      >
+                        {sub?.cancel_at_period_end
+                          ? "Cancels at period end"
+                          : cancel.isPending
+                            ? "Cancelling…"
+                            : "Cancel plan"}
+                      </Button>
+                    </div>
                   </div>
-                </div>
+                </Card>
+              </section>
+            )}
+          </div>
 
-                <div className="shrink-0">
-                  <Button
-                    variant="subtle"
-                    className="w-full md:w-auto"
-                    disabled={sub?.cancel_at_period_end || cancel.isPending}
-                    onClick={async () => {
-                      try {
-                        await cancel.mutateAsync();
+          <div className="min-w-0 lg:rounded-card lg:bg-card lg:p-5 lg:shadow-rest">
+            <section className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8 lg:mt-0 lg:grid-cols-1 lg:gap-6">
+              <div className="flex gap-3">
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
-                        toast.success("Will not renew at period end");
-                      } catch (error) {
-                        toast.error(error instanceof Error ? error.message : "Failed");
-                      }
-                    }}
-                  >
-                    {sub?.cancel_at_period_end
-                      ? "Cancels at period end"
-                      : cancel.isPending
-                        ? "Cancelling…"
-                        : "Cancel plan"}
-                  </Button>
+                <div>
+                  <h2 className="text-[15px] font-title text-foreground">Good to know</h2>
+
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                    Verified status is separate from Premium. Listing boosts are optional promotions
+                    and are not included with either plan.
+                  </p>
                 </div>
               </div>
-            </Card>
-          </section>
-        )}
 
-        <section className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8">
-          <div className="flex gap-3">
-            <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
+              <div className="flex gap-3">
+                <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 
-            <div>
-              <h2 className="text-[15px] font-title text-foreground">Good to know</h2>
+                <div>
+                  <h2 className="text-[15px] font-title text-foreground">Listing boosts</h2>
 
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                Verified status is separate from Premium. Listing boosts are optional promotions and
-                are not included with either plan.
-              </p>
-            </div>
+                  <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
+                    Boosts cost{" "}
+                    <span className="font-semibold text-foreground">₱49 for 7 days</span> and can be
+                    purchased separately from your subscription.
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <p className="mt-6 rounded-card bg-surface-muted px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground lg:text-left">
+              Demo environment — no real payment will be collected. Premium activation currently
+              simulates a 30-day subscription.
+            </p>
           </div>
-
-          <div className="flex gap-3">
-            <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
-
-            <div>
-              <h2 className="text-[15px] font-title text-foreground">Listing boosts</h2>
-
-              <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-                Boosts cost <span className="font-semibold text-foreground">₱49 for 7 days</span>{" "}
-                and can be purchased separately from your subscription.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <p className="mt-6 rounded-card bg-surface-muted px-4 py-3 text-center text-[13px] leading-relaxed text-muted-foreground">
-          Demo environment — no real payment will be collected. Premium activation currently
-          simulates a 30-day subscription.
-        </p>
+        </div>
       </div>
 
       <UpgradeModal open={open} onOpenChange={setOpen} shopId={shop?.id} />

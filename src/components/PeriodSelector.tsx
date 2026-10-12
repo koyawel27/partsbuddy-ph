@@ -22,7 +22,7 @@ export function PeriodSelector({
     <div
       role="group"
       aria-label="Time period"
-      className="inline-flex w-max rounded-touch bg-surface-muted p-1"
+      className="inline-flex w-max rounded-touch bg-surface-muted p-1 lg:bg-card lg:shadow-rest"
     >
       {PERIODS.map((p) => (
         <button
@@ -31,7 +31,7 @@ export function PeriodSelector({
           aria-pressed={value === p.value}
           onClick={() => onChange(p.value)}
           className={cn(
-            "h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-control px-4 text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "h-11 shrink-0 cursor-pointer whitespace-nowrap rounded-control px-4 text-[14px] font-semibold lg:h-9 transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             value === p.value
               ? "bg-primary text-primary-foreground shadow-rest"
               : "text-muted-foreground hover:text-foreground",

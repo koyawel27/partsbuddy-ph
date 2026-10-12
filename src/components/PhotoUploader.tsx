@@ -12,12 +12,15 @@ export function PhotoUploader({
   onChange,
   max = 4,
   variant = "part",
+  gridClassName,
 }: {
   photos: PhotoItem[];
   onChange: (next: PhotoItem[]) => void;
   max?: number;
   /** Visual presentation only — upload behaviour is identical. */
   variant?: "part" | "logo";
+  /** Overrides the tile grid of the `part` variant, e.g. a narrower column on desktop. */
+  gridClassName?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +135,7 @@ export function PhotoUploader({
 
   return (
     <div>
-      <div className="grid grid-cols-3 gap-2.5 min-[400px]:grid-cols-4">
+      <div className={cn("grid grid-cols-3 gap-2.5 min-[400px]:grid-cols-4", gridClassName)}>
         {photos.map((p, i) => (
           <PhotoTile key={p.id} className="aspect-square">
             <img

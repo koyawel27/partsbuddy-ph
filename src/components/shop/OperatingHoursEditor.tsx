@@ -2,6 +2,7 @@ import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import { StatusText } from "@/components/system/StatusText";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { cn } from "@/lib/utils";
 import { DAYS, DAY_LABELS, type OperatingHours } from "@/lib/validation";
 
 const FULL_DAY: Record<string, string> = {
@@ -24,17 +25,22 @@ const FULL_DAY: Record<string, string> = {
 export function OperatingHoursEditor({
   hours,
   onChange,
+  flatOnDesktop = false,
 }: {
   hours: OperatingHours;
   onChange: (next: OperatingHours) => void;
+  /** Drop the card at 1024px and up, where the editor already sits inside a white panel. */
+  flatOnDesktop?: boolean;
 }) {
   return (
-    <GroupedList>
+    <GroupedList
+      className={flatOnDesktop ? "lg:rounded-none lg:bg-transparent lg:shadow-none" : undefined}
+    >
       {DAYS.map((d) => {
         const day = hours[d];
         const dayName = FULL_DAY[d] ?? DAY_LABELS[d];
         return (
-          <GroupedListItem key={d}>
+          <GroupedListItem key={d} className={flatOnDesktop ? "lg:px-0" : undefined}>
             <div className="sm:grid sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
               <div className="flex min-h-11 items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
@@ -55,7 +61,14 @@ export function OperatingHoursEditor({
               {!day.closed && (
                 <div className="mt-2 grid grid-cols-2 gap-3 sm:mt-0">
                   <label className="block">
-                    <span className="mb-1 block text-label text-muted-foreground">Opens</span>
+                    <span
+                      className={cn(
+                        "mb-1 block text-label text-muted-foreground",
+                        flatOnDesktop && "lg:sr-only",
+                      )}
+                    >
+                      Opens
+                    </span>
                     <Input
                       type="time"
                       value={day.open}
@@ -66,7 +79,14 @@ export function OperatingHoursEditor({
                     />
                   </label>
                   <label className="block">
-                    <span className="mb-1 block text-label text-muted-foreground">Closes</span>
+                    <span
+                      className={cn(
+                        "mb-1 block text-label text-muted-foreground",
+                        flatOnDesktop && "lg:sr-only",
+                      )}
+                    >
+                      Closes
+                    </span>
                     <Input
                       type="time"
                       value={day.close}

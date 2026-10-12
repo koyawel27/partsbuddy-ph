@@ -68,44 +68,46 @@ function NotificationsPage() {
         ) : undefined
       }
     >
-      <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-2 md:px-6">
-        {unread > 0 && !isError && (
-          <p className="mb-3 text-[13px] font-medium text-muted-foreground">
-            {unread} unread {unread === 1 ? "notification" : "notifications"}
-          </p>
-        )}
-        <div className="space-y-2.5">
-          {isError ? (
-            <Notice
-              tone="error"
-              title="Notifications couldn't load"
-              description="Check your connection and try again."
-              action={
-                <>
-                  <Button size="sm" disabled={isFetching} onClick={() => refetch()}>
-                    {isFetching ? "Retrying…" : "Try again"}
-                  </Button>
-                  <Button size="sm" variant="secondary" asChild>
-                    <Link to="/settings">Back to Settings</Link>
-                  </Button>
-                </>
-              }
-            />
-          ) : isLoading ? (
-            <>
-              <SkeletonRow />
-              <SkeletonRow />
-              <SkeletonRow />
-            </>
-          ) : !data || data.length === 0 ? (
-            <EmptyState
-              icon={<BellOff className="h-8 w-8" />}
-              title="You're all caught up"
-              description="New alerts will show up here."
-            />
-          ) : (
-            data.map((n) => <NotificationItem key={n.id} n={n} />)
+      <div className="mx-auto w-full max-w-3xl px-4 pb-6 pt-2 md:px-6 lg:max-w-[84rem] lg:px-8 lg:pb-10">
+        <div className="lg:max-w-3xl">
+          {unread > 0 && !isError && (
+            <p className="mb-3 text-[13px] font-medium text-muted-foreground">
+              {unread} unread {unread === 1 ? "notification" : "notifications"}
+            </p>
           )}
+          <div className="space-y-2.5">
+            {isError ? (
+              <Notice
+                tone="error"
+                title="Notifications couldn't load"
+                description="Check your connection and try again."
+                action={
+                  <>
+                    <Button size="sm" disabled={isFetching} onClick={() => refetch()}>
+                      {isFetching ? "Retrying…" : "Try again"}
+                    </Button>
+                    <Button size="sm" variant="secondary" asChild>
+                      <Link to="/settings">Back to Settings</Link>
+                    </Button>
+                  </>
+                }
+              />
+            ) : isLoading ? (
+              <>
+                <SkeletonRow />
+                <SkeletonRow />
+                <SkeletonRow />
+              </>
+            ) : !data || data.length === 0 ? (
+              <EmptyState
+                icon={<BellOff className="h-8 w-8" />}
+                title="You're all caught up"
+                description="New alerts will show up here."
+              />
+            ) : (
+              data.map((n) => <NotificationItem key={n.id} n={n} />)
+            )}
+          </div>
         </div>
       </div>
     </AppShell>

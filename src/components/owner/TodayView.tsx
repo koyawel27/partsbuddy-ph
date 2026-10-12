@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo, useRef } from "react";
-import { ChevronRight, Eye, EyeOff, LineChart, MapPinOff, Plus } from "lucide-react";
+import { useMemo } from "react";
+import { ChevronRight, Eye, EyeOff, MapPinOff, Plus } from "lucide-react";
 
 import { AppShell } from "@/components/AppShell";
 import { EmptyState } from "@/components/EmptyState";
 import { PremiumCrown } from "@/components/FeaturedBadge";
 import { Notice } from "@/components/Notice";
+import { ActivityTrendChart, LineKey } from "@/components/owner/ActivityTrend";
 import { OwnerBell } from "@/components/owner/OwnerBell";
 import { PartRow } from "@/components/owner/PartRow";
 import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
@@ -15,21 +16,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import type { Part } from "@/hooks/useParts";
 import type { Shop } from "@/hooks/useShop";
+import { useAnalytics } from "@/hooks/useAnalytics";
+import { useAttentionQueue } from "@/hooks/useAttentionQueue";
 import { FREE_PART_LIMIT } from "@/hooks/useSubscription";
 import { useStockChange } from "@/hooks/useStockChange";
+import { TREND_SERIES, trendSummary, trendTotals } from "@/lib/activity-trend";
 import { stockState } from "@/lib/stock-state";
 import { cn } from "@/lib/utils";
 
 const QUEUE_LIMIT = 6;
 
-type QueueKind = "out" | "low" | "photo";
-
-const KIND_RANK: Record<QueueKind, number> = { out: 0, low: 1, photo: 2 };
-
 /**
  * Today on phones and tablets: what needs the seller's attention, the state of the stock, and
- * whether Riders can see the shop. Everything shown is read from the shop and its parts; no
- * analytics are loaded here (they live on Insights).
+ * whether Riders can see the shop. The stock and the queue are read from the shop and its parts.
+ * The only analytics is the small "Last 7 days" card, which reads the 7-day summary that Insights
+ * shares (one request); the analysis itself lives on Insights.
  */
 export function TodayView({
   shop,
@@ -64,39 +65,9 @@ export function TodayView({
 
   const availableCount = parts.filter((part) => part.is_available && part.quantity > 0).length;
 
-  // A part stays in the queue, in its first position, while this screen is open, even after
-  // the seller restocks it. Its status text updates in place, so rows don't jump under the
-  // thumb as + is tapped.
-  const seen = useRef(new Map<string, QueueKind>());
-
-  const queue = useMemo(() => {
-    for (const part of parts) {
-      if (seen.current.has(part.id)) continue;
-
-      const state = stockState(part);
-
-      if (state === "out") seen.current.set(part.id, "out");
-      else if (state === "low") seen.current.set(part.id, "low");
-      else if ((part.photo_urls?.length ?? 0) === 0) seen.current.set(part.id, "photo");
-    }
-
-    return parts
-      .flatMap((part) => {
-        const kind = seen.current.get(part.id);
-        return kind ? [{ part, kind }] : [];
-      })
-      .sort(
-        (a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.part.name.localeCompare(b.part.name),
-      );
-  }, [parts]);
+  const { queue, firstStockFilter } = useAttentionQueue(parts);
 
   const visibleQueue = queue.slice(0, QUEUE_LIMIT);
-
-  const firstStockFilter = queue.some((item) => item.kind === "out")
-    ? ("out" as const)
-    : queue.some((item) => item.kind === "low")
-      ? ("low" as const)
-      : undefined;
 
   const missingLocation = shop.latitude == null || shop.longitude == null;
   // With no parts at all, the status line and the empty state already say what to do.
@@ -230,8 +201,9 @@ export function TodayView({
           </div>
         )}
 
-        {/* Phones: stock overview, then the queue, then Insights. Tablets: the overview and
-            Insights share a row above a full-width queue, whose rows then run single-line. */}
+        {/* Phones: stock overview, then the queue, then the Last 7 days preview. Tablets: the
+            overview and the preview share a row above a full-width queue, whose rows then run
+            single-line. */}
         <div className="flex flex-col gap-5 md:grid md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:gap-x-5 md:gap-y-6">
           <section
             aria-labelledby="stock-overview"
@@ -350,33 +322,100 @@ export function TodayView({
             )}
           </section>
 
-          <section className="order-3 md:order-none md:col-start-2 md:row-start-1">
-            <GroupedList className="h-full">
-              <GroupedListItem className="p-0">
-                <Link
-                  to="/insights"
-                  className="group flex min-h-16 items-center gap-3 rounded-card px-4 py-3 transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                >
-                  <LineChart className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-name text-foreground">Insights</span>
-                    <span className="block text-meta text-muted-foreground">
-                      Shop views, contact clicks and top parts
-                    </span>
-                  </span>
-
-                  <ChevronRight
-                    className="h-4 w-4 shrink-0 text-foreground-tertiary transition-transform group-hover:translate-x-0.5"
-                    aria-hidden
-                  />
-                </Link>
-              </GroupedListItem>
-            </GroupedList>
+          <section
+            aria-labelledby="last-seven-days"
+            className="order-3 flex flex-col md:order-none md:col-start-2 md:row-start-1"
+          >
+            <LastSevenDays shopId={shop.id} />
           </section>
         </div>
       </div>
     </AppShell>
+  );
+}
+
+/**
+ * A small preview of the last seven days of recorded activity: three raw counts, a bare sparkline
+ * and a way into Insights. It is not the Insights screen: no period switch, no contact breakdown,
+ * no top parts. Counts are raw (the same Rider can repeat), so nothing here is a rate or a verdict.
+ */
+function LastSevenDays({ shopId }: { shopId: string }) {
+  const { data: analytics, isPending, isError, refetch, isFetching } = useAnalytics(shopId, "7d");
+
+  const totals = analytics ? trendTotals(analytics) : null;
+  const points = analytics?.performance_series ?? [];
+  const hasActivity = !!totals && TREND_SERIES.some((series) => totals[series.key] > 0);
+
+  return (
+    <Card className="flex flex-1 flex-col p-4">
+      <h2 id="last-seven-days" className="section-title">
+        Last 7 days
+      </h2>
+
+      <p className="mt-0.5 text-meta text-muted-foreground">Raw counts of recorded activity.</p>
+
+      {isError ? (
+        <div className="mt-3">
+          <p className="text-meta text-muted-foreground">Activity couldn't load.</p>
+
+          <Button
+            size="sm"
+            variant="secondary"
+            className="mt-2"
+            disabled={isFetching}
+            onClick={() => refetch()}
+          >
+            {isFetching ? "Retrying…" : "Try again"}
+          </Button>
+        </div>
+      ) : isPending || !analytics || !totals ? (
+        <div className="mt-3 space-y-3">
+          <Skeleton className="h-10 w-full" />
+          <Skeleton className="h-14 w-full" />
+        </div>
+      ) : (
+        <>
+          {/* Subgrid: the three labels share one row height (Search impressions may wrap) and the
+              three values share the next row, so the numbers sit on one baseline. */}
+          <dl className="mt-3 grid grid-cols-3 gap-x-2 gap-y-1">
+            {TREND_SERIES.map((series) => (
+              <div key={series.key} className="grid min-w-0 grid-rows-subgrid row-span-2">
+                <dt className="flex items-start gap-1.5 text-label leading-tight text-muted-foreground">
+                  <LineKey color={series.color} className="mt-[0.45em] w-3" />
+                  {series.label}
+                </dt>
+
+                <dd className="text-[22px] font-bold leading-none tabular-nums text-foreground">
+                  {totals[series.key].toLocaleString("en-PH")}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          {hasActivity && (
+            <ActivityTrendChart
+              compact
+              className="mt-3"
+              points={points}
+              summary={trendSummary(totals, "7 days", points)}
+            />
+          )}
+        </>
+      )}
+
+      <div className="mt-auto pt-3">
+        <Link
+          to="/insights"
+          className="group -mx-2 flex h-11 items-center justify-between gap-3 rounded-control px-2 text-[14px] font-semibold text-primary transition-colors duration-(--duration-quick) hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Open Insights
+          <ChevronRight
+            className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </Link>
+      </div>
+    </Card>
   );
 }
 

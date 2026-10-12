@@ -7,11 +7,13 @@ import { PerformanceChart } from "@/components/PerformanceChart";
 import { PeriodSelector } from "@/components/PeriodSelector";
 import { TopPartsList } from "@/components/TopPartsList";
 import { TrendIndicator } from "@/components/TrendIndicator";
+import { DesktopInsights } from "@/components/owner/DesktopInsights";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { trendPct, useAnalytics, type AnalyticsPeriod } from "@/hooks/useAnalytics";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useShopParts } from "@/hooks/useParts";
 import { useMyShop } from "@/hooks/useShop";
 import { requireShopOwner } from "@/lib/route-guards";
@@ -75,6 +77,9 @@ function Insights() {
 
   const { data: parts = [], isSuccess: partsLoaded } = useShopParts(shop?.id);
 
+  // One tree: desktop has its own layout; phones and tablets keep the single column below.
+  const isDesktop = useIsDesktop();
+
   const inventoryValue = useMemo(
     () => parts.reduce((sum, part) => sum + Number(part.price) * part.quantity, 0),
     [parts],
@@ -89,7 +94,7 @@ function Insights() {
   if (shopPending) {
     return (
       <AppShell title="Insights" showBack>
-        <div className="space-y-4 px-4 py-4">
+        <div className="mx-auto w-full max-w-[84rem] space-y-4 px-4 py-4 lg:px-8">
           <Skeleton className="h-11 w-60" />
           <Skeleton className="h-40 rounded-card" />
           <Skeleton className="h-72 rounded-card" />
@@ -101,7 +106,7 @@ function Insights() {
   if (shopError || !shop) {
     return (
       <AppShell title="Insights" showBack>
-        <div className="px-4 py-4">
+        <div className="mx-auto w-full max-w-[84rem] px-4 py-4 lg:px-8">
           <Notice
             tone={shopError ? "error" : "warning"}
             title={shopError ? "Couldn't load your shop" : "Shop setup required"}
@@ -120,6 +125,22 @@ function Insights() {
           />
         </div>
       </AppShell>
+    );
+  }
+
+  if (isDesktop) {
+    return (
+      <DesktopInsights
+        period={period}
+        onPeriodChange={setPeriod}
+        analytics={analytics}
+        analyticsPending={analyticsPending}
+        analyticsFailed={analyticsFailed}
+        analyticsFetching={analyticsFetching}
+        refetchAnalytics={() => refetchAnalytics()}
+        parts={parts}
+        partsLoaded={partsLoaded}
+      />
     );
   }
 

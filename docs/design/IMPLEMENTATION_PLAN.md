@@ -1,6 +1,6 @@
 # PartsPH design-system implementation plan
 
-**Status:** approved 2026-10-06. Phases 0 to 3 are implemented; Phase 4 starts only after explicit approval.
+**Status:** approved 2026-10-06. Phases 0 to 5 are implemented; Phase 6 starts only after explicit approval.
 
 **Design reference:** `docs/design/final-direction.html` (the approved "Petrol, refined" direction). Tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`, which wins where the two disagree.
 
@@ -536,6 +536,19 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 - **Not built from §7:** the "How Riders see it" preview in the editor. It needs a Rider-card preview that carries no shop or distance, and is better judged once the Rider card API is settled.
 - **Small additions:** the desktop sidebar labels now match decision 5; `/inventory` accepts `?filter=`. The latter is the only piece of "Inventory state in the URL" (§10, Phase 5) that was pulled forward, because Today links to it.
 - **Verified:** type-check, lint on touched files and the production build; 360, 390, 430, 768, 1023 and 1280 widths against a mocked Supabase (no real data was read or written); the Rider app still sets `rider-ground` and its own tab bar. Not verified: the hosted map, real photos, a real device.
+
+**Phase 5 implementation notes (Owner desktop).** `docs/DESIGN_SYSTEM.md` §16e records the result. No route, query, mutation or analytics call changed, and there is no migration.
+
+- **Ground:** a neutral `#F1F2F3` under white panels, for the Owner app from 1024px only (a scoped media block on `owner-ground`). Compact density is set on `<html>` by `useOwnerGround`. Rider and the Owner phone and tablet layouts are untouched.
+- **Shell:** the sidebar sits on the ground with grouped items, an Insights entry (it had none), a persisted collapse (decision 11) and a skip link on every page.
+- **Today:** `DesktopDashboard` is gone. `DesktopToday` leads with identity and whether the shop is listed, then the action queue with a compact Performance trend under it, and inventory counts with quick actions beside them. On phones the old Insights link became a small Last 7 days card (three raw counts, a sparkline, Open Insights) that shares the 7-day analytics request with Insights. The queue rules moved into `useAttentionQueue`, which the phone view uses too.
+- **Stock:** a semantic table with header sort, hover and focus row controls and a keyboard model (§16e). One tree: the touch rows still mount only below 1024px.
+- **Editor, Shop, Account, Plans:** panels on the neutral ground with a supporting column and a pinned save panel; the phone and tablet arrangements are the same elements in their previous order.
+- **Insights:** a desktop layout on `/insights` (phones keep theirs). New single-series column chart with a table twin; stacked stock-status bar and a by-category list from the parts list.
+- **Not built from §8:** the docked editor beside the table (and with it `edit=<id>` in the URL, the dirty guard and the single-owner quantity rules of §11). The full-page editor was redesigned for desktop instead; the docked editor needs the unsaved-changes and stale-quantity work first and stays on the roadmap. `q`, `sort` and `page` still live in memory.
+- **Not built:** the "How Riders see it" preview (still waiting on the Rider card API), a "No photo" stock filter, and any analytics beyond the existing summary: no conversion, demand, per-part contact counts, per-day contact clicks, previous-period daily overlay or stock history, because the data does not exist or is not reliable (E8).
+- **Wording:** Today now says "Listed in Rider search". The phone Today still says "Visible to Riders" (approved in Phase 4); the two describe the same condition.
+- **Verified:** type-check, lint on touched files and the production build; 360, 390, 430, 768, 1023, 1024, 1280, 1440 and 1600 against a mocked Supabase (no real data was read or written); keyboard model, request counts and reduced motion. Not verified: the hosted map, real photos, a real device or screen reader.
 
 **Backend tracks**, run separately, each needing migrations, an RLS review and your approval:
 

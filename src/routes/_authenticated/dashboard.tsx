@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 
 import { AppShell } from "@/components/AppShell";
 import { Notice } from "@/components/Notice";
-import { DesktopDashboard } from "@/components/owner/DesktopDashboard";
+import { DesktopToday } from "@/components/owner/DesktopToday";
 import { TodayView } from "@/components/owner/TodayView";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -96,22 +96,22 @@ function Dashboard() {
     };
   }, [shop?.logo_url]);
 
-  // One tree: phones and tablets get Today, desktop keeps its dashboard until Phase 5.
+  // One tree: phones and tablets get TodayView, desktop gets DesktopToday.
   const isDesktop = useIsDesktop();
 
   if (shopPending) {
     return (
       <AppShell>
-        <div className="space-y-4 px-4 py-4 lg:px-8 lg:py-6">
-          <Skeleton className="h-24 rounded-2xl" />
+        <div className="mx-auto w-full max-w-[84rem] space-y-4 px-4 py-4 lg:px-8 lg:py-6">
+          <Skeleton className="h-24 rounded-card" />
 
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Skeleton className="h-20 rounded-2xl" />
-            <Skeleton className="h-20 rounded-2xl" />
-            <Skeleton className="h-20 rounded-2xl" />
+            <Skeleton className="h-20 rounded-card" />
+            <Skeleton className="h-20 rounded-card" />
+            <Skeleton className="h-20 rounded-card" />
           </div>
 
-          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-card" />
         </div>
       </AppShell>
     );
@@ -120,7 +120,7 @@ function Dashboard() {
   if (shopError) {
     return (
       <AppShell title="Today">
-        <div className="px-4 py-4 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-[84rem] px-4 py-4 lg:px-8 lg:py-8">
           <Notice
             tone="error"
             title="Couldn't load your shop"
@@ -139,15 +139,15 @@ function Dashboard() {
   if (!shop) {
     return (
       <AppShell title="Today">
-        <div className="space-y-3 px-4 py-4 lg:px-8 lg:py-8">
-          <Skeleton className="h-20 rounded-2xl" />
-          <Skeleton className="h-24 rounded-2xl" />
+        <div className="mx-auto w-full max-w-[84rem] space-y-3 px-4 py-4 lg:px-8 lg:py-8">
+          <Skeleton className="h-20 rounded-card" />
+          <Skeleton className="h-24 rounded-card" />
         </div>
       </AppShell>
     );
   }
 
-  const Body = isDesktop ? DesktopDashboard : TodayView;
+  const Body = isDesktop ? DesktopToday : TodayView;
 
   return (
     <Body

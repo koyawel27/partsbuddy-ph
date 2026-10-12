@@ -1,7 +1,7 @@
 # PartsPH Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop) and Phase 4 (Shop Owner on phones and tablets). Remaining screens migrate in Phases 5–6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop), Phase 4 (Shop Owner on phones and tablets) and Phase 5 (Shop Owner desktop). Remaining screens migrate in Phase 6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -20,17 +20,17 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 
 ### Surfaces and text
 
-| Token                                       | Value     | Use                                                                                                               |
-| ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `--background`                              | `#EDF2F4` | Shared page ground, now used only by the auth screens. The Rider and Owner apps re-value it to white (§16c, §16d) |
-| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                                                             |
-| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons                                               |
-| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                                                     |
-| `--hover`                                   | `#F5F8F9` | Row and card hover                                                                                                |
-| `--selected`                                | `#E9F2F5` | Selected table row                                                                                                |
-| `--foreground`                              | `#102229` | Ink: primary text                                                                                                 |
-| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                                                           |
-| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                                                    |
+| Token                                       | Value     | Use                                                                                                                                                        |
+| ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--background`                              | `#EDF2F4` | Shared page ground, now used only by the auth screens. The Rider and Owner apps re-value it to white (§16c, §16d); the Owner desktop uses `#F1F2F3` (§16e) |
+| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                                                                                                      |
+| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons                                                                                        |
+| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                                                                                              |
+| `--hover`                                   | `#F5F8F9` | Row and card hover                                                                                                                                         |
+| `--selected`                                | `#E9F2F5` | Selected table row                                                                                                                                         |
+| `--foreground`                              | `#102229` | Ink: primary text                                                                                                                                          |
+| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                                                                                                    |
+| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                                                                                             |
 
 ### Lines
 
@@ -80,7 +80,7 @@ The three categorical slots were validated with a colour-vision-deficiency check
 - worst pair under normal vision: ΔE 21.8;
 - each slot is at least 3:1 on white.
 
-Petrol is not a chart colour: it fails the categorical lightness band and merges with blue under colour-blind simulation.
+Petrol is not a categorical chart colour: it fails the categorical lightness band and merges with blue under colour-blind simulation. A chart with a single series has no identity to separate, so it is petrol (§16e).
 
 ### Contrast
 
@@ -187,7 +187,7 @@ Touch density is the default. Compact density applies only where an ancestor set
 | `--control-height-xs` | 36px  | 32px    | `Button size="xs"`/`iconSm`                        |
 | `--control-radius`    | 12px  | 10px    | `rounded-field`                                    |
 
-Text size does not change with density. The Owner desktop shell sets the attribute in Phase 5; nothing sets it yet.
+Text size does not change with density. `useOwnerGround` sets the attribute on `<html>` for the Owner app (§16e); the tokens only take effect from 1024px.
 
 ## 7. Motion
 
@@ -281,29 +281,29 @@ A selected state always has a cue stronger than a pale fill.
 
 ### App-level components (`src/components/`)
 
-| Component                       | Treatment                                                                                                                                                                                                                                              |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                                                                                                     |
-| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                                                                                                 |
-| `FormSection`                   | "Heading plus spacing": no card. Phones stack the heading above its fields; from `md` the heading takes its own column (13rem) beside them. Sections are divided by one hairline. Used by the part editor, Shop profile, Account and Onboarding (§16d) |
-| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2                                                                                        |
-| `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                                                                                                     |
-| `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                                                                                                       |
-| `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                                                                                                 |
+| Component                       | Treatment                                                                                                                                                                                                                                                                                                                         |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                                                                                                                                                                                |
+| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                                                                                                                                                                            |
+| `FormSection`                   | "Heading plus spacing": no card. Phones stack the heading above its fields; from `md` the heading takes its own column (13rem) beside them. Sections are divided by one hairline. Used by the part editor, Shop profile, Account and Onboarding (§16d). `panel` makes it a white panel from `lg`, heading above the fields (§16e) |
+| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2                                                                                                                                                                   |
+| `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                                                                                                                                                                                |
+| `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                                                                                                                                                                                  |
+| `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                                                                                                                                                                            |
 
 ### Shared presentational pieces (`src/components/system/`)
 
 These pieces have no data access; the caller owns state and side effects.
 
-| Piece                            | Purpose                                           |
-| -------------------------------- | ------------------------------------------------- |
-| `StatusText`                     | Dot plus word (§10)                               |
-| `AnswerLine`                     | Stock · distance, plus optional extra items (§13) |
-| `QuantityStepper`                | Tonal −/+ stepper, `touch` or `compact` (§14)     |
-| `PhotoTile`                      | Tinted photo frame without a border (§15)         |
-| `KeyHint`                        | Visible keyboard-shortcut hint (Owner desktop)    |
-| `GroupedList`, `GroupedListItem` | Resting card with inset hairline separators (§9)  |
-| `CategoryIcon`                   | Category glyphs plus the Rider mark (§8)          |
+| Piece                            | Purpose                                                                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `StatusText`                     | Dot plus word (§10)                                                                                    |
+| `AnswerLine`                     | Stock · distance, plus optional extra items (§13)                                                      |
+| `QuantityStepper`                | Tonal −/+ stepper, `touch` or `compact` (§14); `reveal` shows the buttons on row hover or focus (§16e) |
+| `PhotoTile`                      | Tinted photo frame without a border (§15)                                                              |
+| `KeyHint`                        | Visible keyboard-shortcut hint (Owner desktop)                                                         |
+| `GroupedList`, `GroupedListItem` | Resting card with inset hairline separators (§9)                                                       |
+| `CategoryIcon`                   | Category glyphs plus the Rider mark (§8)                                                               |
 
 `ContactActions` (Call, Viber, Directions, Facebook) is built in Phase 2 with the contact bar, because it carries the analytics tracking rules.
 
@@ -489,9 +489,9 @@ A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel
 
 ## 16d. Owner phones and tablets (Phase 4)
 
-The Owner app below 1024px. The desktop (`lg` and up) keeps its sidebar, table and dashboard until Phase 5; only the shared pieces below changed there.
+The Owner app below 1024px. The desktop (`lg` and up) is §16e.
 
-**Ground:** white, through `owner-ground` on `<html>` (`useOwnerGround`, set by `AppShell` and Onboarding). It uses the same token values as `rider-ground`, so cards separate by shadow and spacing and nothing is outlined. The 1024px-and-up Owner screens are on the white ground too.
+**Ground:** white, through `owner-ground` on `<html>` (`useOwnerGround`, set by `AppShell` and Onboarding). It uses the same token values as `rider-ground`, so cards separate by shadow and spacing and nothing is outlined. From 1024px the Owner app takes the neutral workspace ground instead (§16e).
 
 **Geometry** (`src/styles.css`):
 
@@ -512,9 +512,9 @@ The Owner app below 1024px. The desktop (`lg` and up) keeps its sidebar, table a
 - **Stock overview:** one card of four counts (Parts, In stock, Low, Out), each a link into Stock with that filter.
 - **Needs attention:** Out of stock first, then Low, then parts with no photo. Each row has the stepper (or "Add photo"). Rows keep their position while the screen is open, so a row does not move under the thumb as + is tapped. Six rows, then "See all in Stock".
 - **Notices:** shop switched off, location not confirmed, no available part (when there are parts), free-plan limit.
-- **No analytics are read here.** Insights is one tap away.
-- **Tablets:** the overview and Insights share a row above a full-width queue; the rows then run single-line.
-- **Desktop** still renders `DesktopDashboard` (the previous layout) until Phase 5. The low-stock count uses Stock's definition on both, and the desktop list that includes zero-quantity parts is headed "Low and out of stock".
+- **Last 7 days** (a small card): three raw counts (shop views, part views, search impressions), a bare sparkline of the same three lines as the Insights trend, and Open Insights. It reads the 7-day summary that Insights shares, so there is one request. There is no period switch, contact breakdown or top parts here: those stay on Insights.
+- **Tablets:** the overview and the Last 7 days card share a row above a full-width queue; the rows then run single-line.
+- **Desktop** renders `DesktopToday` (§16e). Both use `stockState` and the same queue rules (`useAttentionQueue`).
 
 **Stock definitions** (`stockState` in `src/lib/stock-state.ts`, one source for Today and Stock): out is quantity 0; low is above 0 and at or below the part's own threshold; in is above it.
 
@@ -535,6 +535,70 @@ The Owner app below 1024px. The desktop (`lg` and up) keeps its sidebar, table a
 **Insights** (`/insights`): period selector (a segmented control), activity counts with trends, contact breakdown, the chart, top parts and inventory value. Under the period selector it says plainly that the numbers are raw counts that can repeat a Rider and that impressions are not logged consistently (E8).
 
 **Plans:** the plan the seller is on carries a "Current plan" tag, and Premium sits one step higher (raised). No outlines. The demo disclaimers are unchanged word for word.
+
+## 16e. Owner desktop (Phase 5)
+
+The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a persistent sidebar, a neutral ground with white panels, and denser, more useful layouts. Phones and tablets are unchanged (§16d).
+
+**Ground and panels.** `owner-ground` re-values tokens at `min-width: 64rem` only (`src/styles.css`):
+
+| Token                                      | Below 1024px                    | 1024px and up                                               |
+| ------------------------------------------ | ------------------------------- | ----------------------------------------------------------- |
+| `--background`                             | `#FFFFFF`                       | `#F1F2F3`: very light, neutral, no blue                     |
+| `--elevation-rest` / `-raised` / `-topbar` | the §16c white-on-white shadows | softer, with a 1px ring at 4%, because the ground now helps |
+
+- Contrast of the text tokens on `#F1F2F3`: ink 14.6, secondary 6.6, tertiary 4.9, petrol 7.7, warning 5.1, destructive 5.9, success 5.0. White panel on ground is 1.12:1, so a panel is told apart by its shadow and by spacing, not by an outline.
+- **A tint control never sits directly on the ground.** `--surface-muted` is almost the ground colour. Segmented tracks, steppers and tags go inside a white panel; a control that must sit on the ground (the Insights period selector) takes a white track and `shadow-rest` from `lg`.
+- **Panels do not nest.** A panel holds headings, rows and fields. Lists inside a panel lose their own card (`GroupedList` with `lg:shadow-none lg:bg-transparent`, `FormSection panel`).
+- Rider keeps its white ground and does not read these values. `rider-ground` is a separate class.
+
+**Density.** `useOwnerGround` sets `data-density="compact"` on `<html>`, so portalled menus and dialogs match. The tokens apply from 1024px, so phones and tablets keep 46px controls. Text and inputs stay 16px.
+
+**Width.** The page header and every page share one column: `max-w-[84rem]` with 2rem side padding (`owner-desktop-container`). Pages are multi-column inside it; reading lists (Notifications) cap at 48rem.
+
+**Sidebar** (`OwnerSidebar`): 216px, or 72px collapsed (remembered in `localStorage`, `partsph:owner-sidebar-collapsed`). It sits on the ground with no panel, rule or shadow.
+
+- Add part is the one primary button, above the list. Then Today · Stock; **Review**: Insights · Alerts (unread count, 99+); **Manage**: Shop · Plans · Account.
+- Current item: soft petrol pill, petrol text, heavier icon (§11). Hover is a neutral 5% wash.
+- The footer holds the shop name (from the cached shop query, so no extra request) and Collapse.
+- Every Owner page has a "Skip to content" link, visible on focus.
+- The Back chevron stays on desktop only where there is no tab-bar root (the part editor).
+
+**Today** (`DesktopToday`): answers "what is happening, and what next?" in that order.
+
+- **Identity and status panel:** logo, shop name, plan, address; and whether Riders can find the shop. The wording is **Listed in Rider search** / **Not listed in Rider search**, because that is exactly what the search function checks: the shop is switched on and a part is available with a quantity above zero. It does not say a Rider will find the shop, which depends on their radius and query.
+- **Needs attention** (the same queue rules as phones, `useAttentionQueue`): out, then low, then no photo, with the stepper on each row and "See all" into Stock. Up to eight rows.
+- **Inventory:** one panel of counts (in stock, low, out) that link into Stock, plus "N listings have no photo". No chart.
+- **Performance trend** (under Needs attention, in the left column): the last seven days as three lines on one zero-based axis, with the colours and data of the Insights trend, a legend with the words and the raw totals, and Open Insights. Drawn from the data as an SVG with a fixed viewBox. It has no period switch and nothing from Insights' other panels. It uses the 7-day query that Insights' default period shares, so there is one request.
+- **Quick actions** (right column, under Inventory): Add part, Manage stock, Edit shop profile.
+- The side column appears when the queue can keep single-line rows (a container query, because collapsing the sidebar changes the width). Otherwise the panels stack under the queue.
+
+**Stock** (`StockTable`): a semantic table on one white panel.
+
+- Columns: Part (photo, name, brand · condition) · Category (from 1280px; folded into the meta line below that) · Price · Status · Quantity · menu. The Updated column stays held back (E4).
+- **Sort** is in the Part and Price headers (`aria-sort`); the select is the phone control. Order: Part is Newest → A–Z → Newest; Price is low → high → Newest. The summary line names the current order.
+- **Row controls** (−/+ and the menu) show on row hover or focus, and always where hover does not exist. The quantity is always visible.
+- The header pins under the app header while the page scrolls. The page scrolls; the table has no inner scroll.
+- **Keyboard:** one row is in the tab order. ↑ ↓ Home End move between rows, Enter edits, + and − change the quantity (auto-repeat is ignored, so a held key cannot flood updates), Tab goes into the row's controls, and `/` jumps to search from anywhere on the page. None of it fires while typing. The hints sit under the table.
+- Filter chips with counts and `?filter=` are unchanged; Low still excludes zero.
+
+**Part editor** (`PartEditor`): from 1024px a main column (Part information, Pricing & stock, Compatibility) and a supporting column (Photos in a two-up grid, the Boost card in edit mode, and a pinned save panel). The save panel states the stock state the part will have once saved, read from the quantity and threshold fields. The sticky bottom bar is a phone and tablet pattern only.
+
+**Shop** (`/shop`): identity, contact, location and hours in the main column; status, the public link and a pinned save panel (with the unsaved-changes line) in the supporting column. Hours are a flat list inside the panel, with Opens and Closes kept as screen-reader labels.
+
+**Account and Plans:** panels in a two-column grid (Account), and the two plans beside a notes panel (Plans). Deactivate stays its own panel. The demo disclaimers are unchanged word for word.
+
+**Insights** (`DesktopInsights`): the analytical page. It states, under the period selector, that these are raw counts.
+
+- **Activity:** shop views, part views, search impressions and contact clicks, each with its change against the previous period (the same `trendPct` as phones), named "vs previous 7 days".
+- **Activity by day:** columns of one daily series at a time (Shop views · Part views · Search impressions) from `performance_series`. One series, so petrol and no legend; the y-axis starts at zero; ≤24px columns with a 4px rounded top; solid hairline grid; a text summary and a "View as table" twin. A series with no activity shows a sentence, not a flat chart.
+- **Contact clicks:** call, Viber and directions, with a bar for each, plus shop saves.
+- **Most viewed parts:** the existing top parts, ranked by part views, with a proportional bar and the metric in the heading.
+- **Inventory:** stock status as one stacked bar (success, warning, destructive, with words and counts), listings by category, inventory value, and the no-photo count. It is the shop's state now; the product keeps no stock history, so there is no trend.
+
+**Charts.** Single-series charts are petrol. A chart with two or more series uses the categorical slots in §2, in order, with a legend. Status colours appear only where the data is a status (stock state).
+
+**Analytics wording** (E8 stays open): say what was recorded ("48 part views"), never what it means. No rates, conversion, demand, interest, sales, revenue or uplift. A comparison is a difference between two raw counts, named as such.
 
 ## 17. Held-back features
 

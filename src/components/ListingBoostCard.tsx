@@ -3,6 +3,7 @@ import { toast } from "sonner";
 
 import { FeaturedBadge } from "@/components/FeaturedBadge";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   FEATURED_DURATION_DAYS,
   FEATURED_PRICE_PHP,
@@ -13,9 +14,12 @@ import {
 export function ListingBoostCard({
   partId,
   shopId,
+  stacked = false,
 }: {
   partId: string;
   shopId: string | undefined;
+  /** Always lay the price and button below the text, for a narrow column. */
+  stacked?: boolean;
 }) {
   const { data: featured } = usePartFeatured(partId);
   const boost = useBoostPart(shopId);
@@ -27,8 +31,8 @@ export function ListingBoostCard({
     : null;
 
   return (
-    <section className="rounded-card bg-surface-muted p-4">
-      <div className="sm:flex sm:items-center sm:justify-between sm:gap-4">
+    <section className="rounded-card bg-surface-muted p-4 lg:bg-card lg:shadow-rest">
+      <div className={cn(!stacked && "sm:flex sm:items-center sm:justify-between sm:gap-4")}>
         <div className="flex min-w-0 items-start gap-3">
           <Star className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
 
@@ -50,13 +54,22 @@ export function ListingBoostCard({
         </div>
 
         {!featured && (
-          <div className="mt-3 flex items-center justify-between gap-3 pl-8 sm:mt-0 sm:shrink-0 sm:justify-end sm:pl-0">
-            <div className="flex items-baseline gap-1.5 sm:block sm:text-right">
+          <div
+            className={cn(
+              "mt-3 flex items-center justify-between gap-3 pl-8",
+              !stacked && "sm:mt-0 sm:shrink-0 sm:justify-end sm:pl-0",
+            )}
+          >
+            <div
+              className={cn("flex items-baseline gap-1.5", !stacked && "sm:block sm:text-right")}
+            >
               <span className="text-lg font-bold leading-none tabular-nums text-foreground">
                 ₱{FEATURED_PRICE_PHP}
               </span>
 
-              <span className="text-[12px] text-muted-foreground sm:mt-1 sm:block">
+              <span
+                className={cn("text-[12px] text-muted-foreground", !stacked && "sm:mt-1 sm:block")}
+              >
                 {FEATURED_DURATION_DAYS}-day boost
               </span>
             </div>

@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
  * column, so the fields use a readable width instead of stretching a phone layout. Sections
  * are divided by one hairline, which is a real section boundary.
  *
+ * `panel` is for the Owner desktop workspace (1024px and up): the section becomes a white panel
+ * on the neutral ground, with its heading above the fields instead of in a side column. Below
+ * `lg` a panel section renders exactly as it did.
+ *
  * The optional icon is a plain petrol glyph, never a tinted square.
  */
 export function FormSection({
@@ -19,6 +23,7 @@ export function FormSection({
   children,
   className,
   id,
+  panel = false,
 }: {
   title: string;
   description?: ReactNode;
@@ -27,12 +32,15 @@ export function FormSection({
   children: ReactNode;
   className?: string;
   id?: string;
+  panel?: boolean;
 }) {
   return (
     <section
       id={id}
       className={cn(
         "scroll-mt-20 not-first:border-t not-first:border-border not-first:pt-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-x-8",
+        panel &&
+          "lg:block lg:rounded-card lg:bg-card lg:p-6 lg:shadow-rest lg:not-first:border-t-0 lg:not-first:pt-6",
         className,
       )}
     >
@@ -56,7 +64,7 @@ export function FormSection({
         )}
       </div>
 
-      <div className="mt-4 min-w-0 space-y-4 md:mt-0">{children}</div>
+      <div className={cn("mt-4 min-w-0 space-y-4 md:mt-0", panel && "lg:mt-5")}>{children}</div>
     </section>
   );
 }

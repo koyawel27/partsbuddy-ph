@@ -219,9 +219,10 @@ function Settings() {
 
   return (
     <AppShell title="Account">
-      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:px-8 lg:pt-4">
-        <div className="space-y-6">
+      <div className="mx-auto w-full max-w-4xl px-4 pb-8 pt-2 md:px-6 lg:max-w-[84rem] lg:px-8 lg:pb-10 lg:pt-2">
+        <div className="space-y-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6 lg:space-y-0">
           <FormSection
+            panel
             title="Profile"
             icon={<UserRound className="h-4 w-4" />}
             description="Update how your name appears across PartsPH."
@@ -259,11 +260,12 @@ function Settings() {
           </FormSection>
 
           <FormSection
+            panel
             title="Shop"
             icon={<Store className="h-4 w-4" />}
             description="Manage your public shop and subscription."
           >
-            <GroupedList>
+            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
               <GroupedListItem inset={32} className="p-0">
                 <SettingsLink
                   to="/shop"
@@ -285,11 +287,12 @@ function Settings() {
           </FormSection>
 
           <FormSection
+            panel
             title="Notifications"
             icon={<Bell className="h-4 w-4" />}
             description="Choose which shop alerts need your attention."
           >
-            <GroupedList>
+            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
               <GroupedListItem className="py-2">
                 <div className="flex min-h-14 items-center justify-between gap-4">
                   <div className="min-w-0">
@@ -316,11 +319,12 @@ function Settings() {
           </FormSection>
 
           <FormSection
+            panel
             title="Security & access"
             icon={<ShieldCheck className="h-4 w-4" />}
             description="Manage password access and your current session."
           >
-            <GroupedList>
+            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
               <GroupedListItem inset={32} className="p-0">
                 <SettingsAction icon={KeyRound} title="Change password" onClick={sendResetEmail} />
               </GroupedListItem>
@@ -332,6 +336,8 @@ function Settings() {
           </FormSection>
 
           <FormSection
+            panel
+            className="lg:col-span-2"
             title="Deactivate account"
             icon={<Trash2 className="h-4 w-4" />}
             description="Deactivating your account hides your profile and shop until you choose to reactivate."
@@ -350,7 +356,7 @@ function Settings() {
           </FormSection>
         </div>
 
-        <p className="mt-8 text-center text-[12px] text-foreground-tertiary">
+        <p className="mt-8 text-center text-[12px] text-foreground-tertiary lg:mt-6 lg:text-left">
           PartsPH Shop Manager · v0.1.0
         </p>
       </div>

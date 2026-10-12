@@ -285,6 +285,28 @@
   --elevation-sheet: 0 20px 48px rgb(16 34 41 / 0.2), 0 4px 14px rgb(16 34 41 / 0.1);
 }
 
+/* Owner desktop workspace (1024px and up): a very light neutral gray ground under white panels.
+   Only the Owner app at desktop width takes it. Rider keeps its white ground and the Owner
+   phone and tablet layouts stay white, so nothing below `lg` changes.
+   - Ground #F1F2F3 is neutral (no blue cast) and keeps every text token at 4.5:1 or more:
+     ink 14.6, secondary 6.6, tertiary 4.9, petrol 7.7.
+   - White panels separate by a soft shadow with a barely-there ring and by spacing, not outlines.
+     The white-on-white shadows above are heavier than a gray ground needs, so they are eased.
+   - `--surface-muted` (a tint for photo tiles, steppers and tags) is almost the ground colour,
+     so a tint control must sit on a white panel, never directly on the ground. */
+@media (min-width: 64rem) {
+  :root.owner-ground {
+    --background: #f1f2f3;
+    --elevation-rest:
+      0 0 0 1px rgb(16 34 41 / 0.04), 0 1px 2px rgb(16 34 41 / 0.05),
+      0 3px 10px -3px rgb(16 34 41 / 0.07);
+    --elevation-raised:
+      0 0 0 1px rgb(16 34 41 / 0.04), 0 4px 10px -2px rgb(16 34 41 / 0.09),
+      0 14px 28px -10px rgb(16 34 41 / 0.14);
+    --elevation-topbar: 0 1px 0 rgb(16 34 41 / 0.05), 0 8px 18px -10px rgb(16 34 41 / 0.2);
+  }
+}
+
 .dark {
   /* Dark mode is not designed yet and no toggle is exposed in V1. These values
      only keep the palette coherent (no copper) if the class is ever applied. */
@@ -421,6 +443,15 @@
   width: 100%;
   max-width: var(--owner-shell-max-width);
   margin-inline: auto;
+}
+
+/* Owner desktop (lg and up): one content width shared by the page header and every page, so the
+   title and the panels share a left edge. Apply as `lg:owner-desktop-container`. */
+@utility owner-desktop-container {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: 2rem;
 }
 
 @utility rider-shell-width {

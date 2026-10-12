@@ -30,14 +30,30 @@ export function AppShell({
 
   useOwnerGround();
 
+  // On desktop the sidebar already names every destination, so the Back chevron stays only on
+  // pages that have no tab-bar root (the part editor). On phones and tablets it is unchanged.
+  const backOnDesktop = showBack && !bottomNav;
+
   return (
     <div className="min-h-[100dvh] bg-background lg:flex">
+      {/* The sidebar is ten tab stops. This lets a keyboard user skip it on every page. */}
+      <a
+        href="#owner-main"
+        onClick={(event) => {
+          event.preventDefault();
+          document.getElementById("owner-main")?.focus();
+        }}
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-field focus:bg-card focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-primary focus:shadow-sheet focus:outline-none focus:ring-2 focus:ring-ring"
+      >
+        Skip to content
+      </a>
+
       <OwnerSidebar />
 
       <div
         className={cn(
           "owner-shell-width flex min-h-[100dvh] min-w-0 flex-1 flex-col lg:mx-0 lg:max-w-none",
-          bottomNav ? "pb-bottom-nav lg:pb-0" : "pb-6",
+          bottomNav ? "pb-bottom-nav lg:pb-0" : "pb-6 lg:pb-0",
         )}
       >
         <OfflineBanner />
@@ -49,12 +65,15 @@ export function AppShell({
               scrolled && "shadow-topbar",
             )}
           >
-            <div className="flex h-14 items-center gap-1 px-2 lg:h-16 lg:gap-2 lg:px-8">
+            <div className="flex h-14 items-center gap-1 px-2 lg:mx-auto lg:h-16 lg:max-w-[84rem] lg:gap-2 lg:px-8">
               {showBack && (
                 <button
                   type="button"
                   onClick={() => router.history.back()}
-                  className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={cn(
+                    "grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-primary transition-colors hover:bg-primary-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    !backOnDesktop && "lg:hidden",
+                  )}
                   aria-label="Go back"
                 >
                   <ChevronLeft className="h-5 w-5" />
@@ -64,7 +83,8 @@ export function AppShell({
               <h1
                 className={cn(
                   "min-w-0 flex-1 truncate font-title text-[20px] leading-tight lg:text-title-dense",
-                  showBack ? "px-1" : "px-2 lg:px-0",
+                  showBack ? "px-1" : "px-2",
+                  backOnDesktop ? "lg:px-1" : "lg:px-0",
                 )}
               >
                 {title}
@@ -77,7 +97,9 @@ export function AppShell({
           </header>
         )}
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main id="owner-main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+          {children}
+        </main>
 
         {bottomNav && <BottomNav />}
       </div>
