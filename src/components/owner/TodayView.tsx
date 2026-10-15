@@ -121,7 +121,7 @@ export function TodayView({
                   ) : (
                     <EyeOff className="h-[18px] w-[18px]" aria-hidden />
                   )}
-                  {visibility ? "Visible to Riders" : "Hidden from Riders"}
+                  {visibility ? "Listed in Rider search" : "Not listed in Rider search"}
                 </p>
 
                 <p className="mt-0.5 pl-[26px] text-meta text-primary-foreground/85">
@@ -172,7 +172,7 @@ export function TodayView({
             {notDiscoverable && (
               <Notice
                 tone="warning"
-                title="Your shop is not yet visible in Rider discovery"
+                title="Your shop isn't listed in Rider search yet"
                 description="Add at least one available part with a quantity greater than zero."
                 action={
                   <Button asChild size="sm">
@@ -275,8 +275,8 @@ export function TodayView({
               </div>
             ) : parts.length === 0 ? (
               <EmptyState
-                title="No parts yet"
-                description="Add your first part to start building your inventory."
+                title="No parts listed yet"
+                description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
                 action={
                   <Button asChild>
                     <Link to="/parts/new">
@@ -289,8 +289,8 @@ export function TodayView({
             ) : queue.length === 0 ? (
               <Notice
                 tone="success"
-                title="All stock levels are healthy"
-                description="Nothing needs restocking and every listing has a photo."
+                title="Nothing needs attention right now"
+                description="No part is out of stock or running low, and every listing has a photo."
               />
             ) : (
               <>
@@ -391,6 +391,13 @@ function LastSevenDays({ shopId }: { shopId: string }) {
               </div>
             ))}
           </dl>
+
+          {!hasActivity && (
+            <p className="mt-3 text-meta text-muted-foreground">
+              No activity was recorded in the last 7 days. Counts appear here as Riders view your
+              shop and parts.
+            </p>
+          )}
 
           {hasActivity && (
             <ActivityTrendChart

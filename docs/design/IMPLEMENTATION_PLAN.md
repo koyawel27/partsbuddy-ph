@@ -528,7 +528,7 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 
 **Phase 4 implementation notes (Owner phones and tablets).** `docs/DESIGN_SYSTEM.md` §16d records the result. No routes were removed, and no query, mutation or analytics call changed.
 
-- **Shell:** the 480px cap is gone; the column is fluid up to 56rem. The tab bar is Today · Stock · Add · Shop · Account (decision 5), and notifications moved to a header bell that links to `/notifications` (the Owner has no bell panel; the Owner notification rows are unchanged). The Owner app is on the white ground.
+- **Shell:** the 480px cap is gone; the column is fluid up to 56rem. The tab bar is Today · Stock · Add · Shop · Account (decision 5), and notifications moved to a header bell that linked to `/notifications` (superseded in Phase 6: the bell opens the shared panel and the flat rows, and the sidebar Alerts entry is gone). The Owner app is on the white ground.
 - **Today:** a petrol identity band with a "Visible to Riders" statement, a stock overview linking into Stock, and a Needs attention queue (Out, Low, No photo) with quick restock. It reads no analytics. Desktop keeps the previous dashboard (`DesktopDashboard`) until Phase 5.
 - **Insights:** a new `/insights` route (decision 6) holds the period selector, activity counts, chart, top parts and inventory value, unchanged in meaning. It states that the counts are raw (E8). It is linked from Today; the desktop sidebar has no entry until Phase 5.
 - **Stock:** one row component for phones and tablets (`PartRow`), a container query for the single-line tablet row, filter chips with counts, and the `filter` search param. The table is unchanged and mounts only at `lg`. The two screens share one definition of out, low and in (decision 11). Delete has a pending state and a failed stepper update shows a message (decision 11).
@@ -547,8 +547,18 @@ Already removed in round 3: bulk-select checkboxes, because no bulk actions exis
 - **Insights:** a desktop layout on `/insights` (phones keep theirs). New single-series column chart with a table twin; stacked stock-status bar and a by-category list from the parts list.
 - **Not built from §8:** the docked editor beside the table (and with it `edit=<id>` in the URL, the dirty guard and the single-owner quantity rules of §11). The full-page editor was redesigned for desktop instead; the docked editor needs the unsaved-changes and stale-quantity work first and stays on the roadmap. `q`, `sort` and `page` still live in memory.
 - **Not built:** the "How Riders see it" preview (still waiting on the Rider card API), a "No photo" stock filter, and any analytics beyond the existing summary: no conversion, demand, per-part contact counts, per-day contact clicks, previous-period daily overlay or stock history, because the data does not exist or is not reliable (E8).
-- **Wording:** Today now says "Listed in Rider search". The phone Today still says "Visible to Riders" (approved in Phase 4); the two describe the same condition.
+- **Wording:** Today now says "Listed in Rider search". The phone Today said "Visible to Riders" (approved in Phase 4) for the same condition; Phase 6 aligned it to "Listed in Rider search".
 - **Verified:** type-check, lint on touched files and the production build; 360, 390, 430, 768, 1023, 1024, 1280, 1440 and 1600 against a mocked Supabase (no real data was read or written); keyboard model, request counts and reduced motion. Not verified: the hosted map, real photos, a real device or screen reader.
+
+**Phase 6 implementation notes (hardening).** `docs/DESIGN_SYSTEM.md` §7, §16c, §16f and §20 record the result. No route, query, mutation or analytics call changed, and there is no migration.
+
+- **One bell for both roles.** `NotificationBell` replaces the Rider-only panel; `OwnerBell` is no longer a link. The Owner bell is in every Owner desktop header (it did not exist on desktop) and in the phone and tablet header. The Owner notification rows became flat (the card rows were removed) and the Notifications page groups them like the Rider's. **The desktop sidebar's Alerts entry was removed**: the bell is the entry point, and "See all notifications" opens the page.
+- **Empty states** (§16f): Rider Search (with real recovery actions), Shop detail, Owner Stock first-use and filtered, Today and Insights no-activity. The mobile phone map no longer shows a blank map for zero results.
+- **Motion** (§7): a token-based duration for every floating surface; an in-place fade for page content (`useEnterMotion`); list and chart settles on filter, sort and series changes; a content fade for skeleton-to-content.
+- **Fix found on the way:** each Owner page mounts its own shell, so the sidebar read its collapsed preference after mount and animated shut on every navigation. It now reads it on the first render. Making the Owner shell a persistent layout route (so the sidebar and header never remount) is still open.
+- **Wording:** Owner phone and desktop both say "Listed in Rider search" (§16f).
+- **Cleanup:** the unreachable `/alerts` component is gone (the route only redirects); the 404, error and profile-missing screens use the design-system styling.
+- **Left open, by decision:** PWA icons, manifest colours and a service worker (§20) wait for the branding/PWA packaging pass. Hosted Google Maps, Google OAuth, a real device, and a real screen reader were not available and remain manual checks. `ShopLocationPicker` formatting debt and the remaining legacy `outline` button variants are unchanged.
 
 **Backend tracks**, run separately, each needing migrations, an RLS review and your approval:
 

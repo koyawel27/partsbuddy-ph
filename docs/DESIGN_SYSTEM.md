@@ -1,7 +1,7 @@
 # PartsPH Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop), Phase 4 (Shop Owner on phones and tablets) and Phase 5 (Shop Owner desktop). Remaining screens migrate in Phase 6; see `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop), Phase 4 (Shop Owner on phones and tablets) and Phase 5 (Shop Owner desktop) and the Phase 6 hardening pass (§7, §16c, §16f). The Phase 6 record and its open items are in `docs/design/IMPLEMENTATION_PLAN.md` §14.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -200,10 +200,23 @@ Text size does not change with density. `useOwnerGround` sets the attribute on `
 
 Use them as `duration-(--duration-quick) ease-standard`.
 
+**Where each duration is used (Phase 6):**
+
+- **Small floating surfaces** (popover, dropdown and select lists, tooltips): `--duration-quick` both ways, standard easing.
+- **Dialogs and alert dialogs:** open at `--duration-base`, leave at `--duration-quick`. The overlay uses the same pair.
+- **Sheets and the phone notification sheet:** open at `--duration-sheet`, leave at `--duration-base`. The overlay follows the panel.
+- **Content that changes in place** use `useEnterMotion` (`src/hooks/useEnterMotion.ts`), a Web Animation that fades (and optionally rises a few pixels) when a key changes. It remounts nothing, so queries, scroll, form state, signed photos and the map are untouched, and it is skipped under reduced motion (which a CSS rule cannot do for a Web Animation).
+  - The Owner page area fades in on every navigation (8px rise below 1024px, fade only from 1024px). The sidebar and header are not part of it.
+  - The Rider page area fades only. Part and Shop detail hold a fixed contact bar, which a transform on the container would displace while it plays.
+  - A Stock filter, sort, search or page change dips the list to 40% and settles in 140ms. The Insights series switch does the same to the chart.
+- **Content that replaces a skeleton** uses `animate-content-in` (a 120ms mount fade, CSS only).
+- A read notification's unread bar fades rather than blinking.
+
 **Reduced motion** (`prefers-reduced-motion: reduce`):
 
 - **A global rule in `src/styles.css` makes animations and transitions effectively instant,** so slides become cuts and nothing loops. Spinners (`animate-spin`) are exempt so progress stays visible.
 - **Decorative motion is opt-in.** The skeleton pulse and the button press scale are written as `motion-safe:`.
+- **`useEnterMotion` checks the media query itself** and does nothing under reduced motion.
 - **Confetti is skipped entirely** (`disableForReducedMotion`), because the CSS rule cannot reach a canvas.
 
 ## 8. Icons
@@ -286,7 +299,10 @@ A selected state always has a cue stronger than a pale fill.
 | `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                                                                                                                                                                                |
 | `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                                                                                                                                                                            |
 | `FormSection`                   | "Heading plus spacing": no card. Phones stack the heading above its fields; from `md` the heading takes its own column (13rem) beside them. Sections are divided by one hairline. Used by the part editor, Shop profile, Account and Onboarding (§16d). `panel` makes it a white panel from `lg`, heading above the fields (§16e) |
-| `NotificationItem`              | **Icons:** plain coloured glyphs.<br>**Owner rows:** resting cards; unread rows on soft petrol.<br>**Rider rows:** hairline separators; unchanged until Phase 2                                                                                                                                                                   |
+| `NotificationItem`              | Flat row for both roles (§16c): plain coloured glyph, hairline separator, unread as a petrol bar plus dot plus petrol time. The `audience` prop only decides where a row leads. The Owner card rows (resting cards, unread on soft petrol) were removed in Phase 6                                                                |
+| `NotificationBell`              | The bell for both roles: a bottom sheet below 768px and a popover from 768px up (§16c). `CustomerNotificationButton` and `OwnerBell` are thin wrappers that name the audience                                                                                                                                                     |
+| `NotificationGroups`            | Unread, Recent and Earlier as section labels followed by flat rows. Used by the bell panel and both notification pages                                                                                                                                                                                                            |
+| `SearchEmpty`                   | Rider "No parts found": names the term, says only what was returned, and offers Clear filters, Clear search and Search within 50 km                                                                                                                                                                                               |
 | `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                                                                                                                                                                                |
 | `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                                                                                                                                                                                  |
 | `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                                                                                                                                                                            |
@@ -483,7 +499,8 @@ A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel
 - Grouping uses only what the data carries: read state and age (`groupNotifications`, `src/lib/notification-groups.ts`). **Unread** comes first whatever the age, then **Recent** (read, last 7 days), then **Earlier**. Empty groups are omitted.
 - A group is a small section label (with its count) followed by rows. There is no group container.
 - Rider rows (`NotificationItem audience="customer"`) sit directly on the surface that holds them, with a hairline between rows that starts at the text. A row is an icon, a title, supporting text and a timestamp.
-- **Unread** is a 3px petrol bar on the leading edge, a dot, a petrol timestamp and a semibold title. Nothing is tinted. The Owner presentation is unchanged.
+- **Unread** is a 3px petrol bar on the leading edge, a dot, a petrol timestamp and a semibold title. Nothing is tinted. The Owner uses the same rows (Phase 6).
+- **One bell, two roles (Phase 6).** `NotificationBell` serves Rider and Owner, so the two cannot drift. Below 768px it is a bottom sheet with a close button, safe-area padding and body scroll lock; from 768px it is a popover anchored to the bell. Escape and an outside click close it and focus returns to the bell. The panel mounts only while open, and the count and list read the one shared notifications query. A row that navigates closes the panel first.
 - **Bell panel:** one solid white surface with `shadow-sheet`. A header (title, unread status, Mark all read), the grouped rows, and a footer divided by one hairline with "See all notifications". Bodies clamp to two lines here and show in full on the page.
 - **Notifications page:** a heading with the unread count and Mark all read, then the grouped rows directly on the page. When everything is read the heading says "All caught up"; the existing empty state remains for no notifications.
 
@@ -502,13 +519,13 @@ The Owner app below 1024px. The desktop (`lg` and up) is §16e.
 | `--owner-save-bar-height` | 74px         | The part editor's sticky save bar. `src/lib/owner-paths.ts` and the toaster read it |
 | Tab bar                   | 64px + inset | Reuses `--rider-bottom-nav-height`, `pb-bottom-nav` and `bottom-nav-safe`           |
 
-**Navigation** (`BottomNav`, decision 5): **Today · Stock · Add · Shop · Account**, routes unchanged (`/dashboard`, `/inventory`, `/parts/new`, `/shop`, `/settings`). Add is a solid petrol pill (the primary task) inside the bar, not a floating button. Notifications moved to `OwnerBell` in the header: a link to `/notifications` with an unread count capped at 9+. Plans sit under Account. Editing a part keeps Stock current; Insights keeps Today current. The desktop sidebar uses the same names.
+**Navigation** (`BottomNav`, decision 5): **Today · Stock · Add · Shop · Account**, routes unchanged (`/dashboard`, `/inventory`, `/parts/new`, `/shop`, `/settings`). Add is a solid petrol pill (the primary task) inside the bar, not a floating button. Notifications are the `OwnerBell` in the header, which opens the shared notification panel (§16c) with an unread count capped at 9+; "See all notifications" opens `/notifications`. Plans sit under Account. Editing a part keeps Stock current; Insights keeps Today current. The desktop sidebar uses the same names.
 
 **Header** (`AppShell`): the page background, no rule and no blur, with `shadow-topbar` once the page scrolls. Tablet widths use `md:` for content layout and keep the bottom bar; the sidebar takes over at `lg`.
 
-**Today** (`/dashboard`, `TodayView`): a petrol identity band (logo, shop name, plan crown, bell) with a plain statement of whether Riders can see the shop and why not.
+**Today** (`/dashboard`, `TodayView`): a petrol identity band (logo, shop name, plan crown, bell) with a plain statement of whether the shop is listed in Rider search and why not.
 
-- **Visible to Riders** means the shop is switched on and at least one part is available with quantity above zero. It is shown only once the parts have loaded.
+- **Listed in Rider search** means the shop is switched on and at least one part is available with quantity above zero, exactly what the search function checks (the same wording as the desktop). It is shown only once the parts have loaded.
 - **Stock overview:** one card of four counts (Parts, In stock, Low, Out), each a link into Stock with that filter.
 - **Needs attention:** Out of stock first, then Low, then parts with no photo. Each row has the stepper (or "Add photo"). Rows keep their position while the screen is open, so a row does not move under the thumb as + is tapped. Six rows, then "See all in Stock".
 - **Notices:** shop switched off, location not confirmed, no available part (when there are parts), free-plan limit.
@@ -558,7 +575,7 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 
 **Sidebar** (`OwnerSidebar`): 216px, or 72px collapsed (remembered in `localStorage`, `partsph:owner-sidebar-collapsed`). It sits on the ground with no panel, rule or shadow.
 
-- Add part is the one primary button, above the list. Then Today · Stock; **Review**: Insights · Alerts (unread count, 99+); **Manage**: Shop · Plans · Account.
+- Add part is the one primary button, above the list. Then Today · Stock; **Review**: Insights; **Manage**: Shop · Plans · Account. There is no Alerts entry: the header bell is the notifications entry point, with its unread count (Phase 6).
 - Current item: soft petrol pill, petrol text, heavier icon (§11). Hover is a neutral 5% wash.
 - The footer holds the shop name (from the cached shop query, so no extra request) and Collapse.
 - Every Owner page has a "Skip to content" link, visible on focus.
@@ -599,6 +616,23 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 **Charts.** Single-series charts are petrol. A chart with two or more series uses the categorical slots in §2, in order, with a legend. Status colours appear only where the data is a status (stock state).
 
 **Analytics wording** (E8 stays open): say what was recorded ("48 part views"), never what it means. No rates, conversion, demand, interest, sales, revenue or uplift. A comparison is a difference between two raw counts, named as such.
+
+## 16f. Phase 6 hardening: empty states and wording
+
+**Empty states** answer what is empty, why it might be, and what to do next, using the shared `EmptyState` (a compact one for a filtered result). They say only what the data returned and never imply stock.
+
+| Screen                | State                            | Treatment                                                                                                                                                                |
+| --------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Rider Search          | No results                       | `SearchEmpty`: names the term; Clear filters, Clear search, and Search within 50 km when the Rider has a location. The phone map view shows it instead of an empty map   |
+| Rider Shop detail     | No parts, or no match            | "No parts available right now" points to the contact options (the Rider only sees parts the shop marked available). A filtered result offers "Clear search and category" |
+| Rider Saved           | None                             | "No saved shops yet" with Find parts (saves are shops)                                                                                                                   |
+| Notifications         | None                             | "You're all caught up" with what will appear there; both roles                                                                                                           |
+| Owner Stock           | No parts at all                  | First-use state with Add part. No toolbar, count line or table; the warning notice is not stacked on it                                                                  |
+| Owner Stock           | Filter or search matches nothing | A compact state with Show all parts and Clear search. Never the first-use state when parts exist                                                                         |
+| Owner Today           | Nothing in the queue             | "Nothing needs attention right now". No score or grade                                                                                                                   |
+| Owner Today, Insights | No activity                      | A sentence in place; no flat zero chart on phones                                                                                                                        |
+
+**Wording.** The Owner says "Listed in Rider search" / "Not listed in Rider search" on phone, tablet and desktop, and in the Stock and Today notices. That is exactly the search condition (shop switched on, part available, quantity above zero). Shop status says "can appear in Rider search when a part is available".
 
 ## 17. Held-back features
 
@@ -665,6 +699,12 @@ These are open until Phase 6 removes them.
   - Changing it to the petrol palette is a later manual step.
   - Marker colours are in code (`MapView`): shop pins and cluster markers are petrol. The Google Cloud style on the Map ID is still the old one. Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
 - **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is `#EDF2F4`.
+- **PWA / installability (audited in Phase 6, deliberately not changed).** Present: `manifest.webmanifest` (standalone, portrait, `start_url` and `scope` `/`), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, an `apple-touch-icon` and a favicon. Missing, for the dedicated branding/PWA packaging pass:
+  - **Icons.** Only `icon-512.png` exists. The manifest reuses it for the 192px and the `maskable` entries, so there is no real 192px asset and the maskable icon has no safe-zone artwork. A proper icon set (192, 512, maskable, 180 Apple touch) waits for the final branding.
+  - **Manifest colours.** `background_color` is the pale auth ground `#EDF2F4`, while the Rider and Owner apps open on white. Decide it with the branding pass.
+  - **No service worker**, so no offline shell, no install-time caching and no offline fallback page. `OfflineBanner` only reports connectivity. The packaging pass should choose a deliberately small worker (shell and static assets only; never cache signed image URLs or Supabase responses).
+  - **Install UX.** No `beforeinstallprompt` handling or iOS "Add to Home Screen" guidance, no `id`, `shortcuts` or screenshots in the manifest, and no `lang`/`categories`.
+  - **Device check.** Real Android and iPhone install testing is still to do (standalone safe areas, status-bar colour, back behaviour).
 
 ## 21. Changing the system
 

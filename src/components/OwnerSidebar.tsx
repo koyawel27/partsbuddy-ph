@@ -1,7 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
-  Bell,
   Boxes,
   ChevronsLeft,
   ChevronsRight,
@@ -15,21 +14,12 @@ import {
 } from "lucide-react";
 
 import { useMyShop } from "@/hooks/useShop";
-import { useUnreadCount } from "@/hooks/useNotifications";
 import { cn } from "@/lib/utils";
 
 type NavItem = {
-  to:
-    | "/dashboard"
-    | "/inventory"
-    | "/insights"
-    | "/notifications"
-    | "/shop"
-    | "/pricing"
-    | "/settings";
+  to: "/dashboard" | "/inventory" | "/insights" | "/shop" | "/pricing" | "/settings";
   label: string;
   icon: LucideIcon;
-  badge?: boolean;
   /** Extra path prefixes that keep this item current (sibling pages). */
   also?: string[];
 };
@@ -47,10 +37,7 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
   },
   {
     label: "Review",
-    items: [
-      { to: "/insights", label: "Insights", icon: LineChart },
-      { to: "/notifications", label: "Alerts", icon: Bell, badge: true },
-    ],
+    items: [{ to: "/insights", label: "Insights", icon: LineChart }],
   },
   {
     label: "Manage",
@@ -65,6 +52,8 @@ const GROUPS: { label: string | null; items: NavItem[] }[] = [
 const COLLAPSE_KEY = "partsph:owner-sidebar-collapsed";
 
 function readCollapsed() {
+  if (typeof window === "undefined") return false;
+
   try {
     return window.localStorage.getItem(COLLAPSE_KEY) === "1";
   } catch {
@@ -94,15 +83,12 @@ export function OwnerSidebar() {
     select: (state) => state.location.pathname,
   });
 
-  const unread = useUnreadCount();
   const { data: shop } = useMyShop();
 
-  const [collapsed, setCollapsed] = useState(false);
-
-  // Read after mount: the preference only exists in the browser.
-  useEffect(() => {
-    setCollapsed(readCollapsed());
-  }, []);
+  // Each Owner page mounts its own shell, so the preference is read on the first render. Reading
+  // it after mount made the sidebar open at full width and then animate shut on every navigation.
+  // Owner routes are client-rendered (`ssr: false`), so there is no server markup to mismatch.
+  const [collapsed, setCollapsed] = useState(readCollapsed);
 
   function toggle() {
     setCollapsed((current) => {
@@ -183,20 +169,13 @@ export function OwnerSidebar() {
                 {group.items.map((item) => {
                   const active = isActive(pathname, item);
                   const Icon = item.icon;
-                  const showBadge = item.badge && unread > 0;
 
                   return (
                     <li key={item.to}>
                       <Link
                         to={item.to}
                         aria-current={active ? "page" : undefined}
-                        aria-label={
-                          collapsed
-                            ? showBadge
-                              ? `${item.label}, ${unread} unread`
-                              : item.label
-                            : undefined
-                        }
+                        aria-label={collapsed ? item.label : undefined}
                         title={collapsed ? item.label : undefined}
                         className={cn(
                           "relative flex h-9 items-center rounded-control text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
@@ -213,20 +192,6 @@ export function OwnerSidebar() {
 
                         {!collapsed && (
                           <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                        )}
-
-                        {showBadge && (
-                          <span
-                            aria-hidden={collapsed ? true : undefined}
-                            className={cn(
-                              "grid place-items-center rounded-full bg-primary font-bold leading-none text-primary-foreground tabular-nums",
-                              collapsed
-                                ? "absolute right-1 top-0.5 h-4 min-w-4 px-1 text-[10px]"
-                                : "h-5 min-w-5 px-1.5 text-[11px]",
-                            )}
-                          >
-                            {unread > 99 ? "99+" : unread}
-                          </span>
                         )}
                       </Link>
                     </li>

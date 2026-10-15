@@ -5,6 +5,7 @@ import { LazyMapView } from "@/components/customer/LazyMapView";
 import type { MapPin as MapPinType } from "@/components/customer/MapView";
 import { PartResultCard } from "@/components/customer/PartResultCard";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchEmpty } from "@/components/customer/SearchEmpty";
 import { Notice } from "@/components/Notice";
 import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
 import { Button } from "@/components/ui/button";
@@ -85,6 +86,8 @@ export type SearchWorkspaceProps = {
   countLabel: string;
   /** Shown under the count when distance can't be verified for every result. */
   distanceNote: string | null;
+  /** The term the results are for, so an empty result can name it. */
+  searchTerm: string;
   hasShortSearch: boolean;
   isLoading: boolean;
   isPlaceholderData: boolean;
@@ -95,6 +98,7 @@ export type SearchWorkspaceProps = {
   isFetchingNextPage: boolean;
   onUpdate: (patch: SearchPatch) => void;
   onReset: () => void;
+  onClearSearch: () => void;
   onRetry: () => void;
   onLoadMore: () => void;
 };
@@ -122,6 +126,7 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
     activeFilterCount,
     countLabel,
     distanceNote,
+    searchTerm,
     hasShortSearch,
     isLoading,
     isPlaceholderData,
@@ -132,6 +137,7 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
     isFetchingNextPage,
     onUpdate,
     onReset,
+    onClearSearch,
     onRetry,
     onLoadMore,
   } = props;
@@ -181,9 +187,15 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
       />
     </div>
   ) : rows.length === 0 ? (
-    <EmptyState
-      title="No parts found"
-      description="Try a broader search or increase your radius."
+    <SearchEmpty
+      query={searchTerm}
+      category={category}
+      filtersActive={activeFilterCount > 0}
+      radius={radius}
+      hasLocation={hasLocation}
+      onClearFilters={onReset}
+      onClearSearch={onClearSearch}
+      onWiden={() => onUpdate({ radius: 50 })}
     />
   ) : (
     <>
@@ -419,7 +431,11 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
               <div className="grid h-full place-items-center px-6 text-center">
                 <div className="max-w-xs text-muted-foreground">
                   <MapPin aria-hidden className="mx-auto h-6 w-6 text-primary" />
-                  <p className="mt-2 text-meta">Shops appear on the map when results load.</p>
+                  <p className="mt-2 text-meta">
+                    {!hasShortSearch && !hasBlockingError && rows.length === 0
+                      ? "No shops to show for this search."
+                      : "Shops appear on the map when results load."}
+                  </p>
                 </div>
               </div>
             )}

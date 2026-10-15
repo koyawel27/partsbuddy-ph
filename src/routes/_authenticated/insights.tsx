@@ -87,6 +87,12 @@ function Insights() {
 
   const analyticsFailed = analyticsError || analyticsFailureCount > 0;
 
+  const hasSeriesActivity =
+    !!analytics &&
+    analytics.performance_series.some(
+      (point) => point.shop_views + point.part_views + point.search_impressions > 0,
+    );
+
   const contactClicks = analytics
     ? analytics.call_clicks + analytics.viber_clicks + analytics.direction_clicks
     : 0;
@@ -174,7 +180,7 @@ function Insights() {
             <Skeleton className="h-72 rounded-card" />
           </div>
         ) : analytics ? (
-          <div className="mt-4 space-y-5">
+          <div className="mt-4 animate-content-in space-y-5">
             <Card className="p-4 md:p-5">
               <h2 className="section-title">Activity</h2>
 
@@ -215,7 +221,18 @@ function Insights() {
               </div>
             </Card>
 
-            <PerformanceChart data={analytics.performance_series} />
+            {hasSeriesActivity ? (
+              <PerformanceChart data={analytics.performance_series} />
+            ) : (
+              <Card className="p-4 md:p-5">
+                <h2 className="section-title">Performance trend</h2>
+
+                <p className="mt-2 text-meta text-muted-foreground">
+                  No shop views, part views or search impressions were recorded in this period. They
+                  appear here once Riders find and open your shop.
+                </p>
+              </Card>
+            )}
 
             <section>
               <h2 className="section-title mb-2.5">Top parts</h2>

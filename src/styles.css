@@ -423,6 +423,18 @@
   }
 }
 
+/* Content that replaces a skeleton fades in once. It runs on mount only (nothing is remounted to
+   play it), and the global reduced-motion rule makes it instant. */
+@keyframes content-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@utility animate-content-in {
+  animation: content-in var(--duration-quick) var(--ease-standard) backwards;
+}
+
 @utility app-container {
   @apply mx-auto w-full max-w-[480px] min-h-[100dvh] bg-background;
 }

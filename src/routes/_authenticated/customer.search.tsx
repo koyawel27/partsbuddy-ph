@@ -9,6 +9,7 @@ import { LazyMapView } from "@/components/customer/LazyMapView";
 import type { MapPin as MapPinType } from "@/components/customer/MapView";
 import { SearchWorkspace } from "@/components/customer/SearchWorkspace";
 import { EmptyState } from "@/components/EmptyState";
+import { SearchEmpty } from "@/components/customer/SearchEmpty";
 import { Notice } from "@/components/Notice";
 import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
 import { Chip } from "@/components/system/Chip";
@@ -252,6 +253,22 @@ function SearchPage() {
     ? "Some shops have not confirmed their location, so distance cannot be verified."
     : "Enable location to verify distance.";
 
+  const searchEmpty = (
+    <SearchEmpty
+      query={debounced}
+      category={search.category}
+      filtersActive={activeFilterCount > 0}
+      radius={search.radius}
+      hasLocation={loc.hasLocation}
+      onClearFilters={resetDesktopFilters}
+      onClearSearch={() => {
+        setTerm("");
+        setDebounced("");
+      }}
+      onWiden={() => updateSearch({ radius: 50 })}
+    />
+  );
+
   const sortOptions = loc.hasLocation
     ? (["nearest", "newest", "price_asc", "price_desc"] as const)
     : (["newest", "price_asc", "price_desc"] as const);
@@ -404,6 +421,10 @@ function SearchPage() {
                     }
                   />
                 </div>
+              ) : !query.isLoading && rows.length === 0 ? (
+                <div className="grid h-full min-h-[280px] place-items-center bg-background px-4">
+                  {searchEmpty}
+                </div>
               ) : (
                 <LazyMapView pins={pins} userLocation={loc.location} />
               )}
@@ -455,10 +476,7 @@ function SearchPage() {
                     />
                   </div>
                 ) : rows.length === 0 ? (
-                  <EmptyState
-                    title="No parts found"
-                    description="Try a broader search or increase your radius."
-                  />
+                  searchEmpty
                 ) : (
                   <>
                     {query.isError && (
@@ -536,6 +554,11 @@ function SearchPage() {
           distanceNote={
             !query.isLoading && rows.length > 0 && !distanceVerified ? distanceNote : null
           }
+          searchTerm={debounced}
+          onClearSearch={() => {
+            setTerm("");
+            setDebounced("");
+          }}
           hasShortSearch={hasShortSearch}
           isLoading={query.isLoading}
           isPlaceholderData={query.isPlaceholderData}

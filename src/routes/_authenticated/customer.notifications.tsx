@@ -4,7 +4,7 @@ import { toast } from "sonner";
 
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
-import { NotificationItem } from "@/components/NotificationItem";
+import { NotificationGroups } from "@/components/NotificationGroups";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -13,7 +13,6 @@ import {
   useUnreadCount,
 } from "@/hooks/useNotifications";
 import { useScrolled } from "@/hooks/useScrolled";
-import { groupNotifications } from "@/lib/notification-groups";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/customer/notifications")({
@@ -74,7 +73,6 @@ function CustomerNotifications() {
   }
 
   const items = data ?? [];
-  const groups = groupNotifications(items);
 
   return (
     <div className="pb-8">
@@ -166,29 +164,7 @@ function CustomerNotifications() {
             description="New stock and PartsPH updates will appear here."
           />
         ) : (
-          <div className="space-y-7">
-            {groups.map((group) => (
-              <section key={group.key} aria-label={group.label}>
-                <h2 className="mb-1 flex items-center gap-2 px-4 text-label text-muted-foreground">
-                  {group.key === "unread" && (
-                    <span aria-hidden className="h-2 w-2 rounded-full bg-primary" />
-                  )}
-                  <span className={group.key === "unread" ? "text-primary" : undefined}>
-                    {group.label}
-                  </span>
-                  <span className="tabular-nums text-foreground-tertiary">
-                    {group.items.length}
-                  </span>
-                </h2>
-
-                <div>
-                  {group.items.map((notification) => (
-                    <NotificationItem key={notification.id} n={notification} audience="customer" />
-                  ))}
-                </div>
-              </section>
-            ))}
-          </div>
+          <NotificationGroups items={items} audience="customer" className="space-y-7" />
         )}
       </main>
     </div>

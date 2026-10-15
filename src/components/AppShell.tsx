@@ -1,7 +1,9 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { ChevronLeft } from "lucide-react";
 import { useRouter, useRouterState } from "@tanstack/react-router";
 
+import { useEnterMotion } from "@/hooks/useEnterMotion";
+import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useOwnerGround } from "@/hooks/useOwnerGround";
 import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
@@ -29,6 +31,21 @@ export function AppShell({
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   useOwnerGround();
+
+  // The page area fades in on every Owner navigation. The sidebar and the header are not part of
+  // it, so the shell stays still while the content settles. Phones and tablets rise a few pixels;
+  // the desktop only fades.
+  const isDesktop = useIsDesktop();
+  const mainRef = useRef<HTMLElement>(null);
+  useEnterMotion(mainRef, pathname, {
+    distance: isDesktop ? 0 : 8,
+    duration: isDesktop ? 140 : 180,
+  });
+
+  // The bell is in the header on every Owner page that has one. Below 1024px it sits next to the
+  // tab bar's own destinations, so it is left out of pages that hide the tab bar. The
+  // Notifications page is the full list, so it has no bell.
+  const showBell = pathname !== "/notifications" && (bottomNav || isDesktop);
 
   // On desktop the sidebar already names every destination, so the Back chevron stays only on
   // pages that have no tab-bar root (the part editor). On phones and tablets it is unchanged.
@@ -92,12 +109,17 @@ export function AppShell({
 
               {right}
 
-              {bottomNav && pathname !== "/notifications" && <OwnerBell className="lg:hidden" />}
+              {showBell && <OwnerBell />}
             </div>
           </header>
         )}
 
-        <main id="owner-main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+        <main
+          ref={mainRef}
+          id="owner-main"
+          tabIndex={-1}
+          className="min-w-0 flex-1 focus:outline-none"
+        >
           {children}
         </main>
 

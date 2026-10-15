@@ -179,7 +179,7 @@ export function DesktopToday({
             {notDiscoverable && (
               <Notice
                 tone="warning"
-                title="Your shop is not yet visible in Rider discovery"
+                title="Your shop isn't listed in Rider search yet"
                 description="Add at least one available part with a quantity greater than zero."
                 action={
                   <Button asChild size="sm">
@@ -256,8 +256,8 @@ export function DesktopToday({
                   </h2>
 
                   <EmptyState
-                    title="No parts yet"
-                    description="Add your first part to start building your inventory."
+                    title="No parts listed yet"
+                    description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
                     action={
                       <Button asChild>
                         <Link to="/parts/new">
@@ -299,9 +299,11 @@ export function DesktopToday({
                         />
 
                         <div>
-                          <p className="text-name text-foreground">All stock levels are healthy</p>
+                          <p className="text-name text-foreground">
+                            Nothing needs attention right now
+                          </p>
                           <p className="mt-0.5 text-meta text-muted-foreground">
-                            Nothing needs restocking and every listing has a photo.
+                            No part is out of stock or running low, and every listing has a photo.
                           </p>
                         </div>
                       </div>

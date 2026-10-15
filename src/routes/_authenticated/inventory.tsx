@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, Loader2, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { AppShell } from "@/components/AppShell";
@@ -32,6 +32,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useSession } from "@/hooks/useAuth";
+import { useEnterMotion } from "@/hooks/useEnterMotion";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { useDeletePart, useShopParts } from "@/hooks/useParts";
 import { useMyShop } from "@/hooks/useShop";
@@ -87,10 +88,19 @@ const FILTER_LABEL: Record<Filter, string> = {
   out: "Out",
 };
 
-const EMPTY_FILTER_TITLE: Record<Exclude<Filter, "all">, string> = {
-  in: "No parts in stock",
-  low: "No parts running low",
-  out: "No parts out of stock",
+const EMPTY_FILTER_COPY: Record<Exclude<Filter, "all">, { title: string; description: string }> = {
+  in: {
+    title: "No parts in stock",
+    description: "Every part is running low or out of stock right now.",
+  },
+  low: {
+    title: "No parts running low",
+    description: "No part is at or below its low-stock threshold.",
+  },
+  out: {
+    title: "No parts out of stock",
+    description: "Every part has at least one in stock.",
+  },
 };
 
 type Sort = StockSort;
@@ -179,6 +189,15 @@ function Inventory() {
   const isDesktop = useIsDesktop();
 
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // A filter, sort, search or page change dips the list and settles it. The rows are the same
+  // elements, so no focus, stepper state or photo is reset, and the new rows are never delayed.
+  const listRef = useRef<HTMLDivElement>(null);
+  useEnterMotion(listRef, `${filter}|${sort}|${q.trim()}|${page}`, {
+    duration: 140,
+    from: 0.4,
+    skipFirst: true,
+  });
 
   // "/" jumps to the search field on desktop, unless the seller is already typing or a dialog is
   // open. The table owns the other shortcuts.
@@ -392,12 +411,12 @@ function Inventory() {
       }
     >
       <div className="mx-auto w-full max-w-[84rem] px-4 pb-6 pt-2 lg:px-8 lg:pb-10 lg:pt-2">
-        {!partsPending && availableCount === 0 && (
+        {!partsPending && parts.length > 0 && availableCount === 0 && (
           <div className="mt-3 lg:mt-0">
             <Notice
               tone="warning"
-              title="Not visible in Rider discovery"
-              description="Add at least one available part with a quantity greater than zero."
+              title="Not listed in Rider search"
+              description="No part is available with a quantity above zero. Restock a part, or add one."
               action={
                 <Button asChild size="sm">
                   <Link to="/parts/new">
@@ -412,194 +431,224 @@ function Inventory() {
 
         {/* Desktop: search and the stock filters are two groups, not one control. The groups sit 32px
             apart and wrap onto a second line rather than squeeze together. */}
-        <section className="mt-3 lg:mt-4 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-3 lg:rounded-card lg:bg-card lg:p-3 lg:shadow-rest">
-          <div className="relative min-w-0 lg:w-72 lg:shrink-0 xl:w-80">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-tertiary"
-              aria-hidden
-            />
-
-            {isDesktop && q === "" && (
-              <kbd
-                aria-hidden
-                className="pointer-events-none absolute right-3 top-1/2 min-w-5 -translate-y-1/2 rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-center font-sans text-[11px] font-semibold leading-none text-muted-foreground"
-              >
-                /
-              </kbd>
-            )}
-
-            <Input
-              ref={searchRef}
-              type="search"
-              inputMode="search"
-              enterKeyHint="search"
-              aria-label="Search your parts"
-              value={q}
-              onChange={(event) => setQ(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter") {
-                  event.currentTarget.blur();
-                }
-              }}
-              placeholder={isDesktop ? "Search your parts" : "Search parts, brands, or models"}
-              aria-keyshortcuts={isDesktop ? "/" : undefined}
-              className="pl-10"
-            />
-          </div>
-
-          <div
-            role="group"
-            aria-label="Filter by stock"
-            className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-0 lg:overflow-visible lg:px-0"
-          >
-            {FILTERS.map((item) => (
-              <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
-                {FILTER_LABEL[item]}
-                <span
-                  className={
-                    filter === item
-                      ? "tabular-nums text-primary-foreground/85"
-                      : "tabular-nums text-foreground-tertiary"
-                  }
-                >
-                  {counts[item]}
-                </span>
-              </Chip>
-            ))}
-          </div>
-        </section>
-
-        {!partsPending && (
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <p className="min-w-0 text-meta text-muted-foreground">
-              <span className="font-semibold tabular-nums text-foreground">{filtered.length}</span>{" "}
-              {filtered.length === 1 ? "part" : "parts"}
-              {filtered.length !== parts.length && (
-                <span className="tabular-nums"> of {parts.length}</span>
-              )}
-              {filtered.length > pageSize && (
-                <span className="hidden tabular-nums sm:inline">
-                  {" "}
-                  · showing {showingStart}–{showingEnd}
-                </span>
-              )}
-              {isDesktop && <span> · {SORT_LABEL[sort]}</span>}
-            </p>
-
-            {/* On desktop the Part and Price headers sort the table, so there is one place to do
-                it. Phones and tablets keep the select. */}
-            {!isDesktop && (
-              <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
-                <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Sort parts">
-                  <SelectValue />
-                </SelectTrigger>
-
-                <SelectContent>
-                  <SelectItem value="new">Newest</SelectItem>
-
-                  <SelectItem value="az">Name A-Z</SelectItem>
-
-                  <SelectItem value="priceAsc">Price ↑</SelectItem>
-
-                  <SelectItem value="priceDesc">Price ↓</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          </div>
-        )}
-
-        <div className="mt-3">
-          {partsPending ? (
-            <>
-              <div className="lg:hidden">
-                <RowSkeletons />
-              </div>
-
-              <div className="hidden lg:block">
-                <TableSkeleton />
-              </div>
-            </>
-          ) : filtered.length === 0 ? (
+        {!partsPending && parts.length === 0 ? (
+          <div className="mt-3 lg:mt-4">
             <EmptyState
-              title={
-                parts.length === 0
-                  ? "No parts yet"
-                  : filter !== "all" && q.trim() === ""
-                    ? EMPTY_FILTER_TITLE[filter]
-                    : "No matches"
-              }
-              description={
-                parts.length === 0
-                  ? "Add your first part to start building your inventory."
-                  : filter !== "all" && q.trim() === ""
-                    ? "Choose All to see every part."
-                    : "Try another search term or stock filter."
-              }
+              icon={<Boxes />}
+              title="No parts listed yet"
+              description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
               action={
-                parts.length === 0 ? (
-                  <Button
-                    onClick={() =>
-                      navigate({
-                        to: "/parts/new",
-                      })
-                    }
-                  >
-                    <Plus className="h-4 w-4" />
-                    Add first part
-                  </Button>
-                ) : undefined
+                <Button asChild>
+                  <Link to="/parts/new">
+                    <Plus aria-hidden />
+                    Add part
+                  </Link>
+                </Button>
               }
             />
-          ) : isDesktop ? (
-            <StockTable
-              parts={pageItems}
-              sort={sort}
-              onSortChange={setSort}
-              onDelete={(id) => setDeleteId(id)}
-              onQuantity={(id, next) => changeQuantity(id, next)}
-            />
-          ) : (
-            <GroupedList>
-              {pageItems.map((part) => (
-                <GroupedListItem key={part.id} inset={68} className="py-2.5">
-                  <PartRow
-                    part={part}
-                    onQuantity={(next) => changeQuantity(part.id, next)}
-                    onDelete={() => setDeleteId(part.id)}
-                  />
-                </GroupedListItem>
-              ))}
-            </GroupedList>
-          )}
-        </div>
-
-        {!partsPending && filtered.length > pageSize && (
-          <div className="mt-5 flex items-center justify-between gap-3 lg:justify-center lg:gap-8">
-            <Button
-              variant="subtle"
-              disabled={page === 1}
-              onClick={() => setPage((current) => Math.max(1, current - 1))}
-              className="gap-1.5"
-            >
-              <ChevronLeft className="h-4 w-4" />
-              Previous
-            </Button>
-
-            <p className="shrink-0 text-meta font-medium text-muted-foreground">
-              Page <span className="font-bold tabular-nums text-foreground">{page}</span> of{" "}
-              <span className="tabular-nums">{totalPages}</span>
-            </p>
-
-            <Button
-              variant="subtle"
-              disabled={page === totalPages}
-              onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
-              className="gap-1.5"
-            >
-              Next
-              <ChevronRight className="h-4 w-4" />
-            </Button>
           </div>
+        ) : (
+          <>
+            <section className="mt-3 lg:mt-4 lg:flex lg:flex-wrap lg:items-center lg:gap-x-8 lg:gap-y-3 lg:rounded-card lg:bg-card lg:p-3 lg:shadow-rest">
+              <div className="relative min-w-0 lg:w-72 lg:shrink-0 xl:w-80">
+                <Search
+                  className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-foreground-tertiary"
+                  aria-hidden
+                />
+
+                {isDesktop && q === "" && (
+                  <kbd
+                    aria-hidden
+                    className="pointer-events-none absolute right-3 top-1/2 min-w-5 -translate-y-1/2 rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-center font-sans text-[11px] font-semibold leading-none text-muted-foreground"
+                  >
+                    /
+                  </kbd>
+                )}
+
+                <Input
+                  ref={searchRef}
+                  type="search"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  aria-label="Search your parts"
+                  value={q}
+                  onChange={(event) => setQ(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter") {
+                      event.currentTarget.blur();
+                    }
+                  }}
+                  placeholder={isDesktop ? "Search your parts" : "Search parts, brands, or models"}
+                  aria-keyshortcuts={isDesktop ? "/" : undefined}
+                  className="pl-10"
+                />
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filter by stock"
+                className="no-scrollbar -mx-4 mt-3 flex items-center gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:mt-0 lg:overflow-visible lg:px-0"
+              >
+                {FILTERS.map((item) => (
+                  <Chip key={item} selected={filter === item} onClick={() => setFilter(item)}>
+                    {FILTER_LABEL[item]}
+                    <span
+                      className={
+                        filter === item
+                          ? "tabular-nums text-primary-foreground/85"
+                          : "tabular-nums text-foreground-tertiary"
+                      }
+                    >
+                      {counts[item]}
+                    </span>
+                  </Chip>
+                ))}
+              </div>
+            </section>
+
+            {!partsPending && (
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <p className="min-w-0 text-meta text-muted-foreground">
+                  <span className="font-semibold tabular-nums text-foreground">
+                    {filtered.length}
+                  </span>{" "}
+                  {filtered.length === 1 ? "part" : "parts"}
+                  {filtered.length !== parts.length && (
+                    <span className="tabular-nums"> of {parts.length}</span>
+                  )}
+                  {filtered.length > pageSize && (
+                    <span className="hidden tabular-nums sm:inline">
+                      {" "}
+                      · showing {showingStart}–{showingEnd}
+                    </span>
+                  )}
+                  {isDesktop && <span> · {SORT_LABEL[sort]}</span>}
+                </p>
+
+                {/* On desktop the Part and Price headers sort the table, so there is one place to do
+                it. Phones and tablets keep the select. */}
+                {!isDesktop && (
+                  <Select value={sort} onValueChange={(value) => setSort(value as Sort)}>
+                    <SelectTrigger className="w-[9.5rem] shrink-0" aria-label="Sort parts">
+                      <SelectValue />
+                    </SelectTrigger>
+
+                    <SelectContent>
+                      <SelectItem value="new">Newest</SelectItem>
+
+                      <SelectItem value="az">Name A-Z</SelectItem>
+
+                      <SelectItem value="priceAsc">Price ↑</SelectItem>
+
+                      <SelectItem value="priceDesc">Price ↓</SelectItem>
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+            )}
+
+            <div ref={listRef} className="mt-3">
+              {partsPending ? (
+                <>
+                  <div className="lg:hidden">
+                    <RowSkeletons />
+                  </div>
+
+                  <div className="hidden lg:block">
+                    <TableSkeleton />
+                  </div>
+                </>
+              ) : filtered.length === 0 ? (
+                // Parts exist, so this is a filtered result and never the first-use state above.
+                q.trim() === "" && filter !== "all" ? (
+                  <EmptyState
+                    compact
+                    icon={<Boxes />}
+                    title={EMPTY_FILTER_COPY[filter].title}
+                    description={EMPTY_FILTER_COPY[filter].description}
+                    action={
+                      <Button type="button" variant="secondary" onClick={() => setFilter("all")}>
+                        Show all parts
+                      </Button>
+                    }
+                  />
+                ) : (
+                  <EmptyState
+                    compact
+                    icon={<Search />}
+                    title={`No parts match “${q.trim()}”`}
+                    description={
+                      filter !== "all"
+                        ? `Nothing in ${FILTER_LABEL[filter]} matches that search.`
+                        : "Check the spelling, or search by name, brand, category or model."
+                    }
+                    action={
+                      <div className="flex flex-wrap justify-center gap-2">
+                        <Button type="button" variant="secondary" onClick={() => setQ("")}>
+                          Clear search
+                        </Button>
+
+                        {filter !== "all" && (
+                          <Button type="button" variant="subtle" onClick={() => setFilter("all")}>
+                            Show all parts
+                          </Button>
+                        )}
+                      </div>
+                    }
+                  />
+                )
+              ) : isDesktop ? (
+                <StockTable
+                  parts={pageItems}
+                  sort={sort}
+                  onSortChange={setSort}
+                  onDelete={(id) => setDeleteId(id)}
+                  onQuantity={(id, next) => changeQuantity(id, next)}
+                />
+              ) : (
+                <GroupedList>
+                  {pageItems.map((part) => (
+                    <GroupedListItem key={part.id} inset={68} className="py-2.5">
+                      <PartRow
+                        part={part}
+                        onQuantity={(next) => changeQuantity(part.id, next)}
+                        onDelete={() => setDeleteId(part.id)}
+                      />
+                    </GroupedListItem>
+                  ))}
+                </GroupedList>
+              )}
+            </div>
+
+            {!partsPending && filtered.length > pageSize && (
+              <div className="mt-5 flex items-center justify-between gap-3 lg:justify-center lg:gap-8">
+                <Button
+                  variant="subtle"
+                  disabled={page === 1}
+                  onClick={() => setPage((current) => Math.max(1, current - 1))}
+                  className="gap-1.5"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                  Previous
+                </Button>
+
+                <p className="shrink-0 text-meta font-medium text-muted-foreground">
+                  Page <span className="font-bold tabular-nums text-foreground">{page}</span> of{" "}
+                  <span className="tabular-nums">{totalPages}</span>
+                </p>
+
+                <Button
+                  variant="subtle"
+                  disabled={page === totalPages}
+                  onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
+                  className="gap-1.5"
+                >
+                  Next
+                  <ChevronRight className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
 

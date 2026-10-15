@@ -28,38 +28,27 @@ function NotFoundComponent() {
   return (
     <StatePageShell>
       <div className="mx-auto max-w-md text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary">
-          <SearchX className="h-6 w-6" />
-        </div>
+        <SearchX className="mx-auto h-8 w-8 text-primary" aria-hidden />
 
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-          Error 404
-        </p>
+        <p className="mt-4 text-label text-muted-foreground">Error 404</p>
 
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-          Page not found
-        </h1>
+        <h1 className="mt-1 text-title font-title text-foreground">Page not found</h1>
 
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
           The page you were looking for may have moved, been removed, or never existed.
         </p>
 
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
-          <Button asChild className="h-11 gap-2">
+          <Button asChild>
             <Link to="/">
-              <Home className="h-4 w-4" />
+              <Home aria-hidden />
               Go home
             </Link>
           </Button>
 
           {canGoBack && (
-            <Button
-              type="button"
-              variant="outline"
-              className="h-11 gap-2"
-              onClick={() => router.history.back()}
-            >
-              <ArrowLeft className="h-4 w-4" />
+            <Button type="button" variant="subtle" onClick={() => router.history.back()}>
+              <ArrowLeft aria-hidden />
               Go back
             </Button>
           )}
@@ -83,17 +72,11 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <StatePageShell>
       <div className="mx-auto max-w-md text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-destructive-soft text-destructive">
-          <TriangleAlert className="h-6 w-6" />
-        </div>
+        <TriangleAlert className="mx-auto h-8 w-8 text-destructive" aria-hidden />
 
-        <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.18em] text-destructive">
-          Something went wrong
-        </p>
+        <p className="mt-4 text-label text-muted-foreground">Something went wrong</p>
 
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-          This page didn't load
-        </h1>
+        <h1 className="mt-1 text-title font-title text-foreground">This page didn't load</h1>
 
         <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
           Your data has not been changed. Try loading the page again, or return home.
@@ -102,19 +85,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
           <Button
             type="button"
-            className="h-11 gap-2"
             onClick={() => {
               router.invalidate();
               reset();
             }}
           >
-            <RefreshCw className="h-4 w-4" />
+            <RefreshCw aria-hidden />
             Try again
           </Button>
 
-          <Button asChild variant="outline" className="h-11 gap-2">
+          <Button asChild variant="subtle">
             <a href="/">
-              <Home className="h-4 w-4" />
+              <Home aria-hidden />
               Go home
             </a>
           </Button>
@@ -128,14 +110,17 @@ function StatePageShell({ children }: { children: ReactNode }) {
   return (
     <main className="flex min-h-[100dvh] bg-background">
       <div className="mx-auto flex w-full max-w-[1180px] flex-col px-4 sm:px-6">
-        <header className="flex h-16 items-center border-b border-border">
-          <Link to="/" className="text-sm font-extrabold tracking-tight text-primary">
+        <header className="flex h-16 items-center">
+          <Link
+            to="/"
+            className="rounded-tag font-title text-[15px] tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             PartsPH
           </Link>
         </header>
 
         <div className="flex flex-1 items-center justify-center py-12">
-          <section className="mx-auto w-full max-w-[760px] rounded-3xl border border-border bg-card px-5 py-10 shadow-sm sm:px-8 sm:py-12">
+          <section className="mx-auto w-full max-w-[760px] rounded-card bg-card px-5 py-10 shadow-rest sm:px-8 sm:py-12">
             {children}
           </section>
         </div>

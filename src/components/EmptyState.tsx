@@ -38,7 +38,7 @@ export function EmptyState({
 
       <h3
         className={cn(
-          "font-title tracking-tight text-foreground",
+          "max-w-full break-words font-title tracking-tight text-foreground",
           compact ? "mt-2.5 text-sm" : "mt-3 text-[16px]",
         )}
       >
@@ -48,7 +48,7 @@ export function EmptyState({
       {description && (
         <p
           className={cn(
-            "max-w-sm leading-relaxed text-muted-foreground",
+            "max-w-sm break-words leading-relaxed text-muted-foreground",
             compact ? "mt-1 text-xs" : "mt-1.5 text-[13px]",
           )}
         >

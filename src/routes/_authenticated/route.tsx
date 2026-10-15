@@ -51,16 +51,16 @@ function AuthenticatedLayout() {
     }
     return (
       <div className="app-container flex min-h-screen items-center justify-center px-5">
-        <div className="max-w-sm rounded-xl border bg-card p-6 text-center">
-          <h1 className="text-lg font-semibold">Account profile could not be loaded</h1>
-          <p className="mt-2 text-sm text-muted-foreground">
+        <div className="max-w-sm rounded-card bg-card p-6 text-center shadow-rest">
+          <h1 className="font-title text-[18px] leading-tight text-foreground">
+            Account profile could not be loaded
+          </h1>
+          <p className="mt-2 text-meta leading-relaxed text-muted-foreground">
             We couldn't load your PartsPH profile. Try again, or sign out and back in.
           </p>
-          <div className="mt-4 flex justify-center gap-2">
-            <Button size="sm" onClick={() => router.invalidate()}>
-              Retry
-            </Button>
-            <Button size="sm" variant="outline" onClick={signOut}>
+          <div className="mt-5 flex justify-center gap-2">
+            <Button onClick={() => router.invalidate()}>Retry</Button>
+            <Button variant="subtle" onClick={signOut}>
               Sign out
             </Button>
           </div>

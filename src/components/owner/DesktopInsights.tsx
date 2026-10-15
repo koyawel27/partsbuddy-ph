@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronRight, ImageOff } from "lucide-react";
 
 import { ActivityBarChart } from "@/components/ActivityBarChart";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { trendPct, type AnalyticsPeriod, type AnalyticsSummary } from "@/hooks/useAnalytics";
+import { useEnterMotion } from "@/hooks/useEnterMotion";
 import type { Part } from "@/hooks/useParts";
 import { stockState } from "@/lib/stock-state";
 import { cn } from "@/lib/utils";
@@ -95,7 +96,7 @@ export function DesktopInsights({
             </div>
           </div>
         ) : (
-          <div className="mt-5 space-y-6">
+          <div className="mt-5 animate-content-in space-y-6">
             <ActivitySummary analytics={analytics} periodName={periodName} />
 
             <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -197,6 +198,13 @@ function ActivitySummary({
           </div>
         ))}
       </dl>
+
+      {metrics.every((metric) => metric.value === 0) && (
+        <p className="px-5 pb-5 text-meta text-muted-foreground lg:px-6 lg:pb-6">
+          No activity was recorded in the last {periodName}. Counts appear here as Riders view your
+          shop and parts.
+        </p>
+      )}
     </section>
   );
 }
@@ -222,6 +230,10 @@ function ActivityOverTime({
   );
 
   const total = points.reduce((sum, point) => sum + point.value, 0);
+
+  // Switching the series is a change in place: the chart dips and settles, with no remount.
+  const chartRef = useRef<HTMLDivElement>(null);
+  useEnterMotion(chartRef, seriesKey, { duration: 140, from: 0.35, skipFirst: true });
 
   return (
     <Panel
@@ -252,13 +264,15 @@ function ActivityOverTime({
         ))}
       </div>
 
-      {total === 0 ? (
-        <p className="rounded-card bg-surface-muted p-4 text-meta text-muted-foreground">
-          No {series.label.toLowerCase()} were recorded in the last {periodName}.
-        </p>
-      ) : (
-        <ActivityBarChart points={points} seriesLabel={series.label} />
-      )}
+      <div ref={chartRef}>
+        {total === 0 ? (
+          <p className="rounded-card bg-surface-muted p-4 text-meta text-muted-foreground">
+            No {series.label.toLowerCase()} were recorded in the last {periodName}.
+          </p>
+        ) : (
+          <ActivityBarChart points={points} seriesLabel={series.label} />
+        )}
+      </div>
     </Panel>
   );
 }

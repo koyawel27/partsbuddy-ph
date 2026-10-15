@@ -306,7 +306,9 @@ function ShopEditor() {
           </StatusText>
 
           <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
-            {isActive ? "Your shop is visible to Riders." : "Your shop is hidden from Riders."}
+            {isActive
+              ? "Your shop can appear in Rider search when a part is available."
+              : "Your shop is hidden from Rider search."}
           </p>
         </div>
 

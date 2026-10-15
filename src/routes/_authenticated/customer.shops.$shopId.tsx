@@ -6,7 +6,16 @@ import {
   useRouter,
 } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
-import { CheckCircle2, ChevronDown, ChevronLeft, MapPin, Phone, Store } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  MapPin,
+  PackageOpen,
+  Phone,
+  SearchX,
+  Store,
+} from "lucide-react";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/EmptyState";
@@ -460,13 +469,9 @@ function ShopProfile() {
             {partsQuery.isLoading ? (
               <InventorySkeleton columns="grid-cols-3 xl:grid-cols-4" />
             ) : filteredParts.length === 0 ? (
-              <EmptyState
-                title={
-                  hasActiveFilter
-                    ? "No matching parts found."
-                    : "This shop hasn't listed any parts yet."
-                }
-                compact
+              <InventoryEmpty
+                hasActiveFilter={hasActiveFilter}
+                onClear={() => updateInventorySearch({ q: undefined, category: undefined })}
               />
             ) : (
               <InventoryGrid
@@ -675,6 +680,44 @@ function HoursList({ shop }: { shop: { operating_hours: unknown } }) {
   );
 }
 
+/**
+ * The shop's inventory has nothing to show. The Rider only sees parts the shop has marked
+ * available, so a shop with nothing here may still stock parts; the copy says only what is true
+ * and points to the contact options for the rest.
+ */
+function InventoryEmpty({
+  hasActiveFilter,
+  onClear,
+}: {
+  hasActiveFilter: boolean;
+  onClear: () => void;
+}) {
+  if (hasActiveFilter) {
+    return (
+      <EmptyState
+        compact
+        icon={<SearchX />}
+        title="No matching parts"
+        description="Nothing at this shop matches that search or category."
+        action={
+          <Button type="button" variant="subtle" onClick={onClear}>
+            Clear search and category
+          </Button>
+        }
+      />
+    );
+  }
+
+  return (
+    <EmptyState
+      compact
+      icon={<PackageOpen />}
+      title="No parts available right now"
+      description="Parts appear here when the shop makes them available. Use the contact options to ask what it has."
+    />
+  );
+}
+
 function InventoryToolbar({
   inventoryQuery,
   inventoryCategory,
@@ -825,13 +868,9 @@ function MobileInventory({
         {isLoading ? (
           <InventorySkeleton columns="grid-cols-2" />
         ) : filteredParts.length === 0 ? (
-          <EmptyState
-            title={
-              hasActiveFilter
-                ? "No matching parts found."
-                : "This shop hasn't listed any parts yet."
-            }
-            compact
+          <InventoryEmpty
+            hasActiveFilter={hasActiveFilter}
+            onClear={() => updateInventorySearch({ q: undefined, category: undefined })}
           />
         ) : (
           <InventoryGrid parts={filteredParts} columns="grid-cols-2" gap="gap-3" />

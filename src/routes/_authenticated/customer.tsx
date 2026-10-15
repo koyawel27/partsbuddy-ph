@@ -1,9 +1,10 @@
 import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
-import { useLayoutEffect } from "react";
+import { useLayoutEffect, useRef } from "react";
 
 import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
 import { CustomerDesktopNav } from "@/components/customer/CustomerDesktopNav";
 import { OfflineBanner } from "@/components/OfflineBanner";
+import { useEnterMotion } from "@/hooks/useEnterMotion";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { requireCustomer } from "@/lib/route-guards";
@@ -35,6 +36,12 @@ function CustomerLayout() {
   const isDesktop = useIsDesktop();
   const showTabBar = !isDesktop && !isRiderDetailPath(pathname);
 
+  // Page content fades in on navigation, in place: the shell, the bars and everything inside the
+  // page stay mounted. It is a fade only, because Part and Shop detail pages hold a fixed contact
+  // bar, which a transform on this element would displace while it plays.
+  const mainRef = useRef<HTMLElement>(null);
+  useEnterMotion(mainRef, pathname, { duration: 160, skipFirst: true });
+
   // The phone map fills the screen down to the tab bar, so it needs no extra bottom padding
   // (with it, the page scrolled 24px past the map).
   const searchView = useRouterState({
@@ -56,7 +63,10 @@ function CustomerLayout() {
       <OfflineBanner />
 
       {/* Below lg the content column matches the width of the tab bar; desktop is unconstrained. */}
-      <main className="mx-auto w-full min-w-0 max-w-(--rider-shell-max-width) lg:max-w-none">
+      <main
+        ref={mainRef}
+        className="mx-auto w-full min-w-0 max-w-(--rider-shell-max-width) lg:max-w-none"
+      >
         <Outlet />
       </main>
 
