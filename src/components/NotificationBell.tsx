@@ -16,13 +16,13 @@ type Props = {
   /** Decides where rows lead and which page "See all notifications" opens. */
   audience: NotificationAudience;
   className?: string;
-  /** `onPetrol` is for the petrol header bars: a plain white bell with a white count. */
+  /** `onPetrol` is for the petrol header bars: a plain white bell with a coral count. */
   tone?: "default" | "onPetrol";
 };
 
 const EMPTY_COPY: Record<NotificationAudience, string> = {
-  customer: "New stock and PartsPH updates will appear here.",
-  shop_owner: "Low-stock alerts and PartsPH updates will appear here.",
+  customer: "New stock and Meron updates will appear here.",
+  shop_owner: "Low-stock alerts and Meron updates will appear here.",
 };
 
 /**
@@ -71,9 +71,11 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
           className={cn(
             "absolute grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold leading-none ring-2",
             isOwner && !onPetrol ? "right-0.5 top-0.5" : "-right-0.5 -top-0.5",
+            // The unread count is a brand moment: coral with ink text (7.1:1). It is a count, not a
+            // status, so it does not compete with the stock colours.
             onPetrol
-              ? "bg-card text-primary ring-primary"
-              : "bg-primary text-primary-foreground ring-background",
+              ? "bg-brand-coral text-foreground ring-primary"
+              : "bg-brand-coral text-foreground ring-background",
           )}
         >
           {unread > 9 ? "9+" : unread}
@@ -217,7 +219,7 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
             <Dialog.Title className="sr-only">Notifications</Dialog.Title>
 
             <Dialog.Description className="sr-only">
-              Recent PartsPH notifications and updates
+              Recent Meron notifications and updates
             </Dialog.Description>
 
             {panel}

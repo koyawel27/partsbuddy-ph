@@ -1,18 +1,18 @@
-# PartsPH Product Definition
+# Meron Product Definition
 
 > **Status:** Active product development  
-> **Working name:** PartsPH  
-> **Important:** PartsPH is a real product project. It is not a capstone, school project, prototype-only exercise, or an MVP that will be abandoned after the core flow works.
+> **Working name:** Meron  
+> **Important:** Meron is a real product project. It is not a capstone, school project, prototype-only exercise, or an MVP that will be abandoned after the core flow works.
 
 ## 1. Product Intent
 
-PartsPH is a Philippines-focused motorcycle-parts discovery marketplace.
+Meron is a Philippines-focused motorcycle-parts discovery marketplace.
 
 Its purpose is to help Riders answer a practical question quickly:
 
 > **Who near me has the motorcycle part I need?**
 
-At the same time, PartsPH gives motorcycle shops a structured way to publish inventory, maintain availability, present their shop, and understand customer interest.
+At the same time, Meron gives motorcycle shops a structured way to publish inventory, maintain availability, present their shop, and understand customer interest.
 
 The product is designed around local inventory discovery first. It is not a generic automotive marketplace.
 
@@ -58,7 +58,7 @@ The core Rider loop is:
 
 ```text
 Need a motorcycle part
-→ Search PartsPH
+→ Search Meron
 → Find relevant nearby inventory
 → Inspect the part
 → Inspect the shop
@@ -77,7 +77,7 @@ Create shop
 → Maintain listings
 ```
 
-These loops are the product foundation and should remain understandable even as PartsPH grows.
+These loops are the product foundation and should remain understandable even as Meron grows.
 
 ## 4. Current Product Foundation
 
@@ -106,9 +106,9 @@ This foundation is not the definition of product completion. It is the base on w
 
 ## 5. Product Boundaries for v1.0
 
-For production v1.0, PartsPH is primarily a **local discovery and seller-contact marketplace**.
+For production v1.0, Meron is primarily a **local discovery and seller-contact marketplace**.
 
-Unless the product roadmap is explicitly changed, v1.0 does not require PartsPH to become a full commerce/logistics platform with:
+Unless the product roadmap is explicitly changed, v1.0 does not require Meron to become a full commerce/logistics platform with:
 
 - in-app checkout,
 - order fulfillment,
@@ -131,7 +131,7 @@ Current product concepts include:
 
 Current UI may contain demo representations of these features.
 
-Production monetization is not complete until PartsPH has:
+Production monetization is not complete until Meron has:
 
 - a chosen payment provider,
 - real payment flows,
@@ -149,7 +149,7 @@ UI-only Premium or Boost behavior must never be treated as production billing.
 
 ### Real inventory over generic listings
 
-PartsPH should help Riders find actual shop inventory, not become another directory of business names.
+Meron should help Riders find actual shop inventory, not become another directory of business names.
 
 ### Local usefulness first
 
@@ -165,7 +165,7 @@ Do not add buttons, metrics, filters, badges, promises, or workflows that imply 
 
 ### Mobile and desktop are both first-class
 
-The application began mobile-first, but production PartsPH must intentionally support both compact mobile use and real desktop layouts.
+The application began mobile-first, but production Meron must intentionally support both compact mobile use and real desktop layouts.
 
 ### Keep complexity justified
 
@@ -173,7 +173,7 @@ New features should solve an observed user or operational problem, not merely ma
 
 ## 8. Definition of Production v1.0
 
-PartsPH v1.0 can be considered a complete production release when all launch-blocking items in `docs/PRODUCTION_READINESS.md` are resolved and the release has passed a real published-environment regression.
+Meron v1.0 can be considered a complete production release when all launch-blocking items in `docs/PRODUCTION_READINESS.md` are resolved and the release has passed a real published-environment regression.
 
 At minimum, that means:
 
@@ -188,11 +188,11 @@ At minimum, that means:
 - Real pilot users and shops have exercised the product.
 - No known launch-blocking defects remain.
 
-## 9. Working Brand
+## 9. Brand
 
-`PartsPH` is a working project/product name.
+`Meron` is the product name, and the identity is approved: the Modules symbol (a quarter disc, a rounded square and a half-pill) with the Cut wordmark, in petrol `#0E5266`, aqua `#7CC7CF` and coral `#FF8A5B`. The source artwork is in `brand-exploration/final/`; the in-app implementation is `src/components/brand/Meron.tsx`; the rules are in `docs/DESIGN_SYSTEM.md` §2a.
 
-Do not perform broad codebase renames or permanent brand migrations until the final product identity is approved.
+The working name was PartsPH. User-facing copy, page titles, the manifest and the icons now say Meron. Internal identifiers (repository, package name, `localStorage` keys, the Map ID `partsph_map`) keep the old name; renaming them is a separate, deliberate change.
 
 ## 10. Source of Truth
 

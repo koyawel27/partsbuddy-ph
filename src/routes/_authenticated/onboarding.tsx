@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { MeronLogo } from "@/components/brand/Meron";
 import { FormField } from "@/components/FormField";
 import { FormSection } from "@/components/FormSection";
 import { Notice } from "@/components/Notice";
@@ -42,19 +43,19 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
       {
-        title: "Set up your shop — PartsPH",
+        title: "Set up your shop — Meron",
       },
       {
         name: "description",
-        content: "Set up your PartsPH shop profile in three quick steps.",
+        content: "Set up your Meron shop profile in three quick steps.",
       },
       {
         property: "og:title",
-        content: "Set up your shop — PartsPH",
+        content: "Set up your shop — Meron",
       },
       {
         property: "og:description",
-        content: "Set up your PartsPH shop profile in three quick steps.",
+        content: "Set up your Meron shop profile in three quick steps.",
       },
       {
         name: "robots",
@@ -259,18 +260,10 @@ function Onboarding() {
       <div className="mx-auto w-full max-w-[1180px] px-4 py-6 md:px-6 lg:grid lg:min-h-screen lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-10 lg:px-8 lg:py-10 xl:grid-cols-[300px_minmax(0,1fr)] xl:gap-14">
         {/* Desktop setup rail */}
         <aside className="hidden lg:sticky lg:top-10 lg:block">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Store className="h-5 w-5" />
-            </span>
+          <div>
+            <MeronLogo decorative className="h-9 w-auto" />
 
-            <div>
-              <p className="text-[15px] font-extrabold tracking-tight">PartsPH</p>
-
-              <p className="text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
-                Shop setup
-              </p>
-            </div>
+            <p className="mt-1.5 text-label text-muted-foreground">Shop setup</p>
           </div>
 
           <h1 className="mt-8 text-[28px] font-extrabold leading-[1.1] tracking-[-0.03em]">
@@ -299,7 +292,7 @@ function Onboarding() {
                   <span
                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-extrabold ${
                       complete
-                        ? "bg-success-soft text-success"
+                        ? "bg-brand-aqua text-foreground"
                         : active
                           ? "bg-primary text-primary-foreground"
                           : "border border-border bg-background text-muted-foreground"
@@ -338,12 +331,10 @@ function Onboarding() {
         {/* Main setup content */}
         <main className="min-w-0 lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-8 lg:shadow-[var(--shadow-card)] xl:p-10">
           {/* Mobile brand */}
-          <div className="flex items-center gap-2 lg:hidden">
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Store className="h-4 w-4" />
-            </span>
+          <div className="flex items-center gap-2.5 lg:hidden">
+            <MeronLogo decorative className="h-7 w-auto" />
 
-            <span className="text-[14px] font-bold tracking-tight">PartsPH shop setup</span>
+            <span className="text-[13px] font-semibold text-muted-foreground">Shop setup</span>
           </div>
 
           <div className="lg:hidden">

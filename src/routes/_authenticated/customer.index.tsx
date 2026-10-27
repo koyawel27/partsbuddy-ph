@@ -7,6 +7,7 @@ import { PartResultCard } from "@/components/customer/PartResultCard";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
+import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
 import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
 import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import { KeyHint } from "@/components/system/KeyHint";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/customer/")({
   head: () => ({
     meta: [
       {
-        title: "Find Parts — PartsPH",
+        title: "Find Parts — Meron",
       },
       {
         name: "description",
@@ -31,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/customer/")({
       },
       {
         property: "og:title",
-        content: "PartsPH — Find Parts",
+        content: "Meron — Find Parts",
       },
       {
         property: "og:description",
@@ -121,10 +122,8 @@ function MobileHome({
         )}
       >
         <div className="flex h-14 items-center justify-between gap-3 px-4">
-          <div className="flex min-w-0 items-center gap-2">
-            <CategoryIcon category="scooter" className="h-7 w-7" />
-
-            <p className="text-[17px] font-title tracking-tight">PartsPH</p>
+          <div className="flex min-w-0 items-center">
+            <MeronLogo tone="onDark" title="Meron" className="h-7 w-auto" />
           </div>
 
           <div className="flex min-w-0 items-center gap-3">
@@ -140,7 +139,9 @@ function MobileHome({
       </header>
 
       {/* The petrol band continues the header; the content panel overlaps it, as on Shop Detail. */}
-      <div className="bg-primary px-4 pb-10 pt-2 text-primary-foreground">
+      <div className="relative isolate overflow-hidden bg-primary px-4 pb-10 pt-2 text-primary-foreground">
+        <ModulesWatermark accent className="-right-6 -top-3 h-40 w-40" />
+
         <h1 className="text-title">What part are you looking for?</h1>
 
         <div className="mt-4">
@@ -260,6 +261,7 @@ function MobileHome({
             </div>
           ) : (
             <EmptyState
+              illustration
               icon={<Search />}
               title="No parts yet"
               description="Check back soon or search for something specific."
@@ -432,6 +434,7 @@ function DesktopHome({
             </div>
           ) : (
             <EmptyState
+              illustration
               icon={<Search />}
               title="No parts yet"
               description="Check back soon or search for something specific."

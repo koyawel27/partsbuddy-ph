@@ -1,3 +1,4 @@
+import { ModulesWatermark } from "@/components/brand/Meron";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { ChevronRight, Eye, EyeOff, MapPinOff, Plus } from "lucide-react";
@@ -80,7 +81,9 @@ export function TodayView({
 
   return (
     <AppShell>
-      <header className="pt-safe bg-primary text-primary-foreground">
+      <header className="pt-safe relative isolate overflow-hidden bg-primary text-primary-foreground">
+        <ModulesWatermark accent className="-right-14 top-16 h-40 w-40" />
+
         <div className="px-4 pb-5 pt-2 md:px-6">
           <div className="flex items-center gap-3">
             <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-primary-foreground/15">
@@ -275,6 +278,7 @@ export function TodayView({
               </div>
             ) : parts.length === 0 ? (
               <EmptyState
+                illustration
                 title="No parts listed yet"
                 description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
                 action={

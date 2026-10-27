@@ -7,9 +7,9 @@ import {
   Navigation,
   Phone,
   Store,
-  Wrench,
 } from "lucide-react";
 
+import { MeronLogo } from "@/components/brand/Meron";
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
 import { SignedImage } from "@/components/customer/SignedImage";
@@ -25,19 +25,19 @@ export const Route = createFileRoute("/shops/$shopId")({
   head: () => ({
     meta: [
       {
-        title: "Shop — PartsPH",
+        title: "Shop — Meron",
       },
       {
         name: "description",
-        content: "Browse available motorcycle parts from a PartsPH shop.",
+        content: "Browse available motorcycle parts from a Meron shop.",
       },
       {
         property: "og:title",
-        content: "Shop — PartsPH",
+        content: "Shop — Meron",
       },
       {
         property: "og:description",
-        content: "Browse available motorcycle parts from this shop on PartsPH.",
+        content: "Browse available motorcycle parts from this shop on Meron.",
       },
     ],
   }),
@@ -212,7 +212,7 @@ function PublicShopPage() {
 
           <div className="border-t border-border pt-5 text-center">
             <Link to="/" className="text-xs font-semibold text-muted-foreground">
-              Explore PartsPH
+              Explore Meron
             </Link>
           </div>
         </div>
@@ -361,7 +361,7 @@ function PublicShopPage() {
               to="/"
               className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-              Explore PartsPH
+              Explore Meron
             </Link>
           </div>
         </div>
@@ -374,18 +374,8 @@ function PublicHeader() {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-4 md:px-6 lg:h-18 lg:px-8 xl:px-10">
-        <Link to="/" className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground lg:h-10 lg:w-10">
-            <Wrench className="h-4 w-4 lg:h-5 lg:w-5" />
-          </span>
-
-          <div>
-            <p className="text-[15px] font-extrabold tracking-tight lg:text-[17px]">PartsPH</p>
-
-            <p className="hidden text-[9px] font-bold uppercase tracking-[0.14em] text-muted-foreground sm:block">
-              Motorcycle parts marketplace
-            </p>
-          </div>
+        <Link to="/" aria-label="Meron home" className="flex items-center">
+          <MeronLogo decorative className="h-8 w-auto lg:h-9" />
         </Link>
 
         <div className="flex items-center gap-1.5 lg:gap-2">
@@ -560,6 +550,7 @@ function PublicInventory({
   if (parts.length === 0) {
     return (
       <EmptyState
+        illustration
         title="No available parts right now"
         description="This shop does not currently have any available listings."
       />

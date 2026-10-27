@@ -4,8 +4,8 @@ import confetti from "canvas-confetti";
 export function Confetti() {
   useEffect(() => {
     const end = Date.now() + 1500;
-    // Canvas needs literal colours: petrol, chart-1 and success from src/styles.css.
-    const colors = ["#0E5266", "#3096CB", "#17774B"];
+    // Canvas needs literal colours: the Meron petrol, aqua and coral from src/styles.css.
+    const colors = ["#0E5266", "#7CC7CF", "#FF8A5B"];
     (function frame() {
       confetti({
         particleCount: 4,

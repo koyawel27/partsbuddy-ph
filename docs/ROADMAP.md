@@ -1,7 +1,7 @@
-# PartsPH Product Roadmap
+# Meron Product Roadmap
 
 > **Roadmap baseline:** 2026-10-06  
-> **Goal:** Move from the current functional product foundation to a reliable, supportable, production PartsPH v1.0, then continue post-launch development.
+> **Goal:** Move from the current functional product foundation to a reliable, supportable, production Meron v1.0, then continue post-launch development.
 
 This roadmap intentionally uses a **production product** standard rather than an MVP standard.
 
@@ -39,7 +39,7 @@ Remaining Phase 0 cleanup:
 
 - Final visual inspection of Shop Owner onboarding in a fresh onboarding state.
 - Final full published regression after the latest responsive work.
-- Remove or resolve any stale product copy that still describes PartsPH as merely an MVP.
+- Remove or resolve any stale product copy that still describes Meron as merely an MVP.
 
 ## Phase 1 — Product Coherence, UI/UX, Accessibility, and Brand
 
@@ -87,27 +87,20 @@ Target a practical WCAG 2.2 AA baseline where applicable:
 
 ### 1.3 Final brand system
 
-**Status: IN PROGRESS.** The visual identity "Petrol, refined" was approved on 2026-10-06:
+**Status: MOSTLY DONE.** The visual identity "Petrol, refined" was approved on 2026-10-06, and the Meron brand (Modules symbol, Cut wordmark, aqua and coral accents) was approved and implemented afterwards:
 
 - design reference: `docs/design/final-direction.html`;
 - tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`;
 - sequence and decisions: `docs/design/IMPLEMENTATION_PLAN.md`.
 
-Foundations (design-plan Phases 0–1) come first; screen phases follow after review. The product name, logo and app icons are still undecided.
+Done: product name, logo, favicon, PWA and apple-touch icons, app icon, brand accent tokens, page titles and metadata, and the in-app logo placements.
 
-Decide and apply:
+Still to do:
 
-- final product name,
-- logo,
-- favicon,
-- PWA icons,
-- app icon,
-- typography/visual identity,
-- browser/page metadata,
 - Open Graph/social imagery,
-- and brand terminology.
-
-Do not perform a sweeping rename until this decision is final.
+- brand terminology and voice guidance,
+- the brand outside the app (auth email templates, OAuth consent screen, Google Maps style, domain),
+- and real-device checks of the installed app icon.
 
 ## Phase 2 — Production Engineering and Reliability
 
@@ -256,7 +249,7 @@ Prioritize verification, moderation, account restrictions, paid entitlements, an
 
 ### 3.6 Support workflow
 
-Define how users contact PartsPH and how support handles:
+Define how users contact Meron and how support handles:
 
 - login/account problems,
 - incorrect shop data,
@@ -417,7 +410,7 @@ After the web product is stable, decide whether to:
 - package the web application using Capacitor,
 - or build a separate native client later.
 
-Do not rewrite the frontend simply to claim that PartsPH has an app-store binary.
+Do not rewrite the frontend simply to claim that Meron has an app-store binary.
 
 ## Phase 7 — Test Engineering and Release Qualification
 
@@ -505,7 +498,7 @@ Exit criteria should include:
 - support process functioning,
 - and evidence that Riders understand the core product.
 
-## Phase 9 — PartsPH v1.0 Production Launch
+## Phase 9 — Meron v1.0 Production Launch
 
 **Status: PLANNED**
 

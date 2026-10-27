@@ -1,6 +1,6 @@
 # Claude / Opus Project Context
 
-Before planning, auditing, redesigning, or editing PartsPH, read:
+Before planning, auditing, redesigning, or editing Meron, read:
 
 1. `AGENTS.md`
 2. `docs/PRODUCT.md`
@@ -8,7 +8,7 @@ Before planning, auditing, redesigning, or editing PartsPH, read:
 4. `docs/PRODUCTION_READINESS.md`
 5. `docs/DESIGN_SYSTEM.md` (before any UI work)
 
-PartsPH is a real product under active development. It is **not** a capstone and should not be evaluated as a throwaway MVP.
+Meron is a real product under active development. It is **not** a capstone and should not be evaluated as a throwaway MVP.
 
 For UI/UX review:
 

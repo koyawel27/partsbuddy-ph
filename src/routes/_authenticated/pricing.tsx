@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/pricing")({
   head: () => ({
     meta: [
       {
-        title: "Plans & Pricing — PartsPH",
+        title: "Plans & Pricing — Meron",
       },
       {
         name: "description",
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/pricing")({
       },
       {
         property: "og:title",
-        content: "Plans & Pricing — PartsPH",
+        content: "Plans & Pricing — Meron",
       },
       {
         property: "og:description",

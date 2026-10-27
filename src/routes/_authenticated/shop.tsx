@@ -64,7 +64,7 @@ export const Route = createFileRoute("/_authenticated/shop")({
   head: () => ({
     meta: [
       {
-        title: "Shop profile — PartsPH",
+        title: "Shop profile — Meron",
       },
       {
         name: "description",
@@ -72,7 +72,7 @@ export const Route = createFileRoute("/_authenticated/shop")({
       },
       {
         property: "og:title",
-        content: "Shop profile — PartsPH",
+        content: "Shop profile — Meron",
       },
       {
         property: "og:description",

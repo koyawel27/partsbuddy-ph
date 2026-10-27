@@ -61,14 +61,14 @@ export const Route = createFileRoute("/_authenticated/inventory")({
 
   head: () => ({
     meta: [
-      { title: "Stock — PartsPH" },
+      { title: "Stock — Meron" },
       {
         name: "description",
         content: "Search, filter, and update your shop's parts inventory.",
       },
       {
         property: "og:title",
-        content: "Stock — PartsPH",
+        content: "Stock — Meron",
       },
       {
         property: "og:description",
@@ -434,6 +434,7 @@ function Inventory() {
         {!partsPending && parts.length === 0 ? (
           <div className="mt-3 lg:mt-4">
             <EmptyState
+              illustration
               icon={<Boxes />}
               title="No parts listed yet"
               description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."

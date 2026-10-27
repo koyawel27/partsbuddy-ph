@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { ArrowLeft, Bike, Eye, EyeOff, Loader2, MapPin, Search, Store } from "lucide-react";
 import { z } from "zod";
 
+import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
@@ -50,19 +51,19 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       {
-        title: "Sign in — PartsPH",
+        title: "Sign in — Meron",
       },
       {
         name: "description",
-        content: "Sign in or create your PartsPH account.",
+        content: "Sign in or create your Meron account.",
       },
       {
         property: "og:title",
-        content: "Sign in — PartsPH",
+        content: "Sign in — Meron",
       },
       {
         property: "og:description",
-        content: "Sign in or create your PartsPH account.",
+        content: "Sign in or create your Meron account.",
       },
       {
         name: "robots",
@@ -142,7 +143,7 @@ function AuthPage() {
           <div className="surface-card p-4 shadow-[var(--shadow-raised)] sm:p-5 lg:p-6">
             <div className="mb-5 hidden lg:block">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">
-                Welcome to PartsPH
+                Welcome to Meron
               </p>
 
               <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight">
@@ -152,7 +153,7 @@ function AuthPage() {
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {mode === "login"
                   ? "Access your saved shops, marketplace tools, or shop dashboard."
-                  : "Choose how you'll use PartsPH and finish setting up your account."}
+                  : "Choose how you'll use Meron and finish setting up your account."}
               </p>
             </div>
 
@@ -209,7 +210,9 @@ function AuthPage() {
 
 function MobileAuthHeader() {
   return (
-    <header className="bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
+    <header className="relative isolate overflow-hidden bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
+      <ModulesWatermark accent className="-right-10 -top-6 h-44 w-44" />
+
       <Link
         to="/"
         className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-foreground/80 transition-colors hover:text-primary-foreground"
@@ -218,15 +221,11 @@ function MobileAuthHeader() {
         Back
       </Link>
 
-      <div className="mt-6 flex items-center gap-2.5">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
-          <Store className="h-5 w-5" />
-        </span>
-
-        <span className="text-xl font-bold tracking-tight">PartsPH</span>
+      <div className="relative mt-6">
+        <MeronLogo tone="onDark" title="Meron" className="h-9 w-auto" />
       </div>
 
-      <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight">
+      <h1 className="relative mt-4 text-[26px] font-bold leading-tight tracking-tight">
         Motorcycle parts, found nearby.
       </h1>
 
@@ -239,16 +238,8 @@ function MobileAuthHeader() {
 
 function DesktopBrandPanel() {
   return (
-    <aside className="relative hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/5"
-      />
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-black/10"
-      />
+    <aside className="relative isolate hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
+      <ModulesWatermark accent className="-bottom-24 -right-20 h-[26rem] w-[26rem]" />
 
       <div className="relative flex h-full flex-1 flex-col px-10 py-10 xl:px-14 xl:py-12">
         <Link
@@ -260,13 +251,7 @@ function DesktopBrandPanel() {
         </Link>
 
         <div className="mt-14 max-w-[520px]">
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-foreground/15 text-primary-foreground">
-              <Store className="h-6 w-6" />
-            </span>
-
-            <span className="text-2xl font-extrabold tracking-tight">PartsPH</span>
-          </div>
+          <MeronLogo tone="onDark" title="Meron" className="h-12 w-auto" />
 
           <h2 className="mt-8 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] xl:text-[44px]">
             Find the right motorcycle part without the endless searching.
@@ -840,7 +825,7 @@ function ReactivationPanel({ role }: { role: "customer" | "shop_owner" | "admin"
       <Notice
         tone="warning"
         title="Account deactivated"
-        description="Your account is still here, but access is currently disabled. Reactivate it to continue using PartsPH."
+        description="Your account is still here, but access is currently disabled. Reactivate it to continue using Meron."
       />
 
       {role === "shop_owner" && (
@@ -986,7 +971,7 @@ function GoogleRoleChoice() {
     <div className="space-y-4">
       <Notice
         tone="info"
-        title="Choose how you'll use PartsPH"
+        title="Choose how you'll use Meron"
         description="This is a new Google account. Choose an account type to finish setup."
       />
 

@@ -1,10 +1,10 @@
-# PartsPH
+# Meron
 
-> Working project name — final product branding is still to be decided.
+> Product name: Meron (formerly the working name PartsPH). The repository, package name and a few internal identifiers still use the old name.
 
-PartsPH is a Philippines-focused motorcycle-parts discovery marketplace. It helps Riders find parts from nearby motorcycle shops while giving Shop Owners tools to publish inventory, manage stock, present their shop, and understand customer activity.
+Meron is a Philippines-focused motorcycle-parts discovery marketplace. It helps Riders find parts from nearby motorcycle shops while giving Shop Owners tools to publish inventory, manage stock, present their shop, and understand customer activity.
 
-PartsPH is a real product under active development. The core application is functional, but the project is **not yet production v1.0**.
+Meron is a real product under active development. The core application is functional, but the project is **not yet production v1.0**.
 
 ## Project Documentation
 

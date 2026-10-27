@@ -1,6 +1,6 @@
-# PartsPH Production Readiness
+# Meron Production Readiness
 
-> This is the release gate for PartsPH production v1.0.  
+> This is the release gate for Meron production v1.0.  
 > It is intentionally stricter than an MVP checklist.
 
 ## How to Use This Document
@@ -32,11 +32,12 @@ Do not mark an item complete based only on UI appearance.
 
 ### Product/brand
 
-- [ ] Final product name approved.
-- [ ] Final logo and brand system approved.
-- [ ] Final favicon/PWA/app icons.
-- [ ] Final page metadata and social previews.
-- [ ] Product copy audited so it does not describe PartsPH as an abandoned MVP.
+- [x] Final product name approved (Meron).
+- [x] Final logo and brand system approved (Modules symbol, Cut wordmark; `brand-exploration/final/`).
+- [~] Final favicon/PWA/app icons: implemented in `public/` and the manifest; real-device install testing still to do.
+- [~] Final page metadata and social previews: titles, descriptions and theme colour are Meron; there is no Open Graph image yet.
+- [ ] Brand applied outside the app: Supabase auth email templates and sender name, the Google OAuth consent screen, the Google Maps map style, the published domain and any support addresses.
+- [ ] Product copy audited so it does not describe Meron as an abandoned MVP.
 
 ### Monetization
 
@@ -145,7 +146,7 @@ Do not mark an item complete based only on UI appearance.
 
 ## Hard Launch Blockers
 
-PartsPH should not be described as production v1.0 while any of these are unresolved:
+Meron should not be described as production v1.0 while any of these are unresolved:
 
 1. Critical Rider or Shop Owner journey is broken.
 2. Known critical authorization/data exposure issue exists.
@@ -160,7 +161,7 @@ PartsPH should not be described as production v1.0 while any of these are unreso
 
 ## Audit Guidance for Agents
 
-When auditing PartsPH:
+When auditing Meron:
 
 - Separate **implemented**, **verified**, and **production-ready**.
 - Do not treat a rendered screen as proof that its backend rules are correct.

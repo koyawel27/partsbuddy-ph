@@ -24,12 +24,12 @@ export const Route = createFileRoute("/_authenticated/insights")({
 
   head: () => ({
     meta: [
-      { title: "Insights — PartsPH" },
+      { title: "Insights — Meron" },
       {
         name: "description",
         content: "Shop views, contact clicks and top parts for your shop.",
       },
-      { property: "og:title", content: "Insights — PartsPH" },
+      { property: "og:title", content: "Insights — Meron" },
       {
         property: "og:description",
         content: "Shop views, contact clicks and top parts for your shop.",

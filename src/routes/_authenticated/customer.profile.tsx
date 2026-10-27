@@ -64,19 +64,19 @@ export const Route = createFileRoute("/_authenticated/customer/profile")({
   head: () => ({
     meta: [
       {
-        title: "Profile — PartsPH",
+        title: "Profile — Meron",
       },
       {
         name: "description",
-        content: "Manage your PartsPH Rider account.",
+        content: "Manage your Meron Rider account.",
       },
       {
         property: "og:title",
-        content: "Profile — PartsPH",
+        content: "Profile — Meron",
       },
       {
         property: "og:description",
-        content: "Manage your PartsPH Rider account.",
+        content: "Manage your Meron Rider account.",
       },
       {
         name: "robots",
@@ -554,7 +554,7 @@ function CustomerProfile() {
                   </div>
 
                   <p className="mt-3 text-meta leading-relaxed text-muted-foreground">
-                    PartsPH does not require your street or house address. Your current device
+                    Meron does not require your street or house address. Your current device
                     location is still used separately when you choose nearby search.
                   </p>
                 </div>
@@ -656,7 +656,7 @@ function CustomerProfile() {
                         <span className="block text-name">Deactivate account</span>
 
                         <span className="mt-0.5 block text-meta text-muted-foreground">
-                          Disable your PartsPH account and sign out
+                          Disable your Meron account and sign out
                         </span>
                       </span>
 
@@ -687,8 +687,7 @@ function CustomerProfile() {
                         <span className="block text-name">Deactivate account</span>
 
                         <span className="mt-0.5 block text-meta text-muted-foreground">
-                          Disable your PartsPH account and sign out. You can reactivate by signing
-                          in.
+                          Disable your Meron account and sign out. You can reactivate by signing in.
                         </span>
                       </span>
 

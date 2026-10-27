@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * PartsPH design system: "Petrol, refined".
+ * Meron design system: "Petrol, refined", with the Meron brand accents (aqua and coral).
  * Source of truth: docs/DESIGN_SYSTEM.md. Visual reference: docs/design/final-direction.html.
  */
 
@@ -40,6 +40,14 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-hover: var(--primary-soft-hover);
+  /* Brand accents (docs/DESIGN_SYSTEM.md §2a). Never status colours. */
+  --color-brand-petrol: var(--brand-petrol);
+  --color-brand-aqua: var(--brand-aqua);
+  --color-brand-aqua-soft: var(--brand-aqua-soft);
+  --color-brand-aqua-deep: var(--brand-aqua-deep);
+  --color-brand-coral: var(--brand-coral);
+  --color-brand-coral-soft: var(--brand-coral-soft);
+  --color-brand-coral-strong: var(--brand-coral-strong);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-hover: var(--secondary-hover);
@@ -179,9 +187,27 @@
   /* Brand: petrol */
   --primary: #0e5266;
   --primary-hover: #0a4252;
-  --primary-soft: #dfecf1;
-  --primary-soft-hover: #d2e4eb;
+  /* Soft petrol leans a little toward aqua (was #dfecf1), so selected states and secondary
+     buttons carry the brand's warmth. Petrol on it 7.4:1, tertiary text 4.6:1. */
+  --primary-soft: #ddf0f2;
+  --primary-soft-hover: #cfe8ec;
   --primary-foreground: #ffffff;
+
+  /* Meron brand accents. They live in the logo, the splash, illustrations, empty states and a
+     few small interactions. They are never a stock status, a price or a text colour on white:
+     aqua is 2.1:1 and coral 2.6:1 on white. Ink on coral is 7.1:1 and ink on aqua 8.5:1, so a
+     filled accent carries ink text, never white.
+       --brand-aqua / --brand-coral       fills, and glyphs on petrol (4.5:1 and 3.7:1)
+       --brand-aqua-soft / -coral-soft    tinted surfaces for illustrations (ink 14:1)
+       --brand-aqua-deep                  aqua glyphs on white or neutral (5.0:1)
+       --brand-coral-strong               coral glyphs on white (4.0:1); saved-state only */
+  --brand-petrol: #0e5266;
+  --brand-aqua: #7cc7cf;
+  --brand-aqua-soft: #e6f5f7;
+  --brand-aqua-deep: #167a87;
+  --brand-coral: #ff8a5b;
+  --brand-coral-soft: #ffeee6;
+  --brand-coral-strong: #d9561f;
 
   /* Neutral highlight for menus, selects and toggles. Copper is retired. */
   --accent: #e5edf0;
@@ -214,7 +240,7 @@
   --sidebar-foreground: #102229;
   --sidebar-primary: #0e5266;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d9e8ee;
+  --sidebar-accent: #d4ecef;
   --sidebar-accent-foreground: #0e5266;
   --sidebar-border: transparent;
   --sidebar-ring: #0e5266;
@@ -428,6 +454,19 @@
 @keyframes content-in {
   from {
     opacity: 0;
+  }
+}
+
+/* The Meron loader: each module dims and returns in turn. Used as
+   `motion-safe:animate-[meron-module_...]`, so reduced motion shows all three modules at rest. */
+@keyframes meron-module {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  35% {
+    opacity: 0.3;
   }
 }
 

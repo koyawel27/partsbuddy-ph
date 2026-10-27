@@ -13,6 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { MeronLogo, MeronMark } from "@/components/brand/Meron";
 import { useMyShop } from "@/hooks/useShop";
 import { cn } from "@/lib/utils";
 
@@ -117,21 +118,14 @@ export function OwnerSidebar() {
         <Link
           to="/dashboard"
           className="flex min-w-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="PartsPH Shop Owner, Today"
+          aria-label="Meron Shop Owner, Today"
         >
-          <span
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-control bg-primary text-[13px] font-bold text-primary-foreground"
-            aria-hidden
-          >
-            PH
-          </span>
-
-          {!collapsed && (
+          {collapsed ? (
+            <MeronMark decorative className="h-9 w-9" />
+          ) : (
             <span className="min-w-0">
-              <span className="block truncate text-[15px] font-title leading-tight text-foreground">
-                PartsPH
-              </span>
-              <span className="block truncate text-[12px] leading-tight text-muted-foreground">
+              <MeronLogo decorative className="h-6 w-auto" />
+              <span className="mt-1 block truncate text-[12px] leading-tight text-muted-foreground">
                 Shop Owner
               </span>
             </span>

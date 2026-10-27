@@ -256,6 +256,7 @@ export function DesktopToday({
                   </h2>
 
                   <EmptyState
+                    illustration
                     title="No parts listed yet"
                     description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
                     action={

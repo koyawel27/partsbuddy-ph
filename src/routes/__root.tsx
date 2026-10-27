@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
+import { MeronLogo } from "@/components/brand/Meron";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -115,7 +116,7 @@ function StatePageShell({ children }: { children: ReactNode }) {
             to="/"
             className="rounded-tag font-title text-[15px] tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            PartsPH
+            <MeronLogo className="h-7 w-auto" title="Meron" />
           </Link>
         </header>
 
@@ -151,14 +152,14 @@ export const Route = createRootRouteWithContext<{
       },
       {
         name: "apple-mobile-web-app-title",
-        content: "PartsPH",
+        content: "Meron",
       },
       {
         name: "mobile-web-app-capable",
         content: "yes",
       },
       {
-        title: "PartsPH — Motorcycle Parts, Philippines",
+        title: "Meron — Motorcycle Parts, Philippines",
       },
       {
         name: "description",
@@ -166,7 +167,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         property: "og:title",
-        content: "PartsPH",
+        content: "Meron",
       },
       {
         property: "og:description",
@@ -193,7 +194,8 @@ export const Route = createRootRouteWithContext<{
       },
       {
         rel: "apple-touch-icon",
-        href: "/icon-512.png",
+        href: "/apple-touch-icon.png",
+        sizes: "180x180",
       },
       {
         rel: "preconnect",
@@ -211,6 +213,23 @@ export const Route = createRootRouteWithContext<{
       },
       {
         rel: "icon",
+        href: "/favicon.svg",
+        type: "image/svg+xml",
+      },
+      {
+        rel: "icon",
+        href: "/favicon-32.png",
+        type: "image/png",
+        sizes: "32x32",
+      },
+      {
+        rel: "icon",
+        href: "/favicon-16.png",
+        type: "image/png",
+        sizes: "16x16",
+      },
+      {
+        rel: "shortcut icon",
         href: "/favicon.ico",
         type: "image/x-icon",
       },

@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { ArrowRight, Bike, MapPin, Search, Store, Wrench } from "lucide-react";
+import { ArrowRight, Bike, MapPin, Search, Store } from "lucide-react";
 
+import { MeronLoader, MeronLogo, MeronMark, ModulesWatermark } from "@/components/brand/Meron";
 import { Button } from "@/components/ui/button";
 import { useProfile, useSession } from "@/hooks/useAuth";
 
@@ -9,16 +10,16 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "PartsPH — Motorcycle parts, Philippines",
+        title: "Meron — Motorcycle parts, Philippines",
       },
       {
         name: "description",
         content:
-          "PartsPH connects Philippine motorcycle owners with shops nearby. Shop owners manage inventory; riders find parts fast.",
+          "Meron connects Philippine motorcycle owners with shops nearby. Shop owners manage inventory; riders find parts fast.",
       },
       {
         property: "og:title",
-        content: "PartsPH",
+        content: "Meron",
       },
       {
         property: "og:description",
@@ -97,27 +98,17 @@ function Landing() {
 
 function MobileLanding({ sessionLoading }: { sessionLoading: boolean }) {
   return (
-    <div className="app-container relative flex flex-col overflow-hidden lg:hidden">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-20 top-10 h-52 w-52 rounded-full bg-primary-soft/70"
-      />
+    <div className="app-container relative isolate flex flex-col overflow-hidden lg:hidden">
+      <ModulesWatermark onLight className="-right-24 -top-20 h-64 w-64" />
 
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -left-24 top-[300px] h-56 w-56 rounded-full bg-primary-soft/45"
-      />
+      <section className="relative isolate flex flex-1 flex-col items-center px-5 pb-6 pt-12 text-center">
+        <MeronLogo layout="stacked" decorative className="h-36 w-auto" />
 
-      <section className="relative flex flex-1 flex-col items-center px-5 pb-6 pt-12 text-center">
-        <div className="grid h-18 w-18 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-md">
-          <Wrench className="h-9 w-9" />
-        </div>
+        <h1 className="sr-only">Meron</h1>
 
         <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.17em] text-primary">
           Motorcycle parts marketplace
         </p>
-
-        <h1 className="mt-1.5 text-3xl font-bold tracking-tight">PartsPH</h1>
 
         <p className="mt-1.5 max-w-[310px] text-sm leading-relaxed text-muted-foreground">
           Motorcycle parts, made simple across the Philippines.
@@ -196,12 +187,8 @@ function DesktopLanding() {
     <div className="hidden min-h-[100dvh] flex-col bg-background lg:flex">
       <header className="border-b border-border bg-card/80 backdrop-blur">
         <div className="mx-auto flex h-18 w-full max-w-[1240px] items-center justify-between px-8 xl:px-10">
-          <Link to="/" className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Wrench className="h-5 w-5" />
-            </span>
-
-            <span className="text-xl font-extrabold tracking-tight">PartsPH</span>
+          <Link to="/" aria-label="Meron home" className="flex items-center">
+            <MeronLogo decorative className="h-9 w-auto" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -231,16 +218,8 @@ function DesktopLanding() {
         </div>
       </header>
 
-      <main className="relative flex flex-1 overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-32 -top-32 h-[420px] w-[420px] rounded-full bg-primary-soft/70"
-        />
-
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-48 -left-40 h-[480px] w-[480px] rounded-full bg-primary-soft/45"
-        />
+      <main className="relative isolate flex flex-1 overflow-hidden">
+        <ModulesWatermark onLight className="-right-40 -top-32 h-[36rem] w-[36rem]" />
 
         <div className="relative mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-[minmax(0,1.05fr)_minmax(460px,0.95fr)] items-center gap-16 px-8 py-16 xl:px-10">
           <section className="max-w-[650px]">
@@ -253,7 +232,7 @@ function DesktopLanding() {
             </h1>
 
             <p className="mt-6 max-w-[570px] text-lg leading-relaxed text-muted-foreground">
-              PartsPH connects Riders with nearby motorcycle parts shops while giving Shop Owners a
+              Meron connects Riders with nearby motorcycle parts shops while giving Shop Owners a
               simple way to list, manage, and showcase inventory.
             </p>
 
@@ -296,7 +275,7 @@ function DesktopLanding() {
               <div className="border-b border-border pb-4">
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                    PartsPH
+                    Meron
                   </p>
 
                   <h2 className="mt-1 text-xl font-extrabold tracking-tight">
@@ -319,7 +298,9 @@ function DesktopLanding() {
                 description="Manage listings, monitor stock, and see how Riders engage with your shop."
               />
 
-              <div className="mt-4 rounded-2xl bg-primary px-5 py-4 text-primary-foreground">
+              <div className="relative isolate mt-4 overflow-hidden rounded-2xl bg-primary px-5 py-4 text-primary-foreground">
+                <ModulesWatermark accent className="-bottom-8 -right-6 h-28 w-28" />
+
                 <p className="text-sm font-bold">Local marketplace, simpler search.</p>
 
                 <p className="mt-1 text-[13px] leading-relaxed text-primary-foreground/75">
@@ -333,7 +314,10 @@ function DesktopLanding() {
 
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-8 py-5 text-xs text-muted-foreground xl:px-10">
-          <span>PartsPH</span>
+          <span className="inline-flex items-center gap-2 font-semibold text-foreground">
+            <MeronMark decorative className="h-4 w-4" />
+            Meron
+          </span>
 
           <span>Motorcycle parts, made simple across the Philippines.</span>
         </div>
@@ -402,11 +386,9 @@ function AuthTransition() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-6 text-center">
       <div>
-        <div className="mx-auto grid h-16 w-16 animate-pulse place-items-center rounded-3xl bg-primary text-primary-foreground shadow-md">
-          <Wrench className="h-8 w-8" />
-        </div>
+        <MeronLoader className="mx-auto h-16 w-16" />
 
-        <p className="mt-6 text-lg font-semibold tracking-tight">PartsPH</p>
+        <p className="mt-6 text-lg font-semibold tracking-tight">Meron</p>
 
         <p className="mt-2 text-sm text-foreground">Signing you in...</p>
 

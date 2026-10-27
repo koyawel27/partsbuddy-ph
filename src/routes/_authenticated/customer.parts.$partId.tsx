@@ -26,19 +26,19 @@ export const Route = createFileRoute("/_authenticated/customer/parts/$partId")({
   head: () => ({
     meta: [
       {
-        title: "Part Detail — PartsPH",
+        title: "Part Detail — Meron",
       },
       {
         name: "description",
-        content: "View part details on PartsPH.",
+        content: "View part details on Meron.",
       },
       {
         property: "og:title",
-        content: "Part Detail — PartsPH",
+        content: "Part Detail — Meron",
       },
       {
         property: "og:description",
-        content: "View part details on PartsPH.",
+        content: "View part details on Meron.",
       },
       {
         name: "robots",

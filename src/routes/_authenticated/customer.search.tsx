@@ -45,9 +45,9 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/_authenticated/customer/search")({
   head: () => ({
     meta: [
-      { title: "Search Parts — PartsPH" },
+      { title: "Search Parts — Meron" },
       { name: "description", content: "Search motorcycle parts by name, model, or category." },
-      { property: "og:title", content: "Search Parts — PartsPH" },
+      { property: "og:title", content: "Search Parts — Meron" },
       {
         property: "og:description",
         content: "Search motorcycle parts by name, model, or category.",

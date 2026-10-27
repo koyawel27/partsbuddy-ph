@@ -58,15 +58,15 @@ export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
   head: ({ params }) => ({
     meta: [
       {
-        title: "Shop — PartsPH",
+        title: "Shop — Meron",
       },
       {
         name: "description",
-        content: "Browse parts at this shop on PartsPH.",
+        content: "Browse parts at this shop on Meron.",
       },
       {
         property: "og:title",
-        content: "Shop — PartsPH",
+        content: "Shop — Meron",
       },
       {
         property: "og:description",
@@ -235,7 +235,7 @@ function ShopProfile() {
           <EmptyState
             icon={<Store />}
             title="Shop not found"
-            description="This shop may be temporarily unavailable, closed, or no longer listed on PartsPH."
+            description="This shop may be temporarily unavailable, closed, or no longer listed on Meron."
             action={
               <Button asChild className="min-h-11">
                 <Link to="/customer">Explore other shops</Link>
@@ -710,6 +710,7 @@ function InventoryEmpty({
 
   return (
     <EmptyState
+      illustration
       compact
       icon={<PackageOpen />}
       title="No parts available right now"

@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -7,11 +8,12 @@
 >
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
+
 <!-- LOVABLE:END -->
 
-# PartsPH Agent Guide
+# Meron Agent Guide
 
-PartsPH is a real Philippines-focused motorcycle-parts product under active development. It is **not a capstone, school project, throwaway prototype, or an MVP that should stop once the core flow works**.
+Meron is a real Philippines-focused motorcycle-parts product under active development. It is **not a capstone, school project, throwaway prototype, or an MVP that should stop once the core flow works**.
 
 ## Read Before Significant Work
 
@@ -26,7 +28,7 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 
 ## Product Guardrails
 
-- Working product name: **PartsPH**. Final branding is still undecided.
+- Product name: **Meron** (formerly the working name PartsPH). The brand identity is the approved Modules symbol with the Cut wordmark in petrol, aqua and coral (`docs/DESIGN_SYSTEM.md` §2a). Internal identifiers keep the old name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Do not rename them casually.
 - Product scope: motorcycle parts and nearby motorcycle-shop inventory discovery.
 - Rider is stored internally as role `customer`. Do not casually rename it.
 - Shop Owners manage shop identity, location, inventory, stock, photos, and seller-facing analytics.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { APIProvider, Map, AdvancedMarker, useMap, InfoWindow } from "@vis.gl/react-google-maps";
 import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import type { Marker } from "@googlemaps/markerclusterer";
-import { Wrench } from "lucide-react";
+import { MeronMark } from "@/components/brand/Meron";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DistanceBadge } from "./DistanceBadge";
@@ -51,7 +51,7 @@ export function MapView({
             Map preview is unavailable on localhost
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            PartsPH uses the hosted Google Maps configuration in Lovable. Use List view for local
+            Meron uses the hosted Google Maps configuration in Lovable. Use List view for local
             testing, then verify the live map in the hosted preview.
           </p>
         </div>
@@ -222,11 +222,11 @@ function PinMarker({
       <div
         className={
           highlighted
-            ? "grid h-9 w-9 -translate-y-1 scale-110 place-items-center rounded-full border-2 border-white bg-primary-hover text-primary-foreground shadow-raised ring-4 ring-primary/30"
+            ? "grid h-9 w-9 -translate-y-1 scale-110 place-items-center rounded-full border-2 border-white bg-brand-coral shadow-raised ring-4 ring-brand-coral/35"
             : "grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-rest motion-safe:transition-transform"
         }
       >
-        <Wrench aria-hidden className="h-4 w-4" />
+        <MeronMark decorative tone={highlighted ? "petrol" : "white"} className="h-4 w-4" />
       </div>
     </AdvancedMarker>
   );

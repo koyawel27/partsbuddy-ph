@@ -3,7 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bookmark, Home, Search, User } from "lucide-react";
 
 import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
-import { CategoryIcon } from "@/components/system/CategoryIcon";
+import { MeronLogo } from "@/components/brand/Meron";
 import { Input } from "@/components/ui/input";
 import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
@@ -118,11 +118,10 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
       <div className="rider-desktop-container flex h-(--rider-desktop-nav-height) items-center gap-6">
         <Link
           to="/customer"
+          aria-label="Meron home"
           className="flex shrink-0 items-center gap-2 rounded-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
         >
-          <CategoryIcon category="scooter" className="h-7 w-7" />
-
-          <span className="text-[19px] font-title leading-none tracking-tight">PartsPH</span>
+          <MeronLogo tone="onDark" decorative className="h-8 w-auto" />
         </Link>
 
         <form role="search" onSubmit={submitSearch} className="min-w-0 max-w-[35rem] flex-1">

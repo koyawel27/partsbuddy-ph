@@ -1,7 +1,8 @@
-# PartsPH Design System
+# Meron Design System
 
 > **Status:** Approved 2026-10-06 ("Petrol, refined").
 > **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop), Phase 4 (Shop Owner on phones and tablets) and Phase 5 (Shop Owner desktop) and the Phase 6 hardening pass (§7, §16c, §16f). The Phase 6 record and its open items are in `docs/design/IMPLEMENTATION_PLAN.md` §14.
+> **Brand pass (Meron):** the approved identity (Modules symbol, Cut wordmark, petrol, aqua and coral) is applied: logo components, icons and manifest, page titles, and the accent rules in §2a. Brand artwork sources are in `brand-exploration/final/`.
 > **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
 
@@ -42,15 +43,15 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 
 ### Brand
 
-| Token                              | Value                 | Use                                                                                                                      |
-| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `--primary`                        | `#0E5266`             | Petrol: primary action, links, focus, current state                                                                      |
-| `--primary-hover`                  | `#0A4252`             | Petrol deep: hover and pressed                                                                                           |
-| `--primary-soft`                   | `#DFECF1`             | Soft petrol: secondary buttons, info notices, unread items                                                               |
-| `--primary-soft-hover`             | `#D2E4EB`             | Hover on soft petrol                                                                                                     |
-| `--primary-foreground`             | `#FFFFFF`             | Text on petrol                                                                                                           |
-| `--ring`                           | `#0E5266`             | Focus rings and outlines                                                                                                 |
-| `--accent` / `--accent-foreground` | `#E5EDF0` / `#102229` | **Neutral** keyboard/hover highlight in menus and selects (the shadcn convention). Not a brand accent. Copper is retired |
+| Token                              | Value                 | Use                                                                                                                        |
+| ---------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--primary`                        | `#0E5266`             | Petrol: primary action, links, focus, current state                                                                        |
+| `--primary-hover`                  | `#0A4252`             | Petrol deep: hover and pressed                                                                                             |
+| `--primary-soft`                   | `#DDF0F2`             | Soft petrol, leaning toward aqua since the Meron brand pass (was `#DFECF1`): secondary buttons, info notices, selected nav |
+| `--primary-soft-hover`             | `#D2E4EB`             | Hover on soft petrol                                                                                                       |
+| `--primary-foreground`             | `#FFFFFF`             | Text on petrol                                                                                                             |
+| `--ring`                           | `#0E5266`             | Focus rings and outlines                                                                                                   |
+| `--accent` / `--accent-foreground` | `#E5EDF0` / `#102229` | **Neutral** keyboard/hover highlight in menus and selects (the shadcn convention). Not a brand accent. Copper is retired   |
 
 ### Status
 
@@ -61,6 +62,37 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 | `--destructive` | `#B3261E` | `--destructive-soft` `#FBE9E9` | Out of stock, errors, delete |
 
 The `*-foreground` partner of each is white, for solid fills.
+
+### 2a. Brand accents (Meron)
+
+Petrol stays the foundation: primary actions, focus, selection, the header bars and the logo's anchor. Aqua and coral are the brand's two accents. They bring warmth and recognition in a few deliberate places, without turning the app into a multicolour interface.
+
+| Token                                              | Value     | Contrast                                   | Use                                                                    |
+| -------------------------------------------------- | --------- | ------------------------------------------ | ---------------------------------------------------------------------- |
+| `--brand-petrol`                                   | `#0E5266` | 8.7 on white                               | Fixed copy of petrol for the logo, so it never shifts with `--primary` |
+| `--brand-aqua` (`bg-brand-aqua`)                   | `#7CC7CF` | ink on it 8.5; 4.5 on petrol; 2.1 on white | Fills carrying ink text, "done" progress, glyphs on petrol             |
+| `--brand-aqua-soft`                                | `#E6F5F7` | ink on it 14                               | Quiet surfaces in illustrations                                        |
+| `--brand-aqua-deep`                                | `#167A87` | 5.0 on white                               | An aqua glyph on a light surface, where aqua itself would be too pale  |
+| `--brand-coral` (`bg-brand-coral`)                 | `#FF8A5B` | ink on it 7.1; 3.7 on petrol; 2.6 on white | Fills carrying ink text, never white text (2.3:1)                      |
+| `--brand-coral-soft`                               | `#FFEEE6` | ink on it 14.5                             | Quiet surfaces in illustrations                                        |
+| `--brand-coral-strong` (`text-brand-coral-strong`) | `#D9561F` | 4.0 on white                               | A coral glyph on a light surface. Used only for the saved bookmark     |
+
+**Where the accents appear (and nowhere else without a decision):**
+
+- **The logo** (`MeronLogo`, `MeronMark`, `MeronWordmark` in `src/components/brand/Meron.tsx`): headers, the Owner sidebar, auth, landing, error pages, onboarding, the public shop page, and the map pins.
+- **Brand surfaces:** the petrol auth panels, the landing page, the Rider Discover band and the Owner Today band carry a large, quiet crop of the three modules (`ModulesWatermark`). It is tone on tone by default; `accent` lets the square show a trace of aqua (coral over petrol at low strength turns muddy, so the pill stays tone on tone).
+- **Illustrations:** `EmptyState illustration` shows the three modules in colour for friendly "nothing here yet" moments only (no saved shops, first-use stock, all caught up). Errors, not-found and filtered "no match" states keep the plain glyph.
+- **Interactions:** the unread count on the notification bell is coral with ink text; the saved bookmark fills coral-strong; the highlighted map pin turns coral; "done" steps in onboarding are aqua; the "Signing you in" loader lights the modules in turn (`MeronLoader`, `motion-safe` only); confetti uses petrol, aqua and coral.
+- **Soft petrol** now leans toward aqua, so every selected state, secondary button and info notice carries a hint of the brand without any new class.
+
+**Rules:**
+
+1. **Accents are never a status.** Stock, success, warning and error keep their own tokens, words and icons (§10). Aqua and coral never colour a stock chip, a price, a quantity or a "Listed" line. Coral (hue 17°) is the accent nearest the amber and red tokens, so it never sits beside a status chip as a fill.
+2. **Never as text on white.** Aqua is 2.1:1 and coral 2.6:1 on white. For a glyph on a light ground use `brand-aqua-deep` or `brand-coral-strong`; for a fill use ink text.
+3. **Filled accents carry ink, not white:** `text-foreground` on `bg-brand-aqua` or `bg-brand-coral`.
+4. **State is still not colour alone** (§10, §16). The saved bookmark also fills; "done" steps also show a check; the bell shows a number.
+5. **Charts are unchanged.** The categorical slots in §2 are colour-vision-validated and the accents are not part of them. A single-series chart stays petrol.
+6. **One accent per moment.** A surface shows the logo's three colours together, or one accent on its own, not several accents competing.
 
 ### Charts
 
@@ -91,7 +123,7 @@ All values are WCAG 2.x ratios of the implemented tokens.
 | Ink on white / background                              | 16.37 / 14.51      | 4.5            |
 | Secondary text on white / background / tint            | 7.42 / 6.58 / 6.26 | 4.5            |
 | Tertiary text on white / background / tint             | 5.45 / 4.83 / 4.60 | 4.5            |
-| Petrol on white / background / soft petrol             | 8.69 / 7.70 / 7.20 | 4.5            |
+| Petrol on white / background / soft petrol             | 8.69 / 7.70 / 7.37 | 4.5            |
 | White on petrol                                        | 8.69               | 4.5            |
 | Success / warning / destructive on white               | 5.56 / 5.70 / 6.54 | 4.5            |
 | Success / warning / destructive on their soft fills    | 4.86 / 5.06 / 5.58 | 4.5            |
@@ -224,7 +256,7 @@ Use them as `duration-(--duration-quick) ease-standard`.
 - **The icon set is `lucide-react`.** A global `.lucide { stroke-width: 1.75 }` sets the weight.
   - To change one icon's weight, use a `stroke-[…]` class, which wins.
   - Don't use the `strokeWidth` prop: it renders as an SVG presentation attribute, and the global rule overrides it.
-- **Icons are plain glyphs.** Never place an icon inside a tinted square or chip.
+- **Icons are plain glyphs.** Never place an icon inside a tinted square or chip. The one exception is the brand illustration (`EmptyState illustration`), which is artwork, not an icon.
 - **Sizes:**
   - 16px inside buttons (automatic);
   - 18–20px in rows and navigation;
@@ -465,7 +497,7 @@ Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16
 
 ## 16c. Rider ground, petrol and notifications
 
-A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel over-styled. The Rider app is **white + petrol + neutral gray + restrained status colours**.
+A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel over-styled. The Rider app is **white + petrol + neutral gray + restrained status colours**, with the Meron brand accents (§2a) in the logo, illustrations and a few small interactions only.
 
 **Rider ground: white.** The Rider layout adds `rider-ground` to `<html>` (removed on leaving the Rider app), which re-values a few tokens in `src/styles.css`. The Owner app takes the same values through `owner-ground` (§16d). Only the auth screens keep the shared pale blue-gray ground.
 
@@ -698,12 +730,11 @@ These are open until Phase 6 removes them.
   - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console.
   - Changing it to the petrol palette is a later manual step.
   - Marker colours are in code (`MapView`): shop pins and cluster markers are petrol. The Google Cloud style on the Map ID is still the old one. Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
-- **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is `#EDF2F4`.
-- **PWA / installability (audited in Phase 6, deliberately not changed).** Present: `manifest.webmanifest` (standalone, portrait, `start_url` and `scope` `/`), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, an `apple-touch-icon` and a favicon. Missing, for the dedicated branding/PWA packaging pass:
-  - **Icons.** Only `icon-512.png` exists. The manifest reuses it for the 192px and the `maskable` entries, so there is no real 192px asset and the maskable icon has no safe-zone artwork. A proper icon set (192, 512, maskable, 180 Apple touch) waits for the final branding.
-  - **Manifest colours.** `background_color` is the pale auth ground `#EDF2F4`, while the Rider and Owner apps open on white. Decide it with the branding pass.
+- **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is white (the Rider and Owner apps open on white).
+- **PWA / installability (icons done in the Meron brand pass).** Present: `manifest.webmanifest` (name Meron, standalone, portrait, `id`, `start_url` and `scope` `/`, white background, petrol theme), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, and the full icon set in `public/`: `favicon.svg`, `favicon.ico`, `favicon-16.png`, `favicon-32.png` (a larger mark for tiny sizes), `apple-touch-icon.png` (180, full-bleed), `icon-192.png` and `icon-512.png` (rounded, purpose `any`), and `icon-maskable-192.png` and `icon-maskable-512.png` (mark inside the 80% safe zone). The sources are in `brand-exploration/final/`. Still missing:
   - **No service worker**, so no offline shell, no install-time caching and no offline fallback page. `OfflineBanner` only reports connectivity. The packaging pass should choose a deliberately small worker (shell and static assets only; never cache signed image URLs or Supabase responses).
-  - **Install UX.** No `beforeinstallprompt` handling or iOS "Add to Home Screen" guidance, no `id`, `shortcuts` or screenshots in the manifest, and no `lang`/`categories`.
+  - **Install UX.** No `beforeinstallprompt` handling or iOS "Add to Home Screen" guidance, no `shortcuts` or screenshots in the manifest, and no `categories`.
+  - **Social preview.** No Open Graph image.
   - **Device check.** Real Android and iPhone install testing is still to do (standalone safe areas, status-bar colour, back behaviour).
 
 ## 21. Changing the system

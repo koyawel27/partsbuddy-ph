@@ -19,19 +19,19 @@ export const Route = createFileRoute("/_authenticated/customer/notifications")({
   head: () => ({
     meta: [
       {
-        title: "Notifications — PartsPH",
+        title: "Notifications — Meron",
       },
       {
         name: "description",
-        content: "Rider stock alerts and PartsPH updates.",
+        content: "Rider stock alerts and Meron updates.",
       },
       {
         property: "og:title",
-        content: "Notifications — PartsPH",
+        content: "Notifications — Meron",
       },
       {
         property: "og:description",
-        content: "Rider stock alerts and PartsPH updates.",
+        content: "Rider stock alerts and Meron updates.",
       },
       {
         name: "robots",
@@ -159,9 +159,10 @@ function CustomerNotifications() {
           </div>
         ) : items.length === 0 ? (
           <EmptyState
+            illustration
             icon={<BellOff />}
             title="You're all caught up"
-            description="New stock and PartsPH updates will appear here."
+            description="New stock and Meron updates will appear here."
           />
         ) : (
           <NotificationGroups items={items} audience="customer" className="space-y-7" />

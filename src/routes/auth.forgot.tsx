@@ -2,9 +2,10 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { ArrowLeft, Loader2, MailCheck, ShieldCheck, Store } from "lucide-react";
+import { ArrowLeft, Loader2, MailCheck, ShieldCheck } from "lucide-react";
 import type { z } from "zod";
 
+import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
@@ -17,19 +18,19 @@ export const Route = createFileRoute("/auth/forgot")({
   head: () => ({
     meta: [
       {
-        title: "Reset password — PartsPH",
+        title: "Reset password — Meron",
       },
       {
         name: "description",
-        content: "Reset your PartsPH password by email.",
+        content: "Reset your Meron password by email.",
       },
       {
         property: "og:title",
-        content: "Reset password — PartsPH",
+        content: "Reset password — Meron",
       },
       {
         property: "og:description",
-        content: "Reset your PartsPH password by email.",
+        content: "Reset your Meron password by email.",
       },
       {
         name: "robots",
@@ -97,7 +98,7 @@ function ForgotPage() {
                 </h1>
 
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Enter the email address connected to your PartsPH account and we'll send you a
+                  Enter the email address connected to your Meron account and we'll send you a
                   secure reset link.
                 </p>
 
@@ -157,7 +158,7 @@ function ForgotPage() {
 
                       <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                         Check your spam folder and make sure you entered the same email you use for
-                        PartsPH.
+                        Meron.
                       </p>
                     </div>
                   </div>
@@ -184,7 +185,9 @@ function ForgotPage() {
 
 function MobileHeader() {
   return (
-    <header className="bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
+    <header className="relative isolate overflow-hidden bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
+      <ModulesWatermark accent className="-right-10 -top-6 h-44 w-44" />
+
       <Link
         to="/auth"
         search={{
@@ -196,12 +199,8 @@ function MobileHeader() {
         Back
       </Link>
 
-      <div className="mt-6 flex items-center gap-2.5">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
-          <Store className="h-5 w-5" />
-        </span>
-
-        <span className="text-xl font-bold tracking-tight">PartsPH</span>
+      <div className="relative mt-6">
+        <MeronLogo tone="onDark" title="Meron" className="h-9 w-auto" />
       </div>
 
       <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight">
@@ -209,7 +208,7 @@ function MobileHeader() {
       </h1>
 
       <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/80">
-        We'll help you securely reset your PartsPH password.
+        We'll help you securely reset your Meron password.
       </p>
     </header>
   );
@@ -217,16 +216,8 @@ function MobileHeader() {
 
 function DesktopBrandPanel() {
   return (
-    <aside className="relative hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-24 -top-28 h-80 w-80 rounded-full bg-white/5"
-      />
-
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -bottom-32 -left-24 h-96 w-96 rounded-full bg-black/10"
-      />
+    <aside className="relative isolate hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
+      <ModulesWatermark accent className="-bottom-24 -right-20 h-[26rem] w-[26rem]" />
 
       <div className="relative flex h-full flex-1 flex-col px-10 py-10 xl:px-14 xl:py-12">
         <Link
@@ -241,13 +232,7 @@ function DesktopBrandPanel() {
         </Link>
 
         <div className="my-auto max-w-[500px] py-12">
-          <div className="flex items-center gap-3">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-foreground/15 text-primary-foreground">
-              <Store className="h-6 w-6" />
-            </span>
-
-            <span className="text-2xl font-extrabold tracking-tight">PartsPH</span>
-          </div>
+          <MeronLogo tone="onDark" title="Meron" className="h-12 w-auto" />
 
           <h2 className="mt-8 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] xl:text-[44px]">
             Get back to your account.
@@ -272,7 +257,7 @@ function DesktopBrandPanel() {
           </div>
         </div>
 
-        <p className="text-xs text-primary-foreground/60">PartsPH account security</p>
+        <p className="text-xs text-primary-foreground/60">Meron account security</p>
       </div>
     </aside>
   );

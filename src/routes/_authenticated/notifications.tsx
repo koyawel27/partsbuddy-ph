@@ -18,9 +18,9 @@ export const Route = createFileRoute("/_authenticated/notifications")({
   beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
-      { title: "Notifications — PartsPH" },
+      { title: "Notifications — Meron" },
       { name: "description", content: "Stock alerts, new listings, and system messages." },
-      { property: "og:title", content: "Notifications — PartsPH" },
+      { property: "og:title", content: "Notifications — Meron" },
       { property: "og:description", content: "Stock alerts, new listings, and system messages." },
       { name: "robots", content: "noindex" },
     ],
@@ -112,9 +112,10 @@ function NotificationsPage() {
           ) : items.length === 0 ? (
             <div className="px-4 lg:px-0">
               <EmptyState
+                illustration
                 icon={<BellOff />}
                 title="You're all caught up"
-                description="Low-stock alerts and PartsPH updates will appear here."
+                description="Low-stock alerts and Meron updates will appear here."
               />
             </div>
           ) : (

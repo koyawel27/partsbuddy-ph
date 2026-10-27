@@ -2,7 +2,7 @@ import { NotificationBell } from "@/components/NotificationBell";
 
 type Props = {
   className?: string;
-  /** `onPetrol` is for the petrol header bars: a plain white bell with a white count. */
+  /** `onPetrol` is for the petrol header bars: a plain white bell with a coral count. */
   tone?: "default" | "onPetrol";
 };
 
