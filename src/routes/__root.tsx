@@ -21,6 +21,8 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
 import { isRiderDetailPath } from "@/lib/rider-paths";
 import { ownerBottomBar } from "@/lib/owner-paths";
+import { registerServiceWorker } from "@/lib/service-worker";
+import { OfflineBanner } from "@/components/OfflineBanner";
 
 function NotFoundComponent() {
   const router = useRouter();
@@ -264,6 +266,10 @@ function RootComponent() {
     select: (state) => state.location.pathname,
   });
 
+  useEffect(() => {
+    return registerServiceWorker();
+  }, []);
+
   const isCustomerRoute = pathname === "/customer" || pathname.startsWith("/customer/");
 
   // Detail pages show the contact bar instead of the tab bar.
@@ -282,6 +288,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <OfflineBanner />
       <AuthProvider>
         <Outlet />
       </AuthProvider>

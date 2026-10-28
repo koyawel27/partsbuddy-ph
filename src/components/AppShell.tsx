@@ -8,7 +8,6 @@ import { useOwnerGround } from "@/hooks/useOwnerGround";
 import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
 
-import { OfflineBanner } from "./OfflineBanner";
 import { BottomNav } from "./BottomNav";
 import { OwnerSidebar } from "./OwnerSidebar";
 import { OwnerBell } from "./owner/OwnerBell";
@@ -73,8 +72,6 @@ export function AppShell({
           bottomNav ? "pb-bottom-nav lg:pb-0" : "pb-6 lg:pb-0",
         )}
       >
-        <OfflineBanner />
-
         {title && (
           <header
             className={cn(

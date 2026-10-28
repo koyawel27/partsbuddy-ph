@@ -116,8 +116,8 @@ Do not mark an item complete based only on UI appearance.
 
 - [ ] Manifest/installability audited.
 - [ ] Icon set finalized.
-- [ ] Update/cache behavior audited.
-- [ ] Offline/failure behavior intentionally designed.
+- [~] Update/cache behavior implemented with restricted static caching and deferred activation; published/device verification remains (see `docs/PWA.md`).
+- [~] Branded navigation fallback and global offline freshness warning implemented; real-device acceptance remains.
 - [ ] Push notification decision made.
 - [ ] Capacitor/native packaging decision made after web stabilization.
 

@@ -1,0 +1,95 @@
+# PWA behavior and verification
+
+Meron remains online-first. The manifest and approved Modules/Cut branding are unchanged.
+
+## Cache boundary
+
+`public/sw.js` caches only the self-contained `offline.html` (Cloudflare serves it at `/offline`) and same-origin,
+content-hashed `/assets/*-HASH.js` and `.css` requested as scripts/styles. Asset
+fetches omit credentials. Only successful, nonredirected JavaScript/CSS responses
+without private/no-store/no-cache or Vary headers are stored. Storage failure does
+not break a successful network load. The runtime cache is limited to 100 entries.
+
+No documents, Supabase/API/server-function responses, authentication/session data,
+stock/inventory, Maps data, images/uploads, or query-bearing URLs are added to Cache
+Storage. Navigations use `cache: no-store` and fall back only on network failure;
+HTTP errors pass through. The worker does not provide an offline app shell.
+An already-open app keeps its existing state/forms and shows a global warning that
+parts, stock and shop information may be outdated when the browser reports offline.
+Browser connectivity detection is not proof that Supabase or another backend is reachable.
+Existing query error handling still applies to individual backend failures.
+
+## Lifecycle and deployment
+
+Registration runs after load in production only, with `/` scope and
+`updateViaCache: none`. Failed registration does not break the app. No dependencies
+or build plugin were added. Vite copies the worker, offline page and `_headers`
+into Nitro's public assets; the generated Cloudflare configuration serves those assets.
+`_headers` requests revalidation for `/sw.js` and `/offline`.
+
+A new worker installs its fallback before becoming eligible to activate. It waits
+until all tabs/installed windows controlled by the previous worker close. A reload
+alone may not activate it. There is no skipWaiting, forced reload, or update message
+handler. Activation removes only old `meron-precache-*` / `meron-runtime-*` caches.
+Bump `CACHE_VERSION` whenever the fallback or cache policy changes. Hashed build
+assets need no version bump. Do not cache the application HTML to make it work offline.
+
+## Repeatable checks
+
+- `node --test tests/service-worker.test.mjs`
+- `node node_modules/typescript/bin/tsc --noEmit`
+- `bun run lint`
+- `bun run build`
+- Preview the generated `.output/server/wrangler.json` with Wrangler **locally**.
+  Keep Wrangler persistence outside `.output` so a running preview cannot lock the
+  next build's output directory.
+
+## Chrome / real-device release checks
+
+1. On HTTPS, use a fresh profile, visit Meron online, and verify the active worker
+   under Application > Service Workers. Inspect Cache Storage: only offline HTML
+   and qualifying static JS/CSS should be present. No document/API/auth/stock data.
+2. Open a public shop, Rider detail and Owner stock screen; disconnect. Confirm
+   the visible freshness warning. Reload/deep-link while offline: the branded
+   fallback must replace the app with no stock claims. Try again offline remains
+   safe; reconnect and retry to fetch the original URL.
+3. With a newer worker available, keep two old tabs open, including an unsaved
+   editor. Confirm the new worker waits, neither tab reloads, and edits remain.
+   Close **all** old tabs/installed windows; reopen to activate the new worker.
+4. Check Android Chrome installation/icon, standalone navigation/back, safe areas,
+   reconnect behavior and multi-window updates. Check iPhone Safari/Add to Home
+   Screen separately. Desktop browser tests are not real-device acceptance.
+5. Check published Google OAuth and Maps normally after reconnecting. No hosted
+   deployment or account mutation is part of this workstream.
+
+## Local verification — 2026-10-28
+
+- Ten Node regression tests passed: cache exclusions, network-only documents,
+  HTTP errors, fallback, update install failure, ownership cleanup, cache bounds,
+  redirects/MIME/privacy restrictions, and unavailable/full storage.
+- TypeScript and ESLint on all changed code files passed.
+- Full source lint (excluding generated preview/tool directories) failed with
+  8,025 existing findings: 8,011 formatting errors, five other errors and nine
+  warnings. Unrelated source and brand-generation files were left unchanged.
+- Production Cloudflare/Nitro build passed using a disposable configuration with
+  only output paths changed to `.output-pwa.local`. The normal output directory
+  was locked by an existing Wrangler cache; that process was left untouched.
+- Local Wrangler 4.153.0 + headless Microsoft Edge, driven by stable Playwright
+  1.63.0: automatic registration, root scope, `updateViaCache: none`, offline
+  notice, deep-link fallback/retry, reconnect, and static-only Cache Storage all
+  passed. Worker response: JavaScript, HTTP 200, `Cache-Control: no-cache`.
+- A disposable second worker version waited with two controlled tabs and preserved
+  an unsaved auth form field; closing one tab kept it waiting; closing both allowed
+  activation and old-cache cleanup while preserving an unrelated cache. The test
+  changed only the built worker, then restored it. No page errors were recorded.
+- The 390px-wide offline fallback screenshot was visually inspected. No real-phone,
+  authenticated inventory, published Maps/OAuth or hosted-deployment acceptance
+  is claimed. See the manual checks above.
+
+The Cloudflare preview revealed that static HTML is served at its extensionless
+URL: `/offline.html` redirects to `/offline`. The worker precaches the canonical
+`/offline` URL so the redirect rejection does not break installation.
+
+References: [service-worker lifecycle](https://developer.chrome.com/docs/workbox/service-worker-lifecycle),
+[updateViaCache](https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerRegistration/updateViaCache),
+[Cloudflare static-asset headers](https://developers.cloudflare.com/workers/static-assets/headers/).

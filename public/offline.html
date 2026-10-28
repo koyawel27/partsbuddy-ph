@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0E5266" />
+    <meta name="robots" content="noindex" />
+    <title>You're offline — Meron</title>
+    <!--
+      Offline fallback served by public/sw.js when a navigation cannot reach the network.
+      Self-contained by design: no external font, stylesheet, image or script, so it renders
+      on a dead connection. When editing this file, bump CACHE_VERSION in public/sw.js.
+      Styling mirrors the root state shell (src/routes/__root.tsx StatePageShell) using the
+      token values from docs/DESIGN_SYSTEM.md §2.
+    -->
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        min-height: 100%;
+      }
+
+      body {
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background: #edf2f4;
+        color: #102229;
+        display: flex;
+        flex-direction: column;
+        min-height: 100dvh;
+        padding: 0 1rem calc(1rem + env(safe-area-inset-bottom));
+      }
+
+      @media (min-width: 640px) {
+        body {
+          padding: 0 1.5rem 1.5rem;
+        }
+      }
+
+      .brand-header {
+        display: flex;
+        align-items: center;
+        height: 4rem;
+        flex-shrink: 0;
+      }
+
+      .logo {
+        display: block;
+        height: 28px;
+        width: auto;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 0;
+      }
+
+      .card {
+        width: 100%;
+        max-width: 760px;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow:
+          0 0 0 1px rgb(16 34 41 / 0.035),
+          0 1px 2px rgb(16 34 41 / 0.06),
+          0 2px 6px rgb(16 34 41 / 0.04);
+        padding: 2.5rem 1.25rem;
+      }
+
+      @media (min-width: 640px) {
+        .card {
+          padding: 3rem 2rem;
+        }
+      }
+
+      .content {
+        max-width: 28rem;
+        margin-inline: auto;
+        text-align: center;
+      }
+
+      .glyph {
+        display: block;
+        margin-inline: auto;
+        width: 32px;
+        height: 32px;
+        color: #47585f;
+      }
+
+      .label {
+        margin-top: 1rem;
+        font-size: 0.75rem;
+        line-height: 1.35;
+        font-weight: 600;
+        color: #47585f;
+      }
+
+      h1 {
+        margin-top: 0.25rem;
+        font-size: 1.5rem;
+        line-height: 1.2;
+        letter-spacing: -0.015em;
+        font-weight: 650;
+        color: #102229;
+      }
+
+      .body {
+        margin: 0.5rem auto 0;
+        max-width: 24rem;
+        font-size: 0.875rem;
+        line-height: 1.6;
+        color: #47585f;
+      }
+
+      .actions {
+        margin-top: 1.5rem;
+        display: flex;
+        justify-content: center;
+      }
+
+      .retry {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 2.875rem;
+        padding: 0 1rem;
+        border: 0;
+        border-radius: 12px;
+        background: #0e5266;
+        color: #ffffff;
+        font: inherit;
+        font-size: 0.875rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .retry:hover {
+        background: #0a4252;
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .retry:active {
+          transform: scale(0.98);
+        }
+      }
+
+      .retry:focus-visible {
+        outline: 2px solid #0e5266;
+        outline-offset: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="brand-header">
+      <!-- MeronLogo (horizontal, colour tone) from src/components/brand/Meron.tsx -->
+      <svg class="logo" viewBox="0 -20 665 121.5" focusable="false" role="img" aria-label="Meron">
+        <g transform="translate(0 -20) scale(1.15384615)">
+          <path d="M0 48H48V0A48 48 0 0 0 0 48Z" fill="#0E5266" />
+          <path
+            d="M67 0H93A11 11 0 0 1 104 11V37A11 11 0 0 1 93 48H67A11 11 0 0 1 56 37V11A11 11 0 0 1 67 0Z"
+            fill="#7CC7CF"
+          />
+          <path d="M0 56H80A24 24 0 0 1 104 80V80A24 24 0 0 1 80 104H0V56Z" fill="#FF8A5B" />
+        </g>
+        <g transform="translate(156 0)">
+          <path
+            fill="#0E5266"
+            fill-rule="evenodd"
+            d="M0 100V37A38.5 38.5 0 0 1 66.5 10.58A38.5 38.5 0 0 1 133 37V100H112V37A17.5 17.5 0 0 0 77 37V100H56V37A17.5 17.5 0 0 0 21 37V100ZM241 50A50 51.5 0 1 0 228.16 84.46L212.55 70.41A29 30.5 0 0 1 163.77 60.5H241V50ZM163.77 39.5A29 30.5 0 0 1 218.23 39.5ZM247 100V39A40.5 40.5 0 0 1 287.5 -1.5H307V19.5H287.5A19.5 19.5 0 0 0 268 39V100ZM311 50A50 51.5 0 1 1 411 50A50 51.5 0 1 1 311 50ZM332 50A29 30.5 0 1 0 390 50A29 30.5 0 1 0 332 50ZM419 100V43.5A45 45 0 0 1 509 43.5V100H488V43.5A24 24 0 0 0 440 43.5V100Z"
+          />
+        </g>
+      </svg>
+    </header>
+
+    <main>
+      <div class="card">
+        <div class="content">
+          <!-- Plain glyph for a failure state (DESIGN_SYSTEM §2a); wifi-off from lucide. -->
+          <svg
+            class="glyph"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path d="M12 20h.01" />
+            <path d="M8.5 16.429a5 5 0 0 1 7 0" />
+            <path d="M5 12.859a10 10 0 0 1 5.17-2.69" />
+            <path d="M19 12.859a10 10 0 0 0-2.007-1.523" />
+            <path d="M2 8.82a15 15 0 0 1 4.177-2.643" />
+            <path d="M22 8.82a15 15 0 0 0-11.288-3.764" />
+            <path d="m2 2 20 20" />
+          </svg>
+
+          <p class="label">No connection</p>
+          <h1>You're offline</h1>
+          <p class="body">
+            Meron needs an internet connection to show current parts, stock and shop details. Check
+            your connection, then try again.
+          </p>
+
+          <div class="actions">
+            <button type="button" class="retry" onclick="location.reload()">Try again</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

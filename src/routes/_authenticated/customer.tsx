@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef } from "react";
 
 import { CustomerBottomNav } from "@/components/customer/CustomerBottomNav";
 import { CustomerDesktopNav } from "@/components/customer/CustomerDesktopNav";
-import { OfflineBanner } from "@/components/OfflineBanner";
 import { useEnterMotion } from "@/hooks/useEnterMotion";
 import { useFavorites } from "@/hooks/useFavorites";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
@@ -59,8 +58,6 @@ function CustomerLayout() {
       )}
     >
       {isDesktop && <CustomerDesktopNav favCount={favCount} />}
-
-      <OfflineBanner />
 
       {/* Below lg the content column matches the width of the tab bar; desktop is unconstrained. */}
       <main

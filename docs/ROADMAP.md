@@ -388,6 +388,8 @@ Do not collect analytics merely because a metric is available.
 
 ### 6.1 Production PWA
 
+**Status: PARTIAL (2026-10-28).** Production registration, a branded offline fallback, restricted static caching and deferred worker updates are implemented. See `docs/PWA.md`. Published verification, install UX and real-device acceptance remain open.
+
 Audit and complete:
 
 - manifest,
