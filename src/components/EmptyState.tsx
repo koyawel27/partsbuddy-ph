@@ -1,13 +1,13 @@
 import type { ReactNode } from "react";
 import { PackageOpen } from "lucide-react";
-import { ModulesIllustration } from "@/components/brand/Meron";
+import { BoltPinIllustration } from "@/components/brand/Partrove";
 import { cn } from "@/lib/utils";
 
 /**
- * Empty states sit on a resting card (no outline). The icon is a plain petrol glyph,
+ * Empty states sit on a resting card (no outline). The icon is a plain Primary Black glyph,
  * never placed inside a tinted square.
  *
- * `illustration` swaps the glyph for the Meron modules in colour. It is for the friendly,
+ * `illustration` swaps the glyph for the Bolt Pin on its soft disc. It is for the friendly,
  * nothing-here-yet moments (first use, "all caught up", no saved shops), where a little brand
  * warmth helps. Errors, not-found and filtered "no match" states keep the plain glyph, so
  * colour never softens a problem.
@@ -35,7 +35,7 @@ export function EmptyState({
       )}
     >
       {illustration ? (
-        <ModulesIllustration size={compact ? "sm" : "md"} />
+        <BoltPinIllustration size={compact ? "sm" : "md"} />
       ) : (
         <div
           className={cn(

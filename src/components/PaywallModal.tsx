@@ -22,7 +22,7 @@ export function PaywallModal({
             <Crown className="h-6 w-6" />
           </div>
           <DialogTitle className="text-center">Upgrade to Premium</DialogTitle>
-          <DialogDescription className="text-center">{reason} Upgrade for unlimited listings and priority placement in Rider search.</DialogDescription>
+          <DialogDescription className="text-center">{reason} Upgrade for unlimited listings and priority placement in Customer search.</DialogDescription>
         </DialogHeader>
         <DialogFooter className="sm:justify-center">
           <Button variant="outline" onClick={() => onOpenChange(false)}>Not now</Button>

@@ -6,7 +6,7 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-r
 import { toast } from "sonner";
 import type { z } from "zod";
 
-import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
+import { BoltPinWatermark, PartroveLogo } from "@/components/brand/Partrove";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
@@ -18,19 +18,19 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
       {
-        title: "Set new password — Meron",
+        title: "Set new password — Partrove",
       },
       {
         name: "description",
-        content: "Set a new password for your Meron account.",
+        content: "Set a new password for your Partrove account.",
       },
       {
         property: "og:title",
-        content: "Set new password — Meron",
+        content: "Set new password — Partrove",
       },
       {
         property: "og:description",
-        content: "Set a new password for your Meron account.",
+        content: "Set a new password for your Partrove account.",
       },
       {
         name: "robots",
@@ -105,7 +105,7 @@ function ResetPage() {
             <h1 className="text-2xl font-extrabold tracking-tight">Set a new password</h1>
 
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Choose a strong new password for your Meron account.
+              Choose a strong new password for your Partrove account.
             </p>
 
             <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
@@ -178,7 +178,7 @@ function ResetPage() {
 function MobileHeader() {
   return (
     <header className="relative isolate overflow-hidden bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
-      <ModulesWatermark accent className="-right-10 -top-6 h-44 w-44" />
+      <BoltPinWatermark className="-right-10 -top-4 h-48 w-48" />
 
       <Link
         to="/auth"
@@ -192,7 +192,7 @@ function MobileHeader() {
       </Link>
 
       <div className="relative mt-6">
-        <MeronLogo tone="onDark" title="Meron" className="h-9 w-auto" />
+        <PartroveLogo tone="dark" title="Partrove" className="h-9 w-auto" />
       </div>
 
       <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight">
@@ -200,7 +200,7 @@ function MobileHeader() {
       </h1>
 
       <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/80">
-        Create a new password to continue using Meron.
+        Create a new password to continue using Partrove.
       </p>
     </header>
   );
@@ -209,7 +209,7 @@ function MobileHeader() {
 function DesktopBrandPanel() {
   return (
     <aside className="relative isolate hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
-      <ModulesWatermark accent className="-bottom-24 -right-20 h-[26rem] w-[26rem]" />
+      <BoltPinWatermark className="-bottom-20 -right-24 h-[30rem] w-[30rem]" />
 
       <div className="relative flex h-full flex-1 flex-col px-10 py-10 xl:px-14 xl:py-12">
         <Link
@@ -224,7 +224,7 @@ function DesktopBrandPanel() {
         </Link>
 
         <div className="my-auto max-w-[500px] py-12">
-          <MeronLogo tone="onDark" title="Meron" className="h-12 w-auto" />
+          <PartroveLogo tone="dark" title="Partrove" className="h-12 w-auto" />
 
           <h2 className="mt-8 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] xl:text-[44px]">
             Choose a new password.
@@ -250,7 +250,7 @@ function DesktopBrandPanel() {
           </div>
         </div>
 
-        <p className="text-xs text-primary-foreground/60">Meron account security</p>
+        <p className="text-xs text-primary-foreground/60">Partrove account security</p>
       </div>
     </aside>
   );

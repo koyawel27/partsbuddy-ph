@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowRight, MapPin, RefreshCw, Search } from "lucide-react";
 
 import { CategoryChips } from "@/components/customer/CategoryChips";
@@ -7,7 +8,7 @@ import { PartResultCard } from "@/components/customer/PartResultCard";
 import { ShopCard } from "@/components/customer/ShopCard";
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
-import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
+import { PartroveLogo } from "@/components/brand/Partrove";
 import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
 import { GroupedList, GroupedListItem } from "@/components/system/GroupedList";
 import { KeyHint } from "@/components/system/KeyHint";
@@ -24,19 +25,19 @@ export const Route = createFileRoute("/_authenticated/customer/")({
   head: () => ({
     meta: [
       {
-        title: "Find Parts — Meron",
+        title: "Find Parts — Partrove",
       },
       {
         name: "description",
-        content: "Search motorcycle parts and shops near you.",
+        content: "Search motorcycle and car parts and shops near you.",
       },
       {
         property: "og:title",
-        content: "Meron — Find Parts",
+        content: "Partrove — Find Parts",
       },
       {
         property: "og:description",
-        content: "Search motorcycle parts and shops near you.",
+        content: "Search motorcycle and car parts and shops near you.",
       },
       {
         name: "robots",
@@ -117,53 +118,48 @@ function MobileHome({
     <div className="flex flex-col pb-6">
       <header
         className={cn(
-          "pt-safe sticky top-0 z-30 bg-primary text-primary-foreground transition-shadow duration-(--duration-base)",
+          "pt-safe sticky top-0 z-30 bg-card text-foreground transition-shadow duration-(--duration-base)",
           scrolled && "shadow-topbar",
         )}
       >
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center">
-            <MeronLogo tone="onDark" title="Meron" className="h-7 w-auto" />
+            <PartroveLogo layout="compact" title="Partrove" className="h-7 w-auto" />
           </div>
 
           <div className="flex min-w-0 items-center gap-3">
-            <p className="flex min-w-0 items-center gap-1 text-meta text-primary-foreground/85">
+            <p className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
               <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
 
               <span className="truncate">{locationLabel}</span>
             </p>
 
-            <CustomerNotificationButton tone="onPetrol" />
+            <CustomerNotificationButton tone="plain" className="-mr-2" />
           </div>
         </div>
       </header>
 
-      {/* The petrol band continues the header; the content panel overlaps it, as on Shop Detail. */}
-      <div className="relative isolate overflow-hidden bg-primary px-4 pb-10 pt-2 text-primary-foreground">
-        <ModulesWatermark accent className="-right-6 -top-3 h-40 w-40" />
-
+      {/* The search band continues the white header. No watermark: on white it was cropped behind
+          the search field and the bell, and the compact logo already carries the brand. */}
+      <div className="relative isolate overflow-hidden bg-card px-4 pb-10 pt-2 text-foreground">
         <h1 className="text-title">What part are you looking for?</h1>
 
         <div className="mt-4">
           <SearchLink />
         </div>
 
-        <p className="mt-3 text-meta text-primary-foreground/80">{discoveryLabel}</p>
+        <p className="mt-3 text-meta text-muted-foreground">{discoveryLabel}</p>
       </div>
 
       <div className="relative -mt-5 rounded-t-sheet bg-background pt-1">
-        {!loc.hasLocation && loc.status !== "prompting" && (
-          <section className="mt-5 px-4">
-            <LocationPrompt onEnable={loc.request} />
-          </section>
-        )}
+        <LocationStatus loc={loc} className="mt-5 px-4" />
 
         <section className="mt-6 px-4">
           <div className="mb-2">
             <h2 className="section-title">Browse by part type</h2>
           </div>
 
-          <CategoryChips />
+          <CategoryChips wrapFromTablet />
         </section>
 
         <section className="mt-7">
@@ -191,7 +187,9 @@ function MobileHome({
             <SkeletonRow />
           ) : shops.data && shops.data.length > 0 ? (
             <>
-              <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-1">
+              {/* Phones: a scrolling row of tiles. Tablets: the compact rows in a two-column grid,
+                  so a few shops fill the width instead of sitting left-aligned in a wide row. */}
+              <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 py-1 md:hidden">
                 {shops.data.map((shop) => (
                   <ShopCard
                     key={shop.shop_id}
@@ -201,6 +199,22 @@ function MobileHome({
                     distanceKm={shop.distance_km}
                     partCount={shop.part_count}
                     isVerified={shop.shop_is_verified}
+                  />
+                ))}
+              </div>
+
+              <div className="hidden gap-3 px-4 py-1 md:grid md:grid-cols-2">
+                {shops.data.map((shop) => (
+                  <ShopCard
+                    key={shop.shop_id}
+                    variant="row"
+                    shopId={shop.shop_id}
+                    name={shop.shop_name}
+                    logoUrl={shop.shop_logo_url}
+                    distanceKm={shop.distance_km}
+                    partCount={shop.part_count}
+                    isVerified={shop.shop_is_verified}
+                    className="rounded-card bg-card p-3 shadow-rest"
                   />
                 ))}
               </div>
@@ -240,7 +254,7 @@ function MobileHome({
           {recent.isLoading ? (
             <SkeletonList />
           ) : recent.data && recent.data.length > 0 ? (
-            <div className="flex flex-col gap-3">
+            <div className="grid gap-3 md:grid-cols-2">
               {recent.data.map((part) => (
                 <PartResultCard
                   key={part.part_id}
@@ -345,16 +359,18 @@ function DesktopHome({
         </div>
       </header>
 
-      {!loc.hasLocation && loc.status !== "prompting" && (
-        <section className="mt-6">
-          <LocationPrompt onEnable={loc.request} />
-        </section>
-      )}
+      <LocationStatus loc={loc} className="mt-6" />
 
       <section className="mt-8">
         <h2 className="section-title">Browse by part type</h2>
 
-        <div className="mt-3 grid grid-cols-5 gap-3 xl:grid-cols-9">
+        {/* 1024–1279px: the wrapped chips the tablet uses; nine tiles in a 5 + 4 grid were taller
+            than the parts below them. From 1280px the nine tiles fit one row. */}
+        <div className="mt-3 xl:hidden">
+          <CategoryChips wrapFromTablet />
+        </div>
+
+        <div className="mt-3 hidden grid-cols-9 gap-3 xl:grid">
           {CATEGORIES.map((category) => (
             <Link
               key={category.value}
@@ -404,7 +420,7 @@ function DesktopHome({
           />
 
           {recent.isLoading ? (
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3" aria-hidden>
+            <div className="grid grid-cols-3 gap-4" aria-hidden>
               {Array.from({
                 length: 6,
               }).map((_, index) => (
@@ -412,7 +428,10 @@ function DesktopHome({
               ))}
             </div>
           ) : recent.data && recent.data.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-3 gap-4">
+              {/* Three columns at every desktop width: below 1280px the shops rail stacks under
+                  this list, so two columns made each card (and an empty photo frame) about 470px
+                  wide. */}
               {recent.data.map((part) => (
                 <PartResultCard
                   key={part.part_id}
@@ -498,8 +517,8 @@ function SearchLink() {
         radius: 25,
         sort: "nearest",
       }}
-      aria-label="Search motorcycle parts"
-      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+      aria-label="Search parts"
+      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
     >
       <Search aria-hidden className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
 
@@ -508,14 +527,109 @@ function SearchLink() {
   );
 }
 
-function LocationPrompt({ onEnable }: { onEnable: () => void }) {
+const LOCATION_NOTICE_DISMISSED = "partsph:location-notice-dismissed";
+
+function readDismissed() {
+  try {
+    return sessionStorage.getItem(LOCATION_NOTICE_DISMISSED) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Location on Discover, in as little space as each state allows. Browsing never depends on it:
+ * without location every listed shop still shows, only without distances.
+ *
+ * - Not set (never asked, turned off, or the device could not find a position): one compact row
+ *   with "Use my location".
+ * - Blocked by the browser: what happened and how to allow it in site settings. "Try again" does
+ *   not re-request a permission the browser will refuse; it says it is still blocked. Allowing it in
+ *   site settings takes effect without a reload (`useUserLocation` follows the permission).
+ *   "Not now" hides the notice for the rest of the session.
+ */
+function LocationStatus({
+  loc,
+  className,
+}: {
+  loc: ReturnType<typeof useUserLocation>;
+  className?: string;
+}) {
+  const [dismissed, setDismissed] = useState(readDismissed);
+
+  if (loc.hasLocation || loc.status === "prompting") {
+    return null;
+  }
+
+  if (loc.blocked) {
+    if (dismissed) return null;
+
+    return (
+      <section className={className} aria-label="Location">
+        <Notice
+          tone="info"
+          title="Location is blocked for this site"
+          description={
+            <>
+              You can still browse every listed shop, without distances. To sort by distance, allow
+              location for this site in your browser&rsquo;s settings. Partrove picks it up as soon
+              as it&rsquo;s allowed.
+              <span aria-live="polite" className="mt-1.5 block font-semibold text-foreground">
+                {loc.stillBlocked
+                  ? "Still blocked. Change it in your browser’s site settings first."
+                  : ""}
+              </span>
+            </>
+          }
+          action={
+            <div className="flex flex-wrap gap-2">
+              {/* White, not the soft secondary fill: the info notice is the same soft neutral. */}
+              <Button
+                variant="secondary"
+                onClick={loc.request}
+                className="bg-card shadow-rest hover:bg-hover"
+              >
+                Try again
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setDismissed(true);
+                  try {
+                    sessionStorage.setItem(LOCATION_NOTICE_DISMISSED, "1");
+                  } catch {
+                    // Hidden for this page view only.
+                  }
+                }}
+              >
+                Not now
+              </Button>
+            </div>
+          }
+        />
+      </section>
+    );
+  }
+
+  const failed = loc.status === "unavailable";
+
   return (
-    <Notice
-      tone="info"
-      title="Sort parts by real distance"
-      description="Your location is used for nearby sorting and is not stored."
-      action={<Button onClick={onEnable}>Enable location</Button>}
-    />
+    <section className={className} aria-label="Location">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-surface-muted px-3.5 py-2.5">
+        <MapPin aria-hidden className="h-[18px] w-[18px] shrink-0 text-foreground" />
+
+        <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">
+          {failed ? "Couldn’t find your location" : "See the distance to each shop"}
+          <span className="block text-meta text-muted-foreground">
+            {failed ? "Check that location is on, then try again." : "Your location isn’t stored."}
+          </span>
+        </p>
+
+        <Button onClick={loc.request} className="shrink-0">
+          {failed ? "Try again" : "Use my location"}
+        </Button>
+      </div>
+    </section>
   );
 }
 
@@ -585,7 +699,7 @@ function SkeletonRow() {
 
 function SkeletonList() {
   return (
-    <div className="flex flex-col gap-3" aria-hidden>
+    <div className="grid gap-3 md:grid-cols-2" aria-hidden>
       {Array.from({
         length: 4,
       }).map((_, index) => (

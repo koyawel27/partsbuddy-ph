@@ -16,13 +16,17 @@ type Props = {
   /** Decides where rows lead and which page "See all notifications" opens. */
   audience: NotificationAudience;
   className?: string;
-  /** `onPetrol` is for the petrol header bars: a plain white bell with a coral count. */
-  tone?: "default" | "onPetrol";
+  /**
+   * `onDark` is for Primary Black bands: a plain white bell with a white count. `plain` is for
+   * white header bars: a flat glyph with a neutral wash, like the nav items beside it. The
+   * default (a white circle with a resting shadow) is for bells that sit on the page itself.
+   */
+  tone?: "default" | "onDark" | "plain";
 };
 
 const EMPTY_COPY: Record<NotificationAudience, string> = {
-  customer: "New stock and Meron updates will appear here.",
-  shop_owner: "Low-stock alerts and Meron updates will appear here.",
+  customer: "New stock and Partrove updates will appear here.",
+  shop_owner: "Low-stock alerts and Partrove updates will appear here.",
 };
 
 /**
@@ -44,8 +48,11 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
   const data = notifications.data ?? [];
   const unread = data.filter((notification) => !notification.is_read).length;
   const recent = data.slice(0, 8);
-  const onPetrol = tone === "onPetrol";
+  const onDark = tone === "onDark";
   const isOwner = audience === "shop_owner";
+  // The Owner header always sits on the page or the workspace ground; a Customer bell is flat only
+  // when it sits in a white header bar.
+  const flat = isOwner || tone === "plain";
 
   const trigger = (
     <button
@@ -53,11 +60,10 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
       aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
       className={cn(
         "relative grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full transition-[background-color,transform] duration-(--duration-quick) ease-standard motion-safe:active:scale-95",
-        onPetrol
+        onDark
           ? "text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
-          : isOwner
-            ? // The Owner header sits on the page or the neutral workspace ground, so the bell is a
-              // plain glyph with a neutral wash, like the sidebar items.
+          : flat
+            ? // A plain glyph with a neutral wash, like the nav items beside it.
               "text-foreground hover:bg-foreground/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             : "bg-card text-foreground shadow-rest hover:bg-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className,
@@ -70,12 +76,13 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
           aria-hidden
           className={cn(
             "absolute grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px] font-bold leading-none ring-2",
-            isOwner && !onPetrol ? "right-0.5 top-0.5" : "-right-0.5 -top-0.5",
-            // The unread count is a brand moment: coral with ink text (7.1:1). It is a count, not a
-            // status, so it does not compete with the stock colours.
-            onPetrol
-              ? "bg-brand-coral text-foreground ring-primary"
-              : "bg-brand-coral text-foreground ring-background",
+            flat && !onDark ? "right-0.5 top-0.5" : "-right-0.5 -top-0.5",
+            // The unread count is a neutral count, never a status: Primary Black with white text
+            // (16.5:1) on light grounds, inverted on the Primary Black band. Signal Yellow is not
+            // used here (it is reserved for the logo tile, app icon and active map marker).
+            onDark
+              ? "bg-card text-foreground ring-primary"
+              : "bg-primary text-primary-foreground ring-background",
           )}
         >
           {unread > 9 ? "9+" : unread}
@@ -219,7 +226,7 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
             <Dialog.Title className="sr-only">Notifications</Dialog.Title>
 
             <Dialog.Description className="sr-only">
-              Recent Meron notifications and updates
+              Recent Partrove notifications and updates
             </Dialog.Description>
 
             {panel}

@@ -36,7 +36,17 @@ const items: Item[] = [
   },
 ];
 
-export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
+/**
+ * `wide` matches the 60rem tablet column of Discover and Search, so the bar's edges line up with
+ * the content above it.
+ */
+export function CustomerBottomNav({
+  favCount = 0,
+  wide = false,
+}: {
+  favCount?: number;
+  wide?: boolean;
+}) {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
@@ -45,8 +55,11 @@ export function CustomerBottomNav({ favCount = 0 }: { favCount?: number }) {
 
   return (
     <nav
-      className="rider-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 bg-card pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-bar lg:hidden"
-      aria-label="Rider navigation"
+      className={cn(
+        "rider-shell-width bottom-nav-safe fixed inset-x-0 bottom-0 z-40 bg-card pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-bar lg:hidden",
+        wide && "md:max-w-[60rem]",
+      )}
+      aria-label="Customer navigation"
     >
       <ul className="grid h-(--rider-bottom-nav-height) grid-cols-4">
         {items.map((item) => {

@@ -47,8 +47,8 @@ export function ListingBoostCard({
 
             <p className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">
               {featured
-                ? `Featured in Rider search until ${endDate}.`
-                : `Featured placement in Rider search for ${FEATURED_DURATION_DAYS} days.`}
+                ? `Featured in Customer search until ${endDate}.`
+                : `Featured placement in Customer search for ${FEATURED_DURATION_DAYS} days.`}
             </p>
           </div>
         </div>

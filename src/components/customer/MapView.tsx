@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { APIProvider, Map, AdvancedMarker, useMap, InfoWindow } from "@vis.gl/react-google-maps";
 import { MarkerClusterer } from "@googlemaps/markerclusterer";
 import type { Marker } from "@googlemaps/markerclusterer";
-import { MeronMark } from "@/components/brand/Meron";
+import { PartroveMark } from "@/components/brand/Partrove";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DistanceBadge } from "./DistanceBadge";
@@ -20,6 +20,12 @@ const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY a
   | string
   | undefined;
 
+/**
+ * Only used when there is nothing better to centre on: no explicit centre, no device location
+ * and no shop pins. It is the current demo region (Metro Manila), not a country restriction.
+ */
+const DEFAULT_START = { lat: 14.5995, lng: 120.9842 };
+
 export function MapView({
   pins,
   userLocation,
@@ -33,10 +39,12 @@ export function MapView({
   highlightedShopId?: string | null;
 }) {
   const [active, setActive] = useState<MapPin | null>(null);
+  // Centre on the caller's context first (an explicit centre, then the device location). Without
+  // either, the map frames the result pins wherever they are (`FitToPins`), so it works outside
+  // the Philippines; the demo-region start is only the last resort.
   const mapCenter =
-    center ??
-    userLocation ??
-    (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : { lat: 14.5995, lng: 120.9842 });
+    center ?? userLocation ?? (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : DEFAULT_START);
+  const fitPins = !center && !userLocation && pins.length > 1;
   const isEmpty = pins.length === 0;
   const isLocalPreview =
     import.meta.env.DEV &&
@@ -51,7 +59,7 @@ export function MapView({
             Map preview is unavailable on localhost
           </p>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Meron uses the hosted Google Maps configuration in Lovable. Use List view for local
+            Partrove uses the hosted Google Maps configuration in Lovable. Use List view for local
             testing, then verify the live map in the hosted preview.
           </p>
         </div>
@@ -86,7 +94,13 @@ export function MapView({
               />
             </AdvancedMarker>
           )}
-          <ClusteredPins pins={pins} onSelect={setActive} highlightedShopId={highlightedShopId} />
+          {fitPins && <FitToPins pins={pins} />}
+          <ClusteredPins
+            pins={pins}
+            onSelect={setActive}
+            highlightedShopId={highlightedShopId}
+            activeShopId={active?.shopId ?? null}
+          />
           {active && (
             <InfoWindow
               position={{ lat: active.lat, lng: active.lng }}
@@ -123,8 +137,24 @@ export function MapView({
   );
 }
 
+/** Frames every result pin once, when the map has no location or explicit centre to start from. */
+function FitToPins({ pins }: { pins: MapPin[] }) {
+  const map = useMap();
+  const fitted = useRef(false);
+
+  useEffect(() => {
+    if (!map || fitted.current || pins.length < 2) return;
+    const bounds = new google.maps.LatLngBounds();
+    for (const pin of pins) bounds.extend({ lat: pin.lat, lng: pin.lng });
+    map.fitBounds(bounds, 48);
+    fitted.current = true;
+  }, [map, pins]);
+
+  return null;
+}
+
 /**
- * Petrol cluster markers in place of the library's default blue/red ones. The number is how many
+ * Primary Black cluster markers in place of the library's default blue/red ones. The number is how many
  * shop pins the cluster holds, never a stock count (E2).
  */
 const clusterRenderer = {
@@ -151,10 +181,12 @@ function ClusteredPins({
   pins,
   onSelect,
   highlightedShopId,
+  activeShopId,
 }: {
   pins: MapPin[];
   onSelect: (p: MapPin) => void;
   highlightedShopId?: string | null;
+  activeShopId?: string | null;
 }) {
   const map = useMap();
   const clustererRef = useRef<MarkerClusterer | null>(null);
@@ -183,7 +215,7 @@ function ClusteredPins({
         <PinMarker
           key={p.shopId}
           pin={p}
-          highlighted={p.shopId === highlightedShopId}
+          highlighted={p.shopId === highlightedShopId || p.shopId === activeShopId}
           onSelect={onSelect}
           onReady={(m) => {
             markers.current[p.shopId] = m;
@@ -219,14 +251,22 @@ function PinMarker({
         }
       }}
     >
+      {/* The approved Partrove markers: a 32px Primary Black disc with a 2px white border and a
+          white Bolt Pin; selected, a 36px Signal Yellow disc with a 2.5px Primary Black outline
+          and a black Bolt Pin (the outline lifts yellow from 1.5:1 to 13.7:1 against the map). */}
       <div
         className={
           highlighted
-            ? "grid h-9 w-9 -translate-y-1 scale-110 place-items-center rounded-full border-2 border-white bg-brand-coral shadow-raised ring-4 ring-brand-coral/35"
-            : "grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-rest motion-safe:transition-transform"
+            ? "grid h-9 w-9 -translate-y-1 place-items-center rounded-full border-[2.5px] border-brand-black bg-brand-yellow shadow-raised"
+            : "grid h-8 w-8 -translate-y-1 place-items-center rounded-full border-2 border-white bg-brand-black shadow-rest motion-safe:transition-transform"
         }
       >
-        <MeronMark decorative tone={highlighted ? "petrol" : "white"} className="h-4 w-4" />
+        <PartroveMark
+          small
+          decorative
+          tone={highlighted ? "black" : "white"}
+          className={highlighted ? "h-[18px] w-[18px]" : "h-4 w-4"}
+        />
       </div>
     </AdvancedMarker>
   );

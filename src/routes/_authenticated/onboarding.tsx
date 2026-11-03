@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { MeronLogo } from "@/components/brand/Meron";
+import { PartroveLogo } from "@/components/brand/Partrove";
 import { FormField } from "@/components/FormField";
 import { FormSection } from "@/components/FormSection";
 import { Notice } from "@/components/Notice";
@@ -43,19 +43,19 @@ export const Route = createFileRoute("/_authenticated/onboarding")({
   head: () => ({
     meta: [
       {
-        title: "Set up your shop — Meron",
+        title: "Set up your shop — Partrove",
       },
       {
         name: "description",
-        content: "Set up your Meron shop profile in three quick steps.",
+        content: "Set up your Partrove shop profile in three quick steps.",
       },
       {
         property: "og:title",
-        content: "Set up your shop — Meron",
+        content: "Set up your shop — Partrove",
       },
       {
         property: "og:description",
-        content: "Set up your Meron shop profile in three quick steps.",
+        content: "Set up your Partrove shop profile in three quick steps.",
       },
       {
         name: "robots",
@@ -196,7 +196,7 @@ function Onboarding() {
               </h1>
 
               <p className="mt-2 max-w-[480px] text-[14px] leading-relaxed text-muted-foreground">
-                Riders can find your shop once your inventory is live.
+                Customers can find your shop once your inventory is live.
               </p>
             </div>
 
@@ -205,7 +205,7 @@ function Onboarding() {
                 <Notice
                   tone="success"
                   title="Shop location confirmed"
-                  description="Riders will see your shop on the map with accurate distance."
+                  description="Customers will see your shop on the map with accurate distance."
                 />
               ) : (
                 <Notice
@@ -218,7 +218,7 @@ function Onboarding() {
               <Notice
                 tone="info"
                 title="Add your first part to go live"
-                description="Shops only appear in Rider discovery once they have at least one available part with a quantity greater than zero."
+                description="Shops only appear in Customer discovery once they have at least one available part with a quantity greater than zero."
               />
             </div>
 
@@ -261,7 +261,7 @@ function Onboarding() {
         {/* Desktop setup rail */}
         <aside className="hidden lg:sticky lg:top-10 lg:block">
           <div>
-            <MeronLogo decorative className="h-9 w-auto" />
+            <PartroveLogo decorative className="h-9 w-auto" />
 
             <p className="mt-1.5 text-label text-muted-foreground">Shop setup</p>
           </div>
@@ -271,7 +271,7 @@ function Onboarding() {
           </h1>
 
           <p className="mt-3 max-w-[250px] text-[13px] leading-relaxed text-muted-foreground">
-            Complete these three steps so Riders can discover and contact your business.
+            Complete these three steps so Customers can discover and contact your business.
           </p>
 
           <ol className="mt-8 space-y-1">
@@ -292,7 +292,7 @@ function Onboarding() {
                   <span
                     className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-extrabold ${
                       complete
-                        ? "bg-brand-aqua text-foreground"
+                        ? "bg-success-soft text-success"
                         : active
                           ? "bg-primary text-primary-foreground"
                           : "border border-border bg-background text-muted-foreground"
@@ -332,7 +332,7 @@ function Onboarding() {
         <main className="min-w-0 lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-8 lg:shadow-[var(--shadow-card)] xl:p-10">
           {/* Mobile brand */}
           <div className="flex items-center gap-2.5 lg:hidden">
-            <MeronLogo decorative className="h-7 w-auto" />
+            <PartroveLogo decorative className="h-7 w-auto" />
 
             <span className="text-[13px] font-semibold text-muted-foreground">Shop setup</span>
           </div>
@@ -356,9 +356,9 @@ function Onboarding() {
 
             <p className="mt-1.5 max-w-[680px] text-[14px] leading-relaxed text-muted-foreground">
               {step === 1
-                ? "Riders use these details to recognise and contact your shop."
+                ? "Customers use these details to recognise and contact your shop."
                 : step === 2
-                  ? "A confirmed map pin gives Riders accurate distance results."
+                  ? "A confirmed map pin gives Customers accurate distance results."
                   : "Finish with a logo and the hours you're open."}
             </p>
           </div>
@@ -369,7 +369,7 @@ function Onboarding() {
                 <FormSection
                   title="Location confirmed"
                   icon={<MapPin className="h-4 w-4" />}
-                  description="Riders will see this pin on the map."
+                  description="Customers will see this pin on the map."
                 >
                   <Notice
                     tone="success"
@@ -406,7 +406,7 @@ function Onboarding() {
                   <Notice
                     tone="info"
                     title="Why this helps"
-                    description="Riders sort results by distance. Skipping only affects map placement and distance — your parts still appear in search."
+                    description="Customers sort results by distance. Skipping only affects map placement and distance — your parts still appear in search."
                   />
 
                   <ShopLocationPicker
@@ -467,7 +467,7 @@ function Onboarding() {
             </div>
           ) : step === 1 ? (
             <form onSubmit={handleSubmit(onStep1)} className="mt-6">
-              <div className="grid gap-5 xl:grid-cols-2 xl:items-start">
+              <div className="grid gap-5">
                 <FormSection title="Shop identity" icon={<Store className="h-4 w-4" />}>
                   <FormField label="Shop name" htmlFor="name" required error={errors.name?.message}>
                     <Input id="name" className="h-12" {...register("name")} />
@@ -486,7 +486,7 @@ function Onboarding() {
                 <FormSection
                   title="Contact & address"
                   icon={<Phone className="h-4 w-4" />}
-                  description="Riders use these to find and reach you."
+                  description="Customers use these to find and reach you."
                 >
                   <FormField
                     label="Address"
@@ -508,7 +508,7 @@ function Onboarding() {
                     htmlFor="phone"
                     required
                     error={errors.phone?.message}
-                    hint="Philippine mobile format: 09XXXXXXXXX or +639XXXXXXXXX."
+                    hint="With country code, e.g. +63 917 123 4567, or 09XXXXXXXXX."
                   >
                     <Input id="phone" inputMode="tel" className="h-12" {...register("phone")} />
                   </FormField>
@@ -517,7 +517,7 @@ function Onboarding() {
                     label="Viber number"
                     htmlFor="viber"
                     error={errors.viber_number?.message}
-                    hint="Optional. Riders can message you on Viber."
+                    hint="Optional. Customers can message you on Viber."
                   >
                     <Input
                       id="viber"
@@ -537,11 +537,11 @@ function Onboarding() {
             </form>
           ) : (
             <div className="mt-6">
-              <div className="grid gap-5 xl:grid-cols-[minmax(250px,0.72fr)_minmax(0,1.28fr)] xl:items-start">
+              <div className="grid gap-5">
                 <FormSection
                   title="Shop logo"
                   icon={<ImageIcon className="h-4 w-4" />}
-                  description="Optional, but it helps Riders recognise your shop."
+                  description="Optional, but it helps Customers recognise your shop."
                 >
                   <PhotoUploader photos={logo} onChange={setLogo} max={1} variant="logo" />
                 </FormSection>

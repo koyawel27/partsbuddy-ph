@@ -54,6 +54,7 @@ import {
 } from "@/lib/validation";
 import { useMyShop, useUpsertShop } from "@/hooks/useShop";
 import { useSession } from "@/hooks/useAuth";
+import { useUnsavedChangesGuard } from "@/components/UnsavedChangesGuard";
 import { useIsDesktop } from "@/hooks/useMediaQuery";
 import { cleanupUserFiles, getSignedUrl, uploadUserFile } from "@/lib/storage";
 import { requireShopOwner } from "@/lib/route-guards";
@@ -64,7 +65,7 @@ export const Route = createFileRoute("/_authenticated/shop")({
   head: () => ({
     meta: [
       {
-        title: "Shop profile — Meron",
+        title: "Shop profile — Partrove",
       },
       {
         name: "description",
@@ -72,7 +73,7 @@ export const Route = createFileRoute("/_authenticated/shop")({
       },
       {
         property: "og:title",
-        content: "Shop profile — Meron",
+        content: "Shop profile — Partrove",
       },
       {
         property: "og:description",
@@ -221,6 +222,9 @@ function ShopEditor() {
     (!!shop && (coords?.lng ?? null) !== shop.longitude) ||
     !!logo[0]?.file;
 
+  // Ask before leaving with unsaved edits; a save in flight is not "unsaved".
+  const { dialog: unsavedDialog } = useUnsavedChangesGuard(unsaved && !upsert.isPending);
+
   async function onSubmit(values: ShopStep1Values) {
     if (!user) {
       return;
@@ -297,7 +301,7 @@ function ShopEditor() {
       panel
       title="Shop status"
       icon={<Store className="h-4 w-4" />}
-      description="Turn this off to temporarily hide your shop from Riders. It does not change your operating hours."
+      description="Turn this off to temporarily hide your shop from Customers. It does not change your operating hours."
     >
       <div className="flex items-center justify-between gap-3 rounded-card bg-surface-muted p-4">
         <div className="min-w-0">
@@ -307,8 +311,8 @@ function ShopEditor() {
 
           <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
             {isActive
-              ? "Your shop can appear in Rider search when a part is available."
-              : "Your shop is hidden from Rider search."}
+              ? "Your shop can appear in Customer search when a part is available."
+              : "Your shop is hidden from Customer search."}
           </p>
         </div>
 
@@ -354,13 +358,13 @@ function ShopEditor() {
         <Notice
           tone="success"
           title="Shop location confirmed"
-          description={confirmedAddress || "Riders can see your shop on the map."}
+          description={confirmedAddress || "Customers can see your shop on the map."}
         />
       ) : (
         <Notice
           tone="warning"
           title="Shop location not confirmed"
-          description="Confirm your location so Riders can see your shop on the map and get accurate distance results."
+          description="Confirm your location so Customers can see your shop on the map and get accurate distance results."
         />
       )}
 
@@ -444,8 +448,8 @@ function ShopEditor() {
                   <AlertDialogTitle>Remove shop location?</AlertDialogTitle>
 
                   <AlertDialogDescription>
-                    Riders will no longer see your shop on the map or get distance results until you
-                    confirm a location again.
+                    Customers will no longer see your shop on the map or get distance results until
+                    you confirm a location again.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
 
@@ -477,7 +481,7 @@ function ShopEditor() {
       panel
       title="Contact details"
       icon={<Phone className="h-4 w-4" />}
-      description="How Riders can contact your shop."
+      description="How Customers can contact your shop."
     >
       <FormField
         label="Address"
@@ -501,7 +505,7 @@ function ShopEditor() {
           htmlFor="phone"
           required
           error={errors.phone?.message}
-          hint="09XX or +639XX."
+          hint="With country code, e.g. +63 917 123 4567, or 09XXXXXXXXX."
         >
           <Input
             id="phone"
@@ -559,7 +563,7 @@ function ShopEditor() {
       panel
       title="Public shop link"
       icon={<ExternalLink className="h-4 w-4" />}
-      description="Share this with Riders and customers."
+      description="Share this with customers."
     >
       <p
         className="truncate rounded-control bg-surface-muted px-3.5 py-3 text-[14px] font-medium text-foreground"
@@ -684,6 +688,8 @@ function ShopEditor() {
           )}
         </form>
       )}
+
+      {unsavedDialog}
     </AppShell>
   );
 }

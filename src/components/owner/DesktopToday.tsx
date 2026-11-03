@@ -128,14 +128,14 @@ export function DesktopToday({
             ) : (
               <>
                 <StatusText tone={listed ? "ok" : "warn"} className="text-[15px]">
-                  {listed ? "Listed in Rider search" : "Not listed in Rider search"}
+                  {listed ? "Listed in Customer search" : "Not listed in Customer search"}
                 </StatusText>
 
                 <p className="mt-1 text-meta text-muted-foreground">
                   {listed
-                    ? `${availableCount} ${availableCount === 1 ? "part is" : "parts are"} in stock and available. Riders see them in search while your shop is switched on.`
+                    ? `${availableCount} ${availableCount === 1 ? "part is" : "parts are"} in stock and available. Customers see them in search while your shop is switched on.`
                     : !shop.is_active
-                      ? "Your shop is switched off in Shop profile, so Riders can't see it or its parts."
+                      ? "Your shop is switched off in Shop profile, so Customers can't see it or its parts."
                       : parts.length === 0
                         ? "Add your first part to get listed."
                         : "No part is available with a quantity above zero."}
@@ -151,7 +151,7 @@ export function DesktopToday({
               <Notice
                 tone="warning"
                 title="Your shop is switched off"
-                description="Riders can't see your shop or its parts until you turn it back on."
+                description="Customers can't see your shop or its parts until you turn it back on."
                 action={
                   <Button asChild size="sm">
                     <Link to="/shop">Open Shop profile</Link>
@@ -164,7 +164,7 @@ export function DesktopToday({
               <Notice
                 tone="warning"
                 title="Shop location not confirmed"
-                description="Add a map location so Riders can see accurate distance and map results."
+                description="Add a map location so Customers can see accurate distance and map results."
                 action={
                   <Button asChild size="sm" variant="secondary">
                     <Link to="/shop" hash="location">
@@ -179,7 +179,7 @@ export function DesktopToday({
             {notDiscoverable && (
               <Notice
                 tone="warning"
-                title="Your shop isn't listed in Rider search yet"
+                title="Your shop isn't listed in Customer search yet"
                 description="Add at least one available part with a quantity greater than zero."
                 action={
                   <Button asChild size="sm">
@@ -197,7 +197,7 @@ export function DesktopToday({
                     ? `You've reached the ${FREE_PART_LIMIT}-part free limit`
                     : `${FREE_PART_LIMIT - counts.total} listing slots left on Free`
                 }
-                description="Premium removes the listing cap and gives your parts priority in Rider search."
+                description="Premium removes the listing cap and gives your parts priority in Customer search."
                 action={
                   <Button asChild size="sm" variant="secondary">
                     <Link to="/pricing">See Premium</Link>
@@ -258,7 +258,7 @@ export function DesktopToday({
                   <EmptyState
                     illustration
                     title="No parts listed yet"
-                    description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
+                    description="Add your first part to start your inventory. Your shop is listed in Customer search once a part is available with a quantity above zero."
                     action={
                       <Button asChild>
                         <Link to="/parts/new">

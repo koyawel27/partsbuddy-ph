@@ -20,14 +20,14 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
-      { title: "Today — Meron" },
+      { title: "Today — Partrove" },
       {
         name: "description",
         content: "See what needs attention in your shop and keep stock current.",
       },
       {
         property: "og:title",
-        content: "Today — Meron",
+        content: "Today — Partrove",
       },
       {
         property: "og:description",

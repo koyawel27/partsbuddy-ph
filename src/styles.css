@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Meron design system: "Petrol, refined", with the Meron brand accents (aqua and coral).
- * Source of truth: docs/DESIGN_SYSTEM.md. Visual reference: docs/design/final-direction.html.
+ * Partrove design system: the "Zinc Signal" colour system (Primary Black and Signal Yellow on warm
+ * neutrals). Source of truth: docs/DESIGN_SYSTEM.md and the Partrove brand guide v1.0.
  */
 
 @theme inline {
@@ -40,14 +40,11 @@
   --color-primary-hover: var(--primary-hover);
   --color-primary-soft: var(--primary-soft);
   --color-primary-soft-hover: var(--primary-soft-hover);
-  /* Brand accents (docs/DESIGN_SYSTEM.md §2a). Never status colours. */
-  --color-brand-petrol: var(--brand-petrol);
-  --color-brand-aqua: var(--brand-aqua);
-  --color-brand-aqua-soft: var(--brand-aqua-soft);
-  --color-brand-aqua-deep: var(--brand-aqua-deep);
-  --color-brand-coral: var(--brand-coral);
-  --color-brand-coral-soft: var(--brand-coral-soft);
-  --color-brand-coral-strong: var(--brand-coral-strong);
+  /* Brand colours (docs/DESIGN_SYSTEM.md §2a). Never status colours. */
+  --color-brand-black: var(--brand-black);
+  --color-brand-yellow: var(--brand-yellow);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-dark-ground: var(--brand-dark-ground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-hover: var(--secondary-hover);
@@ -87,7 +84,7 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Elevation: four levels (plus the docked side sheet), tinted with petrol ink. */
+  /* Elevation: four levels (plus the docked side sheet), tinted with ink. */
   --shadow-rest: var(--elevation-rest);
   --shadow-raised: var(--elevation-raised);
   --shadow-sheet: var(--elevation-sheet);
@@ -158,62 +155,60 @@
   --owner-shell-max-width: 56rem; /* 896px: tablets get a fluid column, then it centres */
   --owner-save-bar-height: 4.625rem; /* 74px: the editor's sticky save bar. Toasts sit above it */
 
-  /* Surfaces */
-  --background: #edf2f4;
-  --foreground: #102229;
+  /* Surfaces (Zinc Signal) */
+  --background: #f7f6f2; /* Ground: the auth screens and the shared default */
+  --foreground: #18191c; /* Ink */
   --card: #ffffff;
-  --card-foreground: #102229;
+  --card-foreground: #18191c;
   --popover: #ffffff;
-  --popover-foreground: #102229;
-  /* Tint: photo tiles, tags, steppers, neutral fills. */
-  --surface-muted: #e5edf0;
-  --muted: #e5edf0;
-  --secondary: #e5edf0;
-  --secondary-foreground: #102229;
-  --secondary-hover: #dbe5e9;
-  /* Secondary text, 6.6:1 on the background. */
-  --muted-foreground: #47585f;
-  /* Tertiary text, 4.8:1 on the background. */
-  --foreground-tertiary: #5c6c74;
-  --hover: #f5f8f9;
-  --selected: #e9f2f5;
+  --popover-foreground: #18191c;
+  /* Soft: photo tiles, tags, steppers, neutral fills. */
+  --surface-muted: #f0efea;
+  --muted: #f0efea;
+  --secondary: #f0efea;
+  --secondary-foreground: #18191c;
+  --secondary-hover: #e7e5df;
+  /* Muted text: 6.4:1 on white, 5.9:1 on the ground, 5.6:1 on soft. */
+  --muted-foreground: #5b5f66;
+  /* Tertiary text: 5.4:1 on white, 4.7:1 on soft. */
+  --foreground-tertiary: #666a71;
+  --hover: #f7f6f2;
+  --selected: #f0efea;
 
   /* Lines are structural only: see "Lines and borders" in docs/DESIGN_SYSTEM.md. */
-  --border: #e3e9ec; /* hairline rows and separators */
-  --rule: #d3dce0; /* pinned table-header rule */
-  --input: #768893; /* input boundary: 3.7:1 on white, 3.3:1 on the background */
-  --input-border: #768893;
+  --border: #e5e3dd; /* hairline rows and separators */
+  --rule: #d6d4cd; /* pinned table-header rule */
+  --input: #808287; /* input boundary: 3.8:1 on white, 3.3:1 on soft */
+  --input-border: #808287;
 
-  /* Brand: petrol */
-  --primary: #0e5266;
-  --primary-hover: #0a4252;
-  /* Soft petrol leans a little toward aqua (was #dfecf1), so selected states and secondary
-     buttons carry the brand's warmth. Petrol on it 7.4:1, tertiary text 4.6:1. */
-  --primary-soft: #ddf0f2;
-  --primary-soft-hover: #cfe8ec;
+  /* Primary Black: primary actions, focus, selected chips, active navigation. White on it 16.5:1. */
+  --primary: #1e1f22;
+  --primary-hover: #34363b;
+  /* Soft neutral: secondary buttons, info notices, selected nav. Black on it 14.3:1. */
+  --primary-soft: #f0efea;
+  --primary-soft-hover: #e7e5df;
   --primary-foreground: #ffffff;
 
-  /* Meron brand accents. They live in the logo, the splash, illustrations, empty states and a
-     few small interactions. They are never a stock status, a price or a text colour on white:
-     aqua is 2.1:1 and coral 2.6:1 on white. Ink on coral is 7.1:1 and ink on aqua 8.5:1, so a
-     filled accent carries ink text, never white.
-       --brand-aqua / --brand-coral       fills, and glyphs on petrol (4.5:1 and 3.7:1)
-       --brand-aqua-soft / -coral-soft    tinted surfaces for illustrations (ink 14:1)
-       --brand-aqua-deep                  aqua glyphs on white or neutral (5.0:1)
-       --brand-coral-strong               coral glyphs on white (4.0:1); saved-state only */
-  --brand-petrol: #0e5266;
-  --brand-aqua: #7cc7cf;
-  --brand-aqua-soft: #e6f5f7;
-  --brand-aqua-deep: #167a87;
-  --brand-coral: #ff8a5b;
-  --brand-coral-soft: #ffeee6;
-  --brand-coral-strong: #d9561f;
+  /* Partrove brand colours, fixed so the logo never shifts with --primary.
+       --brand-black        Primary Black: the symbol and name on light grounds
+       --brand-yellow       Signal Yellow: a FILL only, in exactly three places (the logo tile,
+                            the app icon, the active map marker). Never text, never a symbol on
+                            light (1.8:1 on white), never beside a stock label.
+       --brand-soft         the soft neutral disc behind empty-state illustrations
+       --brand-dark-ground  dark brand surfaces (auth and landing panels)
+       --brand-watermark-*  the approved tone-on-tone Bolt Pin watermark tints */
+  --brand-black: #1e1f22;
+  --brand-yellow: #f4b400;
+  --brand-soft: #f0efea;
+  --brand-dark-ground: #131416;
+  --brand-watermark-dark: #2a2c30;
+  --brand-watermark-light: #eceae4;
 
-  /* Neutral highlight for menus, selects and toggles. Copper is retired. */
-  --accent: #e5edf0;
-  --accent-foreground: #102229;
+  /* Neutral highlight for menus, selects and toggles. */
+  --accent: #f0efea;
+  --accent-foreground: #18191c;
 
-  /* Status: always paired with an icon or a word, never colour alone. */
+  /* Status: app-owned and unchanged by the brand. Always paired with a word, never colour alone. */
   --success: #17774b;
   --success-soft: #e5f3ea;
   --success-foreground: #ffffff;
@@ -224,38 +219,38 @@
   --destructive-soft: #fbe9e9;
   --destructive-foreground: #ffffff;
 
-  --ring: #0e5266;
+  --ring: #1e1f22;
 
   /* Charts: categorical slots 1–3 pass colour-blind separation in any order;
      4–5 are neutrals for "Other" and comparison lines. */
   --chart-1: #3096cb;
   --chart-2: #5a43a4;
   --chart-3: #c04d6e;
-  --chart-4: #6b7c85;
-  --chart-5: #a7b4ba;
+  --chart-4: #6b6f76;
+  --chart-5: #b4b2ab;
 
   /* shadcn sidebar primitive (not mounted today; the Owner shell has its own
      sidebar). Kept on-palette so it cannot reintroduce old colours. */
-  --sidebar: #edf2f4;
-  --sidebar-foreground: #102229;
-  --sidebar-primary: #0e5266;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #18191c;
+  --sidebar-primary: #1e1f22;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d4ecef;
-  --sidebar-accent-foreground: #0e5266;
+  --sidebar-accent: #f0efea;
+  --sidebar-accent-foreground: #18191c;
   --sidebar-border: transparent;
-  --sidebar-ring: #0e5266;
+  --sidebar-ring: #1e1f22;
 
   /* Elevation values, exposed as shadow-rest/-raised/-sheet/-bar/-side/-topbar. */
   --elevation-rest:
-    0 0 0 1px rgb(16 34 41 / 0.035), 0 1px 2px rgb(16 34 41 / 0.06), 0 2px 6px rgb(16 34 41 / 0.04);
+    0 0 0 1px rgb(24 25 28 / 0.035), 0 1px 2px rgb(24 25 28 / 0.06), 0 2px 6px rgb(24 25 28 / 0.04);
   --elevation-raised:
-    0 0 0 1px rgb(16 34 41 / 0.035), 0 3px 8px rgb(16 34 41 / 0.07),
-    0 10px 24px rgb(16 34 41 / 0.08);
-  --elevation-sheet: 0 16px 40px rgb(16 34 41 / 0.12), 0 3px 10px rgb(16 34 41 / 0.06);
-  --elevation-bar: 0 -1px 0 rgb(16 34 41 / 0.035), 0 -6px 20px rgb(16 34 41 / 0.07);
-  --elevation-side: -14px 0 36px rgb(16 34 41 / 0.09), -1px 0 3px rgb(16 34 41 / 0.04);
+    0 0 0 1px rgb(24 25 28 / 0.035), 0 3px 8px rgb(24 25 28 / 0.07),
+    0 10px 24px rgb(24 25 28 / 0.08);
+  --elevation-sheet: 0 16px 40px rgb(24 25 28 / 0.12), 0 3px 10px rgb(24 25 28 / 0.06);
+  --elevation-bar: 0 -1px 0 rgb(24 25 28 / 0.035), 0 -6px 20px rgb(24 25 28 / 0.07);
+  --elevation-side: -14px 0 36px rgb(24 25 28 / 0.09), -1px 0 3px rgb(24 25 28 / 0.04);
   /* Top bars cast downward only while content scrolls underneath them. */
-  --elevation-topbar: 0 1px 0 rgb(16 34 41 / 0.035), 0 8px 18px -8px rgb(16 34 41 / 0.16);
+  --elevation-topbar: 0 1px 0 rgb(24 25 28 / 0.035), 0 8px 18px -8px rgb(24 25 28 / 0.16);
 
   /* Density: touch by default. The Owner desktop shell opts into compact. */
   --control-height: 2.875rem; /* 46px */
@@ -266,7 +261,7 @@
 
   /* Motion */
   --duration-quick: 120ms; /* Owner desktop interactions */
-  --duration-base: 200ms; /* Rider interactions */
+  --duration-base: 200ms; /* Customer interactions */
   --duration-sheet: 260ms; /* sheets and drawers */
 }
 
@@ -282,109 +277,109 @@
   }
 }
 
-/* Rider and Owner ground: white. Both apps sit on white (the shared default is a pale blue-gray,
-   which only the auth screens keep). The class is applied to <html> by the Rider layout
-   (`rider-ground`) and by the Owner shell (`owner-ground`), so portalled menus and the overscroll
-   area match, and removed when leaving the app.
+/* Customer and Owner ground: white. Both apps sit on white (the shared default is the warm
+   Ground, which only the auth screens keep). The class is applied to <html> by the Customer
+   layout (`rider-ground`, an internal name) and by the Owner shell (`owner-ground`), so portalled
+   menus and the overscroll area match, and removed when leaving the app.
    The borderless surface language is kept. White cards stay readable on a white page through
-   soft, layered, petrol-ink shadows (a little firmer than the shared ones), spacing, and neutral
-   gray tints for photo tiles and subtle controls. No outline is added to cards: hairlines remain
-   only where they are structural (inputs, list rows, true section dividers, focus and selected
-   states). Soft petrol keeps its shared value and is for selected states and buttons, not for
-   page sections. Text pairs on white are the shared ones: ink 16.4, secondary 7.4, tertiary 5.5. */
+   soft, layered, ink-tinted shadows (a little firmer than the shared ones), spacing, and the
+   warm Soft tint for photo tiles and subtle controls. No outline is added to cards: hairlines
+   remain only where they are structural (inputs, list rows, true section dividers, focus and
+   selected states). Text pairs on white: ink 17.6, muted 6.4, tertiary 5.4. */
 :root.rider-ground,
 :root.owner-ground {
   --background: #ffffff;
-  --surface-muted: #eff1f2;
-  --muted: #eff1f2;
-  --secondary: #eff1f2;
-  --secondary-hover: #e5e8ea;
-  --hover: #f6f7f8;
-  --selected: #f1f4f5;
-  --border: #e3e6e8;
+  --surface-muted: #f0efea;
+  --muted: #f0efea;
+  --secondary: #f0efea;
+  --secondary-hover: #e7e5df;
+  --hover: #f7f6f2;
+  --selected: #f0efea;
+  --border: #e5e3dd;
   --elevation-rest:
-    0 1px 2px rgb(16 34 41 / 0.08), 0 3px 10px rgb(16 34 41 / 0.07),
-    0 8px 20px -10px rgb(16 34 41 / 0.1);
+    0 1px 2px rgb(24 25 28 / 0.08), 0 3px 10px rgb(24 25 28 / 0.07),
+    0 8px 20px -10px rgb(24 25 28 / 0.1);
   --elevation-raised:
-    0 2px 4px rgb(16 34 41 / 0.08), 0 8px 18px rgb(16 34 41 / 0.1),
-    0 18px 34px -12px rgb(16 34 41 / 0.14);
-  --elevation-sheet: 0 20px 48px rgb(16 34 41 / 0.2), 0 4px 14px rgb(16 34 41 / 0.1);
+    0 2px 4px rgb(24 25 28 / 0.08), 0 8px 18px rgb(24 25 28 / 0.1),
+    0 18px 34px -12px rgb(24 25 28 / 0.14);
+  --elevation-sheet: 0 20px 48px rgb(24 25 28 / 0.2), 0 4px 14px rgb(24 25 28 / 0.1);
 }
 
-/* Owner desktop workspace (1024px and up): a very light neutral gray ground under white panels.
-   Only the Owner app at desktop width takes it. Rider keeps its white ground and the Owner
+/* Owner desktop workspace (1024px and up): the warm Ground under white panels.
+   Only the Owner app at desktop width takes it. Customer keeps its white ground and the Owner
    phone and tablet layouts stay white, so nothing below `lg` changes.
-   - Ground #F1F2F3 is neutral (no blue cast) and keeps every text token at 4.5:1 or more:
-     ink 14.6, secondary 6.6, tertiary 4.9, petrol 7.7.
+   - Ground #F7F6F2 keeps every text token at 4.5:1 or more:
+     ink 16.3, muted 5.9, tertiary 5.0, Primary Black 15.2.
    - White panels separate by a soft shadow with a barely-there ring and by spacing, not outlines.
      The white-on-white shadows above are heavier than a gray ground needs, so they are eased.
    - `--surface-muted` (a tint for photo tiles, steppers and tags) is almost the ground colour,
      so a tint control must sit on a white panel, never directly on the ground. */
 @media (min-width: 64rem) {
   :root.owner-ground {
-    --background: #f1f2f3;
+    --background: #f7f6f2;
     --elevation-rest:
-      0 0 0 1px rgb(16 34 41 / 0.04), 0 1px 2px rgb(16 34 41 / 0.05),
-      0 3px 10px -3px rgb(16 34 41 / 0.07);
+      0 0 0 1px rgb(24 25 28 / 0.04), 0 1px 2px rgb(24 25 28 / 0.05),
+      0 3px 10px -3px rgb(24 25 28 / 0.07);
     --elevation-raised:
-      0 0 0 1px rgb(16 34 41 / 0.04), 0 4px 10px -2px rgb(16 34 41 / 0.09),
-      0 14px 28px -10px rgb(16 34 41 / 0.14);
-    --elevation-topbar: 0 1px 0 rgb(16 34 41 / 0.05), 0 8px 18px -10px rgb(16 34 41 / 0.2);
+      0 0 0 1px rgb(24 25 28 / 0.04), 0 4px 10px -2px rgb(24 25 28 / 0.09),
+      0 14px 28px -10px rgb(24 25 28 / 0.14);
+    --elevation-topbar: 0 1px 0 rgb(24 25 28 / 0.05), 0 8px 18px -10px rgb(24 25 28 / 0.2);
   }
 }
 
 .dark {
-  /* Dark mode is not designed yet and no toggle is exposed in V1. These values
-     only keep the palette coherent (no copper) if the class is ever applied. */
-  --background: #0e1922;
-  --foreground: #eef3f5;
-  --card: #16242f;
-  --card-foreground: #eef3f5;
-  --popover: #16242f;
-  --popover-foreground: #eef3f5;
-  --surface-muted: #1d2f3b;
-  --muted: #1d2f3b;
-  --muted-foreground: #a2b1bd;
-  --foreground-tertiary: #8d9ca6;
-  --secondary: #1d2f3b;
-  --secondary-foreground: #eef3f5;
-  --secondary-hover: #243846;
-  --hover: #1a2a35;
-  --selected: #1f3542;
-  --border: #263a47;
-  --rule: #2e4250;
-  --input: #5d7280;
-  --input-border: #5d7280;
-  --primary: #3d92aa;
-  --primary-hover: #56a6bc;
-  --primary-soft: #17313c;
-  --primary-soft-hover: #1d3b47;
-  --primary-foreground: #08161d;
-  --accent: #1d2f3b;
-  --accent-foreground: #eef3f5;
+  /* Dark mode is not designed yet and no toggle is exposed. These values follow the brand guide's
+     dark palette (dark ground, dark surface, Signal Yellow primary with ink text) only so the
+     palette stays coherent if the class is ever applied. */
+  --background: #131416;
+  --foreground: #f2f1ed;
+  --card: #1f2124;
+  --card-foreground: #f2f1ed;
+  --popover: #1f2124;
+  --popover-foreground: #f2f1ed;
+  --surface-muted: #2a2c30;
+  --muted: #2a2c30;
+  --muted-foreground: #b4b6bb;
+  --foreground-tertiary: #9a9da3;
+  --secondary: #2a2c30;
+  --secondary-foreground: #f2f1ed;
+  --secondary-hover: #34363b;
+  --hover: #26282c;
+  --selected: #2a2c30;
+  --border: #2f3135;
+  --rule: #3a3c41;
+  --input: #7a7d83;
+  --input-border: #7a7d83;
+  --primary: #f4b400;
+  --primary-hover: #ffc425;
+  --primary-soft: #2a2c30;
+  --primary-soft-hover: #34363b;
+  --primary-foreground: #18191c;
+  --accent: #2a2c30;
+  --accent-foreground: #f2f1ed;
   --success: #52ad78;
   --success-soft: #16301f;
-  --success-foreground: #08161d;
+  --success-foreground: #131416;
   --warning: #dd9524;
   --warning-soft: #33280f;
-  --warning-foreground: #17212b;
+  --warning-foreground: #131416;
   --destructive: #d97070;
   --destructive-soft: #351d1d;
-  --destructive-foreground: #17212b;
-  --ring: #4fa8bd;
+  --destructive-foreground: #131416;
+  --ring: #f4b400;
   --chart-1: #4ba6d6;
   --chart-2: #8d7ad6;
   --chart-3: #d77a96;
-  --chart-4: #8d9ca6;
-  --chart-5: #5d7280;
-  --sidebar: #0e1922;
-  --sidebar-foreground: #eef3f5;
-  --sidebar-primary: #3d92aa;
-  --sidebar-primary-foreground: #08161d;
-  --sidebar-accent: #1d2f3b;
-  --sidebar-accent-foreground: #eef3f5;
+  --chart-4: #9a9da3;
+  --chart-5: #5d6066;
+  --sidebar: #1f2124;
+  --sidebar-foreground: #f2f1ed;
+  --sidebar-primary: #f4b400;
+  --sidebar-primary-foreground: #18191c;
+  --sidebar-accent: #2a2c30;
+  --sidebar-accent-foreground: #f2f1ed;
   --sidebar-border: transparent;
-  --sidebar-ring: #4fa8bd;
+  --sidebar-ring: #f4b400;
 }
 
 @layer base {
@@ -419,7 +414,7 @@
     overflow-wrap: break-word;
   }
 
-  /* Keyboard focus is always visible. Components may replace this with their own petrol ring. */
+  /* Keyboard focus is always visible. Components may replace this with their own ring. */
   :focus-visible {
     outline: 2px solid var(--color-ring);
     outline-offset: 2px;
@@ -457,16 +452,37 @@
   }
 }
 
-/* The Meron loader: each module dims and returns in turn. Used as
-   `motion-safe:animate-[meron-module_...]`, so reduced motion shows all three modules at rest. */
-@keyframes meron-module {
-  0%,
-  100% {
-    opacity: 1;
+/* The Partrove loader: the Bolt Pin drops into place and settles while its ground spot tightens.
+   Used as `motion-safe:animate-[partrove-drop_...]`, so reduced motion shows the pin at rest. */
+@keyframes partrove-drop {
+  0% {
+    transform: translateY(-10px);
   }
 
-  35% {
-    opacity: 0.3;
+  45% {
+    transform: translateY(0);
+  }
+
+  55% {
+    transform: translateY(0) scaleY(0.96);
+  }
+
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@keyframes partrove-spot {
+  0% {
+    transform: scaleX(0.6);
+    opacity: 0.08;
+  }
+
+  45%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0.18;
   }
 }
 

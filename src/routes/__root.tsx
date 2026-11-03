@@ -15,7 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
-import { MeronLogo } from "@/components/brand/Meron";
+import { PartroveLogo } from "@/components/brand/Partrove";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
@@ -118,7 +118,7 @@ function StatePageShell({ children }: { children: ReactNode }) {
             to="/"
             className="rounded-tag font-title text-[15px] tracking-tight text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <MeronLogo className="h-7 w-auto" title="Meron" />
+            <PartroveLogo className="h-7 w-auto" title="Partrove" />
           </Link>
         </header>
 
@@ -146,7 +146,7 @@ export const Route = createRootRouteWithContext<{
       },
       {
         name: "theme-color",
-        content: "#0E5266",
+        content: "#FFFFFF",
       },
       {
         name: "apple-mobile-web-app-capable",
@@ -154,26 +154,26 @@ export const Route = createRootRouteWithContext<{
       },
       {
         name: "apple-mobile-web-app-title",
-        content: "Meron",
+        content: "Partrove",
       },
       {
         name: "mobile-web-app-capable",
         content: "yes",
       },
       {
-        title: "Meron — Motorcycle Parts, Philippines",
+        title: "Partrove — Find the part. Find the shop.",
       },
       {
         name: "description",
-        content: "Find and manage motorcycle parts across the Philippines.",
+        content: "Find motorcycle and car parts at physical shops nearby.",
       },
       {
         property: "og:title",
-        content: "Meron",
+        content: "Partrove",
       },
       {
         property: "og:description",
-        content: "Find and manage motorcycle parts across the Philippines.",
+        content: "Find motorcycle and car parts at physical shops nearby.",
       },
       {
         property: "og:type",

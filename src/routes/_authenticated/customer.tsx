@@ -34,6 +34,10 @@ function CustomerLayout() {
   // One responsive tree: the desktop header and the phone tab bar are never mounted together.
   const isDesktop = useIsDesktop();
   const showTabBar = !isDesktop && !isRiderDetailPath(pathname);
+  // Discover and Search are the two task screens with lists to scan. From 768px (tablet) they use a
+  // wider 60rem column with two-column results; every other Customer page keeps the 48rem phone
+  // column, which suits its single-column content.
+  const wideTablet = pathname === "/customer" || pathname.startsWith("/customer/search");
 
   // Page content fades in on navigation, in place: the shell, the bars and everything inside the
   // page stay mounted. It is a fade only, because Part and Shop detail pages hold a fixed contact
@@ -59,15 +63,19 @@ function CustomerLayout() {
     >
       {isDesktop && <CustomerDesktopNav favCount={favCount} />}
 
-      {/* Below lg the content column matches the width of the tab bar; desktop is unconstrained. */}
+      {/* Below lg the content column matches the width of the tab bar (Discover and Search widen
+          to 60rem on tablets); desktop is unconstrained. */}
       <main
         ref={mainRef}
-        className="mx-auto w-full min-w-0 max-w-(--rider-shell-max-width) lg:max-w-none"
+        className={cn(
+          "mx-auto w-full min-w-0 max-w-(--rider-shell-max-width) lg:max-w-none",
+          wideTablet && "md:max-w-[60rem]",
+        )}
       >
         <Outlet />
       </main>
 
-      {!isDesktop && <CustomerBottomNav favCount={favCount} />}
+      {!isDesktop && <CustomerBottomNav favCount={favCount} wide={wideTablet} />}
     </div>
   );
 }

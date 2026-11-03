@@ -1,6 +1,8 @@
 # PWA behavior and verification
 
-Meron remains online-first. The manifest and approved Modules/Cut branding are unchanged.
+Partrove remains online-first. The Partrove rebrand (2026-10-29) changed the manifest name, icons,
+theme colour (white) and the offline page; it kept the manifest `id` (`/`), `start_url` and `scope`
+unchanged so an installed Meron PWA updates in place as the same app.
 
 ## Cache boundary
 
@@ -30,7 +32,9 @@ into Nitro's public assets; the generated Cloudflare configuration serves those 
 A new worker installs its fallback before becoming eligible to activate. It waits
 until all tabs/installed windows controlled by the previous worker close. A reload
 alone may not activate it. There is no skipWaiting, forced reload, or update message
-handler. Activation removes only old `meron-precache-*` / `meron-runtime-*` caches.
+handler. Activation removes only this app's old caches: `partrove-precache-*` / `partrove-runtime-*`
+from earlier versions and the Meron-era `meron-precache-*` / `meron-runtime-*` names it replaces.
+Unrelated caches are never touched. The current version is `partrove-1`.
 Bump `CACHE_VERSION` whenever the fallback or cache policy changes. Hashed build
 assets need no version bump. Do not cache the application HTML to make it work offline.
 
@@ -46,10 +50,10 @@ assets need no version bump. Do not cache the application HTML to make it work o
 
 ## Chrome / real-device release checks
 
-1. On HTTPS, use a fresh profile, visit Meron online, and verify the active worker
+1. On HTTPS, use a fresh profile, visit Partrove online, and verify the active worker
    under Application > Service Workers. Inspect Cache Storage: only offline HTML
    and qualifying static JS/CSS should be present. No document/API/auth/stock data.
-2. Open a public shop, Rider detail and Owner stock screen; disconnect. Confirm
+2. Open a public shop, Customer detail and Owner stock screen; disconnect. Confirm
    the visible freshness warning. Reload/deep-link while offline: the branded
    fallback must replace the app with no stock claims. Try again offline remains
    safe; reconnect and retry to fetch the original URL.
@@ -62,7 +66,25 @@ assets need no version bump. Do not cache the application HTML to make it work o
 5. Check published Google OAuth and Maps normally after reconnecting. No hosted
    deployment or account mutation is part of this workstream.
 
-## Local verification — 2026-10-28
+## Partrove rebrand verification — 2026-10-29
+
+- Eleven Node regression tests passed (`node --test tests/service-worker.test.mjs`), including a new
+  test that activation removes Meron-era caches and keeps unrelated ones (even one named `meron-unrelated`).
+- Production build passed; a local Wrangler 4.153.0 preview of `.output` with headless Microsoft Edge
+  (Playwright 1.63.0) confirmed: worker served with `Cache-Control: no-cache`; manifest name
+  Partrove, `id`/`start_url`/`scope` `/`, white theme, every icon (any, maskable, monochrome) and
+  favicon returning 200; the browser parsed the manifest with no errors and reported no
+  installability errors other than `in-incognito` (the test context is incognito); automatic
+  registration with `updateViaCache: none`; pre-seeded `meron-precache-meron-2` and
+  `meron-runtime-meron-2` caches purged on activation while an unrelated cache stayed; Cache Storage
+  held only `/offline` and hashed JS/CSS; offline freshness warning; deep-link fallback showing the
+  Partrove logo; retry offline keeping the URL; reconnect; a newer worker waiting with two tabs open
+  (unsaved form kept, no reload), still waiting after one tab closed, and activating after both
+  closed, purging the previous `partrove-precache-partrove-1`. No page errors.
+- Not covered: real-device install (Android, iOS Add to Home Screen), how quickly each operating
+  system refreshes an already-installed app's name and icon, and the published HTTPS deployment.
+
+## Local verification — 2026-10-28 (Meron)
 
 - Ten Node regression tests passed: cache exclusions, network-only documents,
   HTTP errors, fallback, update install failure, ownership cleanup, cache bounds,

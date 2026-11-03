@@ -1,15 +1,15 @@
 {
   "id": "/",
-  "name": "Meron",
-  "short_name": "Meron",
-  "description": "Find and manage motorcycle parts across the Philippines.",
+  "name": "Partrove",
+  "short_name": "Partrove",
+  "description": "Find motorcycle and car parts at physical shops nearby.",
   "lang": "en",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#FFFFFF",
-  "theme_color": "#0E5266",
+  "theme_color": "#FFFFFF",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
@@ -24,6 +24,12 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    },
+    {
+      "src": "/icon-monochrome-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "monochrome"
     }
   ]
 }

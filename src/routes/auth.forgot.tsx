@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { ArrowLeft, Loader2, MailCheck, ShieldCheck } from "lucide-react";
 import type { z } from "zod";
 
-import { MeronLogo, ModulesWatermark } from "@/components/brand/Meron";
+import { BoltPinWatermark, PartroveLogo } from "@/components/brand/Partrove";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { Button } from "@/components/ui/button";
@@ -18,19 +18,19 @@ export const Route = createFileRoute("/auth/forgot")({
   head: () => ({
     meta: [
       {
-        title: "Reset password — Meron",
+        title: "Reset password — Partrove",
       },
       {
         name: "description",
-        content: "Reset your Meron password by email.",
+        content: "Reset your Partrove password by email.",
       },
       {
         property: "og:title",
-        content: "Reset password — Meron",
+        content: "Reset password — Partrove",
       },
       {
         property: "og:description",
-        content: "Reset your Meron password by email.",
+        content: "Reset your Partrove password by email.",
       },
       {
         name: "robots",
@@ -98,7 +98,7 @@ function ForgotPage() {
                 </h1>
 
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Enter the email address connected to your Meron account and we'll send you a
+                  Enter the email address connected to your Partrove account and we'll send you a
                   secure reset link.
                 </p>
 
@@ -158,7 +158,7 @@ function ForgotPage() {
 
                       <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
                         Check your spam folder and make sure you entered the same email you use for
-                        Meron.
+                        Partrove.
                       </p>
                     </div>
                   </div>
@@ -186,7 +186,7 @@ function ForgotPage() {
 function MobileHeader() {
   return (
     <header className="relative isolate overflow-hidden bg-primary px-5 pb-10 pt-6 text-primary-foreground lg:hidden">
-      <ModulesWatermark accent className="-right-10 -top-6 h-44 w-44" />
+      <BoltPinWatermark className="-right-10 -top-4 h-48 w-48" />
 
       <Link
         to="/auth"
@@ -200,7 +200,7 @@ function MobileHeader() {
       </Link>
 
       <div className="relative mt-6">
-        <MeronLogo tone="onDark" title="Meron" className="h-9 w-auto" />
+        <PartroveLogo tone="dark" title="Partrove" className="h-9 w-auto" />
       </div>
 
       <h1 className="mt-4 text-[26px] font-bold leading-tight tracking-tight">
@@ -208,7 +208,7 @@ function MobileHeader() {
       </h1>
 
       <p className="mt-1.5 text-sm leading-relaxed text-primary-foreground/80">
-        We'll help you securely reset your Meron password.
+        We'll help you securely reset your Partrove password.
       </p>
     </header>
   );
@@ -217,7 +217,7 @@ function MobileHeader() {
 function DesktopBrandPanel() {
   return (
     <aside className="relative isolate hidden min-h-[100dvh] overflow-hidden bg-primary text-primary-foreground lg:flex lg:flex-col">
-      <ModulesWatermark accent className="-bottom-24 -right-20 h-[26rem] w-[26rem]" />
+      <BoltPinWatermark className="-bottom-20 -right-24 h-[30rem] w-[30rem]" />
 
       <div className="relative flex h-full flex-1 flex-col px-10 py-10 xl:px-14 xl:py-12">
         <Link
@@ -232,7 +232,7 @@ function DesktopBrandPanel() {
         </Link>
 
         <div className="my-auto max-w-[500px] py-12">
-          <MeronLogo tone="onDark" title="Meron" className="h-12 w-auto" />
+          <PartroveLogo tone="dark" title="Partrove" className="h-12 w-auto" />
 
           <h2 className="mt-8 text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] xl:text-[44px]">
             Get back to your account.
@@ -257,7 +257,7 @@ function DesktopBrandPanel() {
           </div>
         </div>
 
-        <p className="text-xs text-primary-foreground/60">Meron account security</p>
+        <p className="text-xs text-primary-foreground/60">Partrove account security</p>
       </div>
     </aside>
   );

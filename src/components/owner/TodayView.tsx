@@ -1,4 +1,4 @@
-import { ModulesWatermark } from "@/components/brand/Meron";
+import { BoltPinWatermark } from "@/components/brand/Partrove";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import { ChevronRight, Eye, EyeOff, MapPinOff, Plus } from "lucide-react";
@@ -82,7 +82,7 @@ export function TodayView({
   return (
     <AppShell>
       <header className="pt-safe relative isolate overflow-hidden bg-primary text-primary-foreground">
-        <ModulesWatermark accent className="-right-14 top-16 h-40 w-40" />
+        <BoltPinWatermark className="-right-12 top-10 h-44 w-44" />
 
         <div className="px-4 pb-5 pt-2 md:px-6">
           <div className="flex items-center gap-3">
@@ -108,7 +108,7 @@ export function TodayView({
               </div>
             </div>
 
-            <OwnerBell tone="onPetrol" className="-mr-2" />
+            <OwnerBell tone="onDark" className="-mr-2" />
           </div>
 
           <div className="mt-4 min-h-[2.5rem]" aria-live="polite">
@@ -124,7 +124,7 @@ export function TodayView({
                   ) : (
                     <EyeOff className="h-[18px] w-[18px]" aria-hidden />
                   )}
-                  {visibility ? "Listed in Rider search" : "Not listed in Rider search"}
+                  {visibility ? "Listed in Customer search" : "Not listed in Customer search"}
                 </p>
 
                 <p className="mt-0.5 pl-[26px] text-meta text-primary-foreground/85">
@@ -147,7 +147,7 @@ export function TodayView({
               <Notice
                 tone="warning"
                 title="Your shop is switched off"
-                description="Riders can't see your shop or its parts until you turn it back on."
+                description="Customers can't see your shop or its parts until you turn it back on."
                 action={
                   <Button asChild size="sm">
                     <Link to="/shop">Open Shop profile</Link>
@@ -160,7 +160,7 @@ export function TodayView({
               <Notice
                 tone="warning"
                 title="Shop location not confirmed"
-                description="Add a map location so Riders can see accurate distance and map results."
+                description="Add a map location so Customers can see accurate distance and map results."
                 action={
                   <Button asChild size="sm" variant="secondary">
                     <Link to="/shop" hash="location">
@@ -175,7 +175,7 @@ export function TodayView({
             {notDiscoverable && (
               <Notice
                 tone="warning"
-                title="Your shop isn't listed in Rider search yet"
+                title="Your shop isn't listed in Customer search yet"
                 description="Add at least one available part with a quantity greater than zero."
                 action={
                   <Button asChild size="sm">
@@ -193,7 +193,7 @@ export function TodayView({
                     ? `You've reached the ${FREE_PART_LIMIT}-part free limit`
                     : `${FREE_PART_LIMIT - counts.total} listing slots left on Free`
                 }
-                description="Premium removes the listing cap and gives your parts priority in Rider search."
+                description="Premium removes the listing cap and gives your parts priority in Customer search."
                 action={
                   <Button asChild size="sm" variant="secondary">
                     <Link to="/pricing">See Premium</Link>
@@ -280,7 +280,7 @@ export function TodayView({
               <EmptyState
                 illustration
                 title="No parts listed yet"
-                description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
+                description="Add your first part to start your inventory. Your shop is listed in Customer search once a part is available with a quantity above zero."
                 action={
                   <Button asChild>
                     <Link to="/parts/new">
@@ -398,7 +398,7 @@ function LastSevenDays({ shopId }: { shopId: string }) {
 
           {!hasActivity && (
             <p className="mt-3 text-meta text-muted-foreground">
-              No activity was recorded in the last 7 days. Counts appear here as Riders view your
+              No activity was recorded in the last 7 days. Counts appear here as Customers view your
               shop and parts.
             </p>
           )}

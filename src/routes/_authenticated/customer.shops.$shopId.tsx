@@ -58,15 +58,15 @@ export const Route = createFileRoute("/_authenticated/customer/shops/$shopId")({
   head: ({ params }) => ({
     meta: [
       {
-        title: "Shop — Meron",
+        title: "Shop — Partrove",
       },
       {
         name: "description",
-        content: "Browse parts at this shop on Meron.",
+        content: "Browse parts at this shop on Partrove.",
       },
       {
         property: "og:title",
-        content: "Shop — Meron",
+        content: "Shop — Partrove",
       },
       {
         property: "og:description",
@@ -235,7 +235,7 @@ function ShopProfile() {
           <EmptyState
             icon={<Store />}
             title="Shop not found"
-            description="This shop may be temporarily unavailable, closed, or no longer listed on Meron."
+            description="This shop may be temporarily unavailable, closed, or no longer listed on Partrove."
             action={
               <Button asChild className="min-h-11">
                 <Link to="/customer">Explore other shops</Link>
@@ -357,8 +357,8 @@ function ShopProfile() {
 
   return (
     <div className="pb-12">
-      {/* Petrol identity band, continuing the petrol header; the facts and the contact panel
-          overlap its lower edge, as the content panel does on phones. */}
+      {/* Primary Black identity band under the white header; the contact rail overlaps its lower
+          edge. */}
       <div className="bg-primary text-primary-foreground">
         <div className="rider-desktop-container pb-16 pt-5">
           <button
@@ -396,9 +396,71 @@ function ShopProfile() {
         </div>
       </div>
 
-      <div className="rider-desktop-container -mt-10">
-        {/* Shop facts on the left, the ways to reach the shop on the right. */}
-        <section className="grid grid-cols-[minmax(0,1fr)_22.5rem] items-start gap-10 xl:gap-14">
+      {/* Inventory first, beside a sticky rail with the ways to reach the shop: contact, location
+          and the week's hours. The rail overlaps the identity band, as the contact panel did; the
+          parts start directly under the band so they are on the first screen. */}
+      <div className="rider-desktop-container grid grid-cols-[minmax(0,1fr)_20rem] items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22.5rem] xl:gap-10">
+        <section className="min-w-0 pt-8" aria-labelledby="shop-inventory-title">
+          <div className="flex items-end justify-between gap-6">
+            <div className="min-w-0">
+              <h2 id="shop-inventory-title" className="text-title">
+                Available parts
+              </h2>
+
+              <p className="mt-1 text-meta text-muted-foreground">
+                Parts currently listed by {shop.name}.
+              </p>
+            </div>
+
+            <span className="shrink-0 text-meta font-semibold text-muted-foreground">
+              {filteredParts.length} part
+              {filteredParts.length === 1 ? "" : "s"}
+            </span>
+          </div>
+
+          <InventoryToolbar
+            inventoryQuery={inventoryQuery}
+            inventoryCategory={inventoryCategory}
+            availableCategories={availableCategories}
+            updateInventorySearch={updateInventorySearch}
+            desktop
+          />
+
+          <div className="mt-5">
+            {partsQuery.isLoading ? (
+              <InventorySkeleton columns="grid-cols-2 xl:grid-cols-3" />
+            ) : filteredParts.length === 0 ? (
+              <InventoryEmpty
+                hasActiveFilter={hasActiveFilter}
+                onClear={() => updateInventorySearch({ q: undefined, category: undefined })}
+              />
+            ) : (
+              <InventoryGrid
+                parts={filteredParts}
+                columns="grid-cols-2 xl:grid-cols-3"
+                gap="gap-4"
+              />
+            )}
+          </div>
+        </section>
+
+        <aside aria-label="Contact and opening hours" className="sticky top-24 -mt-10 space-y-4">
+          <div className="rounded-card bg-card p-5 shadow-raised">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="section-title">Contact shop</h2>
+
+                <p className="mt-1 text-meta text-muted-foreground">
+                  Reach the shop directly or get directions to visit.
+                </p>
+              </div>
+
+              <FavoriteButton shopId={shop.id} className="bg-surface-muted shadow-none" />
+            </div>
+
+            <ContactActions shop={shop} layout="grid" className="mt-4" />
+          </div>
+
           <GroupedList>
             <GroupedListItem>
               <AddressBlock shop={shop} km={km} mobile />
@@ -422,66 +484,7 @@ function ShopProfile() {
               </GroupedListItem>
             )}
           </GroupedList>
-
-          <aside className="sticky top-24 rounded-card bg-card p-5 shadow-raised">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <h2 className="section-title">Contact shop</h2>
-
-                <p className="mt-1 text-meta text-muted-foreground">
-                  Reach the shop directly or get directions to visit.
-                </p>
-              </div>
-
-              <FavoriteButton shopId={shop.id} className="bg-surface-muted shadow-none" />
-            </div>
-
-            <ContactActions shop={shop} layout="grid" className="mt-4" />
-          </aside>
-        </section>
-
-        {/* Inventory */}
-        <section className="mt-10">
-          <div className="flex items-end justify-between gap-6">
-            <div className="min-w-0">
-              <h2 className="text-title">Available parts</h2>
-
-              <p className="mt-1 text-meta text-muted-foreground">
-                Parts currently listed by {shop.name}.
-              </p>
-            </div>
-
-            <span className="shrink-0 text-meta font-semibold text-muted-foreground">
-              {filteredParts.length} part
-              {filteredParts.length === 1 ? "" : "s"}
-            </span>
-          </div>
-
-          <InventoryToolbar
-            inventoryQuery={inventoryQuery}
-            inventoryCategory={inventoryCategory}
-            availableCategories={availableCategories}
-            updateInventorySearch={updateInventorySearch}
-            desktop
-          />
-
-          <div className="mt-5">
-            {partsQuery.isLoading ? (
-              <InventorySkeleton columns="grid-cols-3 xl:grid-cols-4" />
-            ) : filteredParts.length === 0 ? (
-              <InventoryEmpty
-                hasActiveFilter={hasActiveFilter}
-                onClear={() => updateInventorySearch({ q: undefined, category: undefined })}
-              />
-            ) : (
-              <InventoryGrid
-                parts={filteredParts}
-                columns="grid-cols-3 xl:grid-cols-4"
-                gap="gap-4"
-              />
-            )}
-          </div>
-        </section>
+        </aside>
       </div>
     </div>
   );
@@ -675,7 +678,7 @@ function HoursList({ shop }: { shop: { operating_hours: unknown } }) {
     <div className="text-[14px]">
       <h2 className="text-label text-muted-foreground">Opening hours</h2>
 
-      <HoursRows shop={shop} highlightToday className="mt-2 max-w-xs" />
+      <HoursRows shop={shop} highlightToday className="mt-2" />
     </div>
   );
 }

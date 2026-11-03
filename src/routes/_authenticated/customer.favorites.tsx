@@ -19,10 +19,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/customer/favorites")({
   head: () => ({
     meta: [
-      { title: "Saved Shops — Meron" },
-      { name: "description", content: "Your saved motorcycle parts shops." },
-      { property: "og:title", content: "Saved Shops — Meron" },
-      { property: "og:description", content: "Your saved motorcycle parts shops." },
+      { title: "Saved Shops — Partrove" },
+      { name: "description", content: "Your saved parts shops." },
+      { property: "og:title", content: "Saved Shops — Partrove" },
+      { property: "og:description", content: "Your saved parts shops." },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -91,7 +91,7 @@ function FavoritesPage() {
             <h1 className="text-title">Saved shops</h1>
 
             <p className="mt-1 text-meta text-muted-foreground">
-              Keep useful motorcycle parts shops close at hand.
+              Keep useful parts shops close at hand.
             </p>
 
             {data && data.length > 0 && (
@@ -123,7 +123,7 @@ function FavoritesPage() {
             illustration
             icon={<Bookmark />}
             title="No saved shops yet"
-            description="Save shops you want to compare, revisit, or check for new motorcycle parts later."
+            description="Save shops you want to compare, revisit, or check for new parts later."
             action={
               <Button asChild size="lg">
                 <Link

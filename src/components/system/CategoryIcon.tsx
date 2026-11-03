@@ -7,19 +7,10 @@ export type PartCategory = PartFormValues["category"];
 /**
  * Purpose-drawn parts icons on the 24px grid (docs/DESIGN_SYSTEM.md "Icons"). They
  * carry the `lucide` class so they share the global 1.75 stroke with every other icon.
- * Keys match the `category` enum in src/lib/validation.ts; `scooter` is the Rider mark.
+ * Keys match the `category` enum in src/lib/validation.ts. Fitment ("Fits …") uses lucide's
+ * Wrench rather than a vehicle drawing, so it reads the same for motorcycle and car parts.
  */
-const GLYPHS: Record<PartCategory | "scooter", ReactNode> = {
-  scooter: (
-    <>
-      <circle cx="6" cy="17" r="3" />
-      <circle cx="18.5" cy="17" r="3" />
-      <path d="M9 17h5.4c.8 0 1.5-.5 1.8-1.3L18.3 9" />
-      <path d="M17.3 5.5l1 3.6 1 7.9" />
-      <path d="M15.5 5.5h3.6" />
-      <path d="M3.6 14c.4-2.2 2-3.6 4-3.6h3.6l1 3.6" />
-    </>
-  ),
+const GLYPHS: Record<PartCategory, ReactNode> = {
   engine: (
     <>
       <path d="M7 4h10v7.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 11.5z" />
@@ -98,7 +89,7 @@ export function CategoryIcon({
   category,
   className,
 }: {
-  category: PartCategory | "scooter";
+  category: PartCategory;
   className?: string;
 }) {
   return (

@@ -56,7 +56,7 @@ function AuthenticatedLayout() {
             Account profile could not be loaded
           </h1>
           <p className="mt-2 text-meta leading-relaxed text-muted-foreground">
-            We couldn't load your Meron profile. Try again, or sign out and back in.
+            We couldn't load your Partrove profile. Try again, or sign out and back in.
           </p>
           <div className="mt-5 flex justify-center gap-2">
             <Button onClick={() => router.invalidate()}>Retry</Button>

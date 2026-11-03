@@ -38,7 +38,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
         <h3 className="text-sm font-bold text-foreground">Performance trend</h3>
 
         <p className="mt-1 text-xs text-muted-foreground">
-          Daily Rider activity for the selected period.
+          Daily Customer activity for the selected period.
         </p>
       </div>
 

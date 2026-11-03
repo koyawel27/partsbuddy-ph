@@ -51,7 +51,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
   head: () => ({
     meta: [
       {
-        title: "Account — Meron",
+        title: "Account — Partrove",
       },
       {
         name: "description",
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/_authenticated/settings")({
       },
       {
         property: "og:title",
-        content: "Account — Meron",
+        content: "Account — Partrove",
       },
       {
         property: "og:description",
@@ -225,14 +225,14 @@ function Settings() {
             panel
             title="Profile"
             icon={<UserRound className="h-4 w-4" />}
-            description="Update how your name appears across Meron."
+            description="Update how your name appears across Partrove."
           >
             <div className="flex items-center justify-between gap-3 rounded-card bg-surface-muted px-4 py-3">
               <div className="min-w-0">
                 <p className="text-label text-muted-foreground">Account type</p>
 
                 <p className="mt-0.5 text-[15px] font-semibold text-foreground">
-                  {profile?.role === "shop_owner" ? "Shop Owner" : "Rider"}
+                  {profile?.role === "shop_owner" ? "Shop Owner" : "Customer"}
                 </p>
               </div>
 
@@ -357,7 +357,7 @@ function Settings() {
         </div>
 
         <p className="mt-8 text-center text-[12px] text-foreground-tertiary lg:mt-6 lg:text-left">
-          Meron Shop Manager · v0.1.0
+          Partrove Shop Manager · v0.1.0
         </p>
       </div>
 
@@ -367,10 +367,10 @@ function Settings() {
             <AlertDialogTitle>Deactivate account?</AlertDialogTitle>
 
             <AlertDialogDescription>
-              Your profile will be deactivated, your shop will be hidden from Riders, and you will
-              be signed out. Your account and data are not permanently deleted. You can reactivate
-              your account the next time you sign in. After reactivation, your shop will remain
-              hidden until you reopen it from Shop Profile.
+              Your profile will be deactivated, your shop will be hidden from Customers, and you
+              will be signed out. Your account and data are not permanently deleted. You can
+              reactivate your account the next time you sign in. After reactivation, your shop will
+              remain hidden until you reopen it from Shop Profile.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

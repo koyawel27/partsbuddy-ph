@@ -4,11 +4,17 @@ import { Crosshair, Loader2, MapPin, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/Notice";
+import { PartroveMark } from "@/components/brand/Partrove";
 
 export type Coords = { lat: number; lng: number };
 
 const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
-const MANILA: Coords = { lat: 14.5995, lng: 120.9842 };
+/**
+ * Where the picker opens before the owner has searched an address or used their location. It is
+ * only a starting view (the current demo region, Metro Manila); address search is not limited to
+ * any country, and "Use my current location" recentres the map anywhere.
+ */
+const DEFAULT_START: Coords = { lat: 14.5995, lng: 120.9842 };
 
 export function isValidCoords(lat: unknown, lng: unknown): boolean {
   return (
@@ -65,7 +71,7 @@ function PickerInner({
   const [formatted, setFormatted] = useState<string | undefined>(undefined);
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState<string | null>(null);
-  const center = pin ?? MANILA;
+  const center = pin ?? DEFAULT_START;
 
   const useMyLocation = useCallback(() => {
     setGeoError(null);
@@ -212,9 +218,9 @@ export function ShopLocationPreview({ coords, className }: { coords: Coords; cla
       </APIProvider>
       <div
         aria-hidden
-        className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-primary text-primary-foreground shadow-md"
+        className="pointer-events-none absolute left-1/2 top-1/2 z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-brand-black shadow-md"
       >
-        <MapPin className="h-4 w-4" />
+        <PartroveMark small decorative tone="white" className="h-4 w-4" />
       </div>
     </div>
   );
@@ -257,7 +263,6 @@ function AddressSearch({
         const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
           input: text,
           sessionToken: token,
-          region: "ph",
         });
         setItems(
           suggestions

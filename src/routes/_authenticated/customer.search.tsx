@@ -45,12 +45,15 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/_authenticated/customer/search")({
   head: () => ({
     meta: [
-      { title: "Search Parts — Meron" },
-      { name: "description", content: "Search motorcycle parts by name, model, or category." },
-      { property: "og:title", content: "Search Parts — Meron" },
+      { title: "Search Parts — Partrove" },
+      {
+        name: "description",
+        content: "Search motorcycle and car parts by name, model, or category.",
+      },
+      { property: "og:title", content: "Search Parts — Partrove" },
       {
         property: "og:description",
-        content: "Search motorcycle parts by name, model, or category.",
+        content: "Search motorcycle and car parts by name, model, or category.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -452,7 +455,7 @@ function SearchPage() {
                     description="Type at least 2 characters to search."
                   />
                 ) : query.isLoading ? (
-                  <div className="flex flex-col gap-3" aria-hidden>
+                  <div className="grid gap-3 md:grid-cols-2" aria-hidden>
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Skeleton key={i} className="h-[116px] rounded-card" />
                     ))}
@@ -498,7 +501,9 @@ function SearchPage() {
                         />
                       </div>
                     )}
-                    <div className="flex flex-col gap-3">
+                    {/* Two columns from 768px: each cell (354–462px) is the width the list card
+                        is designed for on phones, so the card itself is unchanged. */}
+                    <div className="grid gap-3 md:grid-cols-2">
                       {rows.map((r) => (
                         <PartResultCard
                           key={r.part_id}

@@ -1,12 +1,16 @@
 /**
- * Meron: network-only documents and data; cache only public static assets.
+ * Partrove: network-only documents and data; cache only public static assets.
  * Bump this version when offline.html or the caching policy changes.
  * Updates wait for every old controlled tab/window to close: no skipWaiting,
  * forced reload, or message handler that could interrupt an inventory edit.
  */
-const CACHE_VERSION = "meron-2";
-const PRECACHE = `meron-precache-${CACHE_VERSION}`;
-const RUNTIME = `meron-runtime-${CACHE_VERSION}`;
+const CACHE_VERSION = "partrove-2";
+const PRECACHE = `partrove-precache-${CACHE_VERSION}`;
+const RUNTIME = `partrove-runtime-${CACHE_VERSION}`;
+// Caches this app owns: the current Partrove names, plus the Meron-era names it replaces (the
+// manifest id and scope are unchanged, so an installed app updates in place). Anything else
+// in Cache Storage belongs to someone else and is never touched.
+const OWNED_CACHE = /^(partrove|meron)-(precache|runtime)-/;
 const OFFLINE_URL = "/offline";
 const RUNTIME_MAX_ENTRIES = 100;
 
@@ -22,7 +26,7 @@ self.addEventListener("install", (event) => {
         response.redirected ||
         !response.headers.get("content-type")?.includes("text/html")
       ) {
-        throw new Error("Meron offline fallback is unavailable");
+        throw new Error("Partrove offline fallback is unavailable");
       }
       const cache = await caches.open(PRECACHE);
       await cache.put(OFFLINE_URL, response);
@@ -37,7 +41,7 @@ self.addEventListener("activate", (event) => {
       const names = await caches.keys();
       await Promise.all(
         names
-          .filter((name) => /^(meron-precache-|meron-runtime-)/.test(name) && !keep.has(name))
+          .filter((name) => OWNED_CACHE.test(name) && !keep.has(name))
           .map((name) => caches.delete(name)),
       );
       await self.clients.claim();

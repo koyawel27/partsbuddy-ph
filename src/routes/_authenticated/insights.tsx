@@ -24,12 +24,12 @@ export const Route = createFileRoute("/_authenticated/insights")({
 
   head: () => ({
     meta: [
-      { title: "Insights — Meron" },
+      { title: "Insights — Partrove" },
       {
         name: "description",
         content: "Shop views, contact clicks and top parts for your shop.",
       },
-      { property: "og:title", content: "Insights — Meron" },
+      { property: "og:title", content: "Insights — Partrove" },
       {
         property: "og:description",
         content: "Shop views, contact clicks and top parts for your shop.",
@@ -158,8 +158,8 @@ function Insights() {
         </div>
 
         <p className="mt-3 text-meta text-muted-foreground">
-          Raw counts of recorded activity. The same Rider can be counted more than once, and search
-          impressions are not logged consistently.
+          Raw counts of recorded activity. The same Customer can be counted more than once, and
+          search impressions are not logged consistently.
         </p>
 
         {analyticsFailed ? (
@@ -229,7 +229,7 @@ function Insights() {
 
                 <p className="mt-2 text-meta text-muted-foreground">
                   No shop views, part views or search impressions were recorded in this period. They
-                  appear here once Riders find and open your shop.
+                  appear here once Customers find and open your shop.
                 </p>
               </Card>
             )}

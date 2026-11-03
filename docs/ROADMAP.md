@@ -1,7 +1,7 @@
-# Meron Product Roadmap
+# Partrove Product Roadmap
 
 > **Roadmap baseline:** 2026-10-06  
-> **Goal:** Move from the current functional product foundation to a reliable, supportable, production Meron v1.0, then continue post-launch development.
+> **Goal:** Move from the current functional product foundation to a reliable, supportable, production Partrove v1.0, then continue post-launch development.
 
 This roadmap intentionally uses a **production product** standard rather than an MVP standard.
 
@@ -19,7 +19,7 @@ This roadmap intentionally uses a **production product** standard rather than an
 The following foundation exists today:
 
 - Authentication and role separation.
-- Rider and Shop Owner experiences.
+- Customer and Shop Owner experiences.
 - Shop onboarding and profiles.
 - Inventory management.
 - Part photos and private storage helpers.
@@ -32,14 +32,14 @@ The following foundation exists today:
 - Shop analytics.
 - Low-stock alerts.
 - Public shop pages.
-- Responsive Rider, Shop Owner, auth, public, and error-state layouts.
+- Responsive Customer, Shop Owner, auth, public, and error-state layouts.
 - Demo Premium/Boost concepts.
 
 Remaining Phase 0 cleanup:
 
 - Final visual inspection of Shop Owner onboarding in a fresh onboarding state.
 - Final full published regression after the latest responsive work.
-- Remove or resolve any stale product copy that still describes Meron as merely an MVP.
+- Remove or resolve any stale product copy that still describes Partrove as merely an MVP.
 
 ## Phase 1 — Product Coherence, UI/UX, Accessibility, and Brand
 
@@ -87,20 +87,30 @@ Target a practical WCAG 2.2 AA baseline where applicable:
 
 ### 1.3 Final brand system
 
-**Status: MOSTLY DONE.** The visual identity "Petrol, refined" was approved on 2026-10-06, and the Meron brand (Modules symbol, Cut wordmark, aqua and coral accents) was approved and implemented afterwards:
+**Status: MOSTLY DONE (rebranded 2026-10-29).** The product is now **Partrove**: the Round 3 Bolt Pin symbol, the Round 8 Candidate B machined wordmark and the Round 7 Zinc Signal colours (Primary Black `#1E1F22`, Signal Yellow `#F4B400`) replace the Meron identity (Modules symbol, Cut wordmark, petrol/aqua/coral), which is preserved at the Git tag `checkpoint/pre-partrove-rebrand`. Scope widened from motorcycle parts to motorcycle **and car** parts, and the user-facing "Customer" became "Customer".
 
-- design reference: `docs/design/final-direction.html`;
-- tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`;
-- sequence and decisions: `docs/design/IMPLEMENTATION_PLAN.md`.
+- source package: `E:\Projects\partrove-brand-mockups\partrove-final-brand` (brand guide v1.0);
+- tokens, rules and code mapping: `docs/DESIGN_SYSTEM.md`, `src/components/brand/Partrove.tsx`;
+- earlier sequence and decisions (Meron era): `docs/design/IMPLEMENTATION_PLAN.md`.
 
-Done: product name, logo, favicon, PWA and apple-touch icons, app icon, brand accent tokens, page titles and metadata, and the in-app logo placements.
+Done: product name, logo, favicon, PWA and apple-touch icons (including maskable and monochrome), app icon, Zinc Signal tokens, page titles and metadata, the in-app logo placements, map markers, loader, watermarks, empty-state illustration and the offline page.
 
 Still to do:
 
 - Open Graph/social imagery,
 - brand terminology and voice guidance,
 - the brand outside the app (auth email templates, OAuth consent screen, Google Maps style, domain),
-- and real-device checks of the installed app icon.
+- real-device checks of the installed app icon and name (an installed Meron PWA updates in place because the manifest `id`, `start_url` and `scope` are unchanged, but operating systems refresh installed names and icons on their own schedule),
+- and a review of the remaining Meron-era wording in code comments and older design notes (`docs/design/`).
+
+### 1.4 Location and currency basics (Partrove rebrand)
+
+**Status: PARTIAL (2026-10-29).** Done: international phone numbers (E.164) alongside existing Philippine `09XXXXXXXXX` numbers; the Customer map frames the result pins instead of defaulting to Manila; address search is no longer biased to the Philippines. Open, deliberately not started (each needs a product decision and, for currency, a migration):
+
+- per-shop currency and locale-aware price formatting (prices are PHP-only today; see `docs/PRODUCT.md` §5);
+- locale-aware number and date formatting (`en-PH` everywhere today);
+- a regional map start for the Shop Owner location picker and the no-pins case (Metro Manila demo-region fallback today);
+- Viber links for local non-Philippine numbers (a leading `0` is converted to `+63`).
 
 ## Phase 2 — Production Engineering and Reliability
 
@@ -161,7 +171,7 @@ A backup that has never been restore-tested is not considered sufficient.
 Establish budgets and test:
 
 - landing/public page performance,
-- Rider search performance,
+- Customer search performance,
 - map load behavior,
 - image loading,
 - large inventories,
@@ -219,7 +229,7 @@ Define a real verification policy:
 - required evidence,
 - expiration/re-review if needed,
 - removal/revocation,
-- and what the badge promises to Riders.
+- and what the badge promises to Customers.
 
 The badge must not be decorative.
 
@@ -249,7 +259,7 @@ Prioritize verification, moderation, account restrictions, paid entitlements, an
 
 ### 3.6 Support workflow
 
-Define how users contact Meron and how support handles:
+Define how users contact Partrove and how support handles:
 
 - login/account problems,
 - incorrect shop data,
@@ -280,7 +290,7 @@ Do not promise benefits that are not implemented.
 
 ### 4.2 Choose payment provider
 
-Evaluate providers based on Philippine availability and support for the required payment methods, webhooks, recurring billing needs, settlement, fees, and developer experience.
+Evaluate providers based on availability in the launch market(s) (currently the Philippines) and support for the required payment methods, webhooks, recurring billing needs, settlement, fees, and developer experience.
 
 The provider decision belongs in a documented architecture/product decision.
 
@@ -341,7 +351,7 @@ Avoid notification spam.
 
 ### 5.2 Saved discovery
 
-Evaluate saved searches or watchlists only if they improve the Rider use case.
+Evaluate saved searches or watchlists only if they improve the Customer use case.
 
 Examples:
 
@@ -388,7 +398,7 @@ Do not collect analytics merely because a metric is available.
 
 ### 6.1 Production PWA
 
-**Status: PARTIAL (2026-10-28).** Production registration, a branded offline fallback, restricted static caching and deferred worker updates are implemented. See `docs/PWA.md`. Published verification, install UX and real-device acceptance remain open.
+**Status: PARTIAL (2026-10-29).** Production registration, a Partrove-branded offline fallback, restricted static caching and deferred worker updates are implemented. See `docs/PWA.md`. Published verification, install UX and real-device acceptance remain open.
 
 Audit and complete:
 
@@ -412,7 +422,7 @@ After the web product is stable, decide whether to:
 - package the web application using Capacitor,
 - or build a separate native client later.
 
-Do not rewrite the frontend simply to claim that Meron has an app-store binary.
+Do not rewrite the frontend simply to claim that Partrove has an app-store binary.
 
 ## Phase 7 — Test Engineering and Release Qualification
 
@@ -427,7 +437,7 @@ Build a maintainable test pyramid:
 
 Critical release journeys should include:
 
-### Rider
+### Customer
 
 - signup/login/logout,
 - Google auth on published environment,
@@ -456,7 +466,7 @@ Critical release journeys should include:
 
 ### Cross-role/security
 
-- Rider cannot perform Shop Owner actions.
+- Customer cannot perform Shop Owner actions.
 - Shop Owner cannot mutate another shop.
 - Public users receive only intended public data.
 - Storage access follows policy.
@@ -482,7 +492,7 @@ Before broad public launch:
 
 - onboard a small number of real motorcycle shops,
 - load real inventory with permission,
-- have real Riders use the discovery flow,
+- have real Customers use the discovery flow,
 - observe where data becomes stale,
 - measure zero-result searches,
 - validate contact behavior,
@@ -498,9 +508,9 @@ Exit criteria should include:
 - acceptable reliability,
 - usable inventory freshness,
 - support process functioning,
-- and evidence that Riders understand the core product.
+- and evidence that Customers understand the core product.
 
-## Phase 9 — Meron v1.0 Production Launch
+## Phase 9 — Partrove v1.0 Production Launch
 
 **Status: PLANNED**
 
@@ -532,7 +542,7 @@ These are not automatically required for v1.0.
 
 Validate them against real usage before committing:
 
-- Rider/shop reviews.
+- Customer/shop reviews.
 - In-app buyer/seller chat.
 - Part reservation.
 - In-app ordering/checkout.
@@ -543,7 +553,7 @@ Validate them against real usage before committing:
 - More advanced seller analytics.
 - Promotion campaigns.
 - Fraud/risk scoring.
-- Richer compatibility data.
+- Richer compatibility data (structured make/model/year and vehicle type for motorcycles and cars).
 - Shop APIs/integrations.
 - Native iOS/Android clients.
 

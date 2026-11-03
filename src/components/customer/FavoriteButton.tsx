@@ -28,7 +28,7 @@ export function FavoriteButton({ shopId, className }: { shopId: string; classNam
       className={cn(
         "grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full bg-card text-foreground shadow-rest transition-[background-color,color,transform] duration-(--duration-quick) ease-standard hover:bg-hover disabled:cursor-not-allowed disabled:opacity-70 motion-safe:active:scale-95",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        displayedIsFav && "text-brand-coral-strong",
+        displayedIsFav && "text-primary",
         className,
       )}
       onClick={(e) => {

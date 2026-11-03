@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useCanGoBack, useRouter } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, SearchX, Store } from "lucide-react";
+import { ChevronLeft, ChevronRight, SearchX, Store, Wrench } from "lucide-react";
 
 import { EmptyState } from "@/components/EmptyState";
 import { ContactActions, ContactBar, type ContactShop } from "@/components/customer/ContactActions";
@@ -26,19 +26,19 @@ export const Route = createFileRoute("/_authenticated/customer/parts/$partId")({
   head: () => ({
     meta: [
       {
-        title: "Part Detail — Meron",
+        title: "Part Detail — Partrove",
       },
       {
         name: "description",
-        content: "View part details on Meron.",
+        content: "View part details on Partrove.",
       },
       {
         property: "og:title",
-        content: "Part Detail — Meron",
+        content: "Part Detail — Partrove",
       },
       {
         property: "og:description",
-        content: "View part details on Meron.",
+        content: "View part details on Partrove.",
       },
       {
         name: "robots",
@@ -426,7 +426,7 @@ function FitmentTags({ models, showIcon = true }: { models: string[]; showIcon?:
     <ul aria-label="Compatible models" className="mt-3 flex flex-wrap items-center gap-1.5">
       {showIcon && (
         <li aria-hidden className="grid place-items-center pr-0.5 text-muted-foreground">
-          <CategoryIcon category="scooter" className="h-[18px] w-[18px]" />
+          <Wrench className="h-[18px] w-[18px]" />
         </li>
       )}
 

@@ -1,6 +1,6 @@
-# Meron Production Readiness
+# Partrove Production Readiness
 
-> This is the release gate for Meron production v1.0.  
+> This is the release gate for Partrove production v1.0.  
 > It is intentionally stricter than an MVP checklist.
 
 ## How to Use This Document
@@ -17,8 +17,8 @@ Do not mark an item complete based only on UI appearance.
 
 ### Core product
 
-- [x] Rider and Shop Owner roles exist.
-- [x] Core Rider discovery flow exists.
+- [x] Customer and Shop Owner roles exist.
+- [x] Core Customer discovery flow exists.
 - [x] Shop Owner inventory management exists.
 - [x] Shop profiles and public shop pages exist.
 - [x] Mobile and desktop responsive foundations exist.
@@ -32,12 +32,13 @@ Do not mark an item complete based only on UI appearance.
 
 ### Product/brand
 
-- [x] Final product name approved (Meron).
-- [x] Final logo and brand system approved (Modules symbol, Cut wordmark; `brand-exploration/final/`).
-- [~] Final favicon/PWA/app icons: implemented in `public/` and the manifest; real-device install testing still to do.
-- [~] Final page metadata and social previews: titles, descriptions and theme colour are Meron; there is no Open Graph image yet.
+- [x] Final product name approved (Partrove, 2026-10-29; replaces Meron, preserved at `checkpoint/pre-partrove-rebrand`).
+- [x] Final logo and brand system approved (Round 3 Bolt Pin, Round 8 machined wordmark, Zinc Signal; `partrove-final-brand` package, brand guide v1.0) and implemented in `src/components/brand/Partrove.tsx`.
+- [~] Final favicon/PWA/app icons: Partrove icons (any, maskable, monochrome, Apple touch) implemented in `public/` and the manifest; local Edge install/offline/update checks passed on 2026-10-29; real-device install testing still to do.
+- [~] Final page metadata and social previews: titles and descriptions are Partrove and the theme colour is white; there is no Open Graph image yet.
+- [ ] Currency and locale limitations documented in-product where prices appear (PHP-only today; `docs/PRODUCT.md` §5).
 - [ ] Brand applied outside the app: Supabase auth email templates and sender name, the Google OAuth consent screen, the Google Maps map style, the published domain and any support addresses.
-- [ ] Product copy audited so it does not describe Meron as an abandoned MVP.
+- [ ] Product copy audited so it does not describe Partrove as an abandoned MVP.
 
 ### Monetization
 
@@ -134,7 +135,7 @@ Do not mark an item complete based only on UI appearance.
 ### Pilot and launch
 
 - [ ] Real shop pilot completed.
-- [ ] Real Rider pilot completed.
+- [ ] Real Customer pilot completed.
 - [ ] Inventory freshness behavior validated.
 - [ ] Support workflow exercised.
 - [ ] Moderation/verification workflow exercised.
@@ -146,9 +147,9 @@ Do not mark an item complete based only on UI appearance.
 
 ## Hard Launch Blockers
 
-Meron should not be described as production v1.0 while any of these are unresolved:
+Partrove should not be described as production v1.0 while any of these are unresolved:
 
-1. Critical Rider or Shop Owner journey is broken.
+1. Critical Customer or Shop Owner journey is broken.
 2. Known critical authorization/data exposure issue exists.
 3. No workable admin/support path exists for real users.
 4. "Verified" status is used without a meaningful verification process.
@@ -161,7 +162,7 @@ Meron should not be described as production v1.0 while any of these are unresolv
 
 ## Audit Guidance for Agents
 
-When auditing Meron:
+When auditing Partrove:
 
 - Separate **implemented**, **verified**, and **production-ready**.
 - Do not treat a rendered screen as proof that its backend rules are correct.

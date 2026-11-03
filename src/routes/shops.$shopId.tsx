@@ -9,7 +9,7 @@ import {
   Store,
 } from "lucide-react";
 
-import { MeronLogo } from "@/components/brand/Meron";
+import { PartroveLogo } from "@/components/brand/Partrove";
 import { EmptyState } from "@/components/EmptyState";
 import { Notice } from "@/components/Notice";
 import { SignedImage } from "@/components/customer/SignedImage";
@@ -25,19 +25,19 @@ export const Route = createFileRoute("/shops/$shopId")({
   head: () => ({
     meta: [
       {
-        title: "Shop — Meron",
+        title: "Shop — Partrove",
       },
       {
         name: "description",
-        content: "Browse available motorcycle parts from a Meron shop.",
+        content: "Browse parts listed by a shop on Partrove.",
       },
       {
         property: "og:title",
-        content: "Shop — Meron",
+        content: "Shop — Partrove",
       },
       {
         property: "og:description",
-        content: "Browse available motorcycle parts from this shop on Meron.",
+        content: "Browse parts listed by this shop on Partrove.",
       },
     ],
   }),
@@ -212,7 +212,7 @@ function PublicShopPage() {
 
           <div className="border-t border-border pt-5 text-center">
             <Link to="/" className="text-xs font-semibold text-muted-foreground">
-              Explore Meron
+              Explore Partrove
             </Link>
           </div>
         </div>
@@ -334,7 +334,7 @@ function PublicShopPage() {
                 <h2 className="mt-1 text-[24px] font-extrabold tracking-tight">Available parts</h2>
 
                 <p className="mt-1 text-[13px] text-muted-foreground">
-                  Browse motorcycle parts currently listed by {shop.name}.
+                  Browse parts currently listed by {shop.name}.
                 </p>
               </div>
 
@@ -361,7 +361,7 @@ function PublicShopPage() {
               to="/"
               className="text-[12px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
-              Explore Meron
+              Explore Partrove
             </Link>
           </div>
         </div>
@@ -374,8 +374,8 @@ function PublicHeader() {
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex h-16 w-full max-w-[1240px] items-center justify-between px-4 md:px-6 lg:h-18 lg:px-8 xl:px-10">
-        <Link to="/" aria-label="Meron home" className="flex items-center">
-          <MeronLogo decorative className="h-8 w-auto lg:h-9" />
+        <Link to="/" aria-label="Partrove home" className="flex items-center">
+          <PartroveLogo decorative className="h-8 w-auto lg:h-9" />
         </Link>
 
         <div className="flex items-center gap-1.5 lg:gap-2">

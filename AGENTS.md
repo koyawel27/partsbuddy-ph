@@ -11,9 +11,9 @@
 
 <!-- LOVABLE:END -->
 
-# Meron Agent Guide
+# Partrove Agent Guide
 
-Meron is a real Philippines-focused motorcycle-parts product under active development. It is **not a capstone, school project, throwaway prototype, or an MVP that should stop once the core flow works**.
+Partrove is a real product under active development that helps motorcycle and car owners find parts at physical shops nearby. It is **not a capstone, school project, throwaway prototype, or an MVP that should stop once the core flow works**.
 
 ## Read Before Significant Work
 
@@ -28,9 +28,9 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 
 ## Product Guardrails
 
-- Product name: **Meron** (formerly the working name PartsPH). The brand identity is the approved Modules symbol with the Cut wordmark in petrol, aqua and coral (`docs/DESIGN_SYSTEM.md` §2a). Internal identifiers keep the old name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Do not rename them casually.
-- Product scope: motorcycle parts and nearby motorcycle-shop inventory discovery.
-- Rider is stored internally as role `customer`. Do not casually rename it.
+- Product name: **Partrove** (earlier PartsPH, then Meron; Meron is preserved at the Git tags `checkpoint/meron-pwa-working` and `checkpoint/pre-partrove-rebrand`). The brand identity is the approved Round 3 Bolt Pin symbol with the Round 8 machined wordmark in the Zinc Signal colours, Primary Black `#1E1F22` and Signal Yellow `#F4B400` (`docs/DESIGN_SYSTEM.md` §2a, `src/components/brand/Partrove.tsx`). Never redraw the symbol, retype the wordmark in a font, or add yellow outside its three approved places. Internal identifiers keep the PartsPH name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Do not rename them casually.
+- Product scope: motorcycle and car parts, and nearby physical-shop inventory discovery. No country restriction, but no localization framework either; PHP is the demonstration currency (`docs/PRODUCT.md` §5).
+- The Customer (formerly called "Rider" in the UI) is stored internally as role `customer`. Do not casually rename it. Internal identifiers containing "rider" (CSS utilities, `src/lib/rider-paths.ts`, migration names) are intentionally unchanged.
 - Shop Owners manage shop identity, location, inventory, stock, photos, and seller-facing analytics.
 - Current v1 direction is discovery/contact-first, not automatically a full checkout/logistics marketplace.
 - Do not create fake capabilities. A visible UI control must correspond to real supported behavior.

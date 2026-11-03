@@ -1,43 +1,47 @@
-# Meron Product Definition
+# Partrove Product Definition
 
-> **Status:** Active product development  
-> **Working name:** Meron  
-> **Important:** Meron is a real product project. It is not a capstone, school project, prototype-only exercise, or an MVP that will be abandoned after the core flow works.
+> **Status:** Active product development
+> **Product name:** Partrove (replaced Meron on 2026-10-29; the Meron implementation is preserved at the Git tags `checkpoint/meron-pwa-working` and `checkpoint/pre-partrove-rebrand`, both on `1e17144`)
+> **Important:** Partrove is a real product project. It is not a capstone, school project, prototype-only exercise, or an MVP that will be abandoned after the core flow works.
 
 ## 1. Product Intent
 
-Meron is a Philippines-focused motorcycle-parts discovery marketplace.
+Partrove helps **motorcycle and car owners** find the parts they need at **physical shops nearby**, and helps those shops make their stock discoverable.
 
-Its purpose is to help Riders answer a practical question quickly:
+Its purpose is to help Customers answer a practical question quickly:
 
-> **Who near me has the motorcycle part I need?**
+> **Who near me has the part I need?**
 
-At the same time, Meron gives motorcycle shops a structured way to publish inventory, maintain availability, present their shop, and understand customer interest.
+At the same time, Partrove gives parts shops a structured way to publish inventory, maintain availability, present their shop, and understand customer interest.
 
-The product is designed around local inventory discovery first. It is not a generic automotive marketplace.
+Customers search for a part, see which nearby shops list it, check the shop-reported compatibility and stock, then contact or visit the shop. There is no online checkout or delivery: Partrove is the bridge between someone who needs a part and the shop that has it.
+
+The product should work wherever shops and customers are, without unnecessary country restrictions. International marketing and extensive localization are **not** current priorities (see §5 and §9).
+
+Working tagline (approved working copy, not necessarily permanent marketing language): **Find the part. Find the shop.**
 
 ## 2. Primary Users
 
-### Rider
+### Customer
 
-A Rider should be able to:
+A Customer should be able to:
 
-- Search for motorcycle parts by name, brand, category, or compatible model.
-- Discover nearby shops that carry relevant parts.
+- Search for motorcycle or car parts by name, brand, category, or compatible model.
+- Discover nearby shops that list relevant parts.
 - Compare listings and shop options.
-- View part details, availability, price, condition, photos, and compatibility information.
+- View part details, shop-reported availability, price, condition, photos, and compatibility information.
 - View shop details, location, operating hours, and supported contact methods.
-- Save parts and shops.
+- Save shops.
 - Receive useful notifications.
 - Contact or visit a shop with minimal friction.
 
-The Rider role is stored internally as:
+The Customer role is stored internally as:
 
 ```text
 customer
 ```
 
-Do not rename that internal role casually. Any rename requires a deliberate application and database migration.
+Earlier documentation and code comments call this user the "Rider". The user-facing name is now **Customer**; internal identifiers that contain "rider" (CSS utilities such as `rider-desktop-container`, `src/lib/rider-paths.ts`, migration names) are intentionally unchanged. Do not rename the internal role casually: any rename requires a deliberate application and database migration.
 
 ### Shop Owner
 
@@ -45,7 +49,7 @@ A Shop Owner should be able to:
 
 - Create and maintain a shop profile.
 - Set a real shop location.
-- Publish and manage motorcycle-parts inventory.
+- Publish and manage motorcycle and car parts inventory.
 - Upload product photos.
 - Manage stock quantities and availability.
 - Receive low-stock and operational alerts.
@@ -54,15 +58,15 @@ A Shop Owner should be able to:
 
 ## 3. Core Product Loop
 
-The core Rider loop is:
+The core Customer loop is:
 
 ```text
-Need a motorcycle part
-→ Search Meron
+Need a motorcycle or car part
+→ Search Partrove
 → Find relevant nearby inventory
 → Inspect the part
 → Inspect the shop
-→ Contact or visit the seller
+→ Contact or visit the shop
 ```
 
 The core Shop Owner loop is:
@@ -72,43 +76,59 @@ Create shop
 → Publish inventory
 → Keep stock current
 → Become discoverable
-→ Receive Rider interest
+→ Receive Customer interest
 → Review engagement
 → Maintain listings
 ```
 
-These loops are the product foundation and should remain understandable even as Meron grows.
+These loops are the product foundation and should remain understandable even as Partrove grows.
 
-## 4. Current Product Foundation
+## 4. Current Product Foundation (implemented)
 
-The existing application already includes a substantial working foundation:
+The existing application includes a substantial working foundation:
 
 - Email/password authentication.
 - Google authentication on the published Lovable deployment.
-- Rider and Shop Owner role flows.
+- Customer and Shop Owner role flows.
 - Shop Owner onboarding.
 - Shop profile and location management.
 - Inventory creation, editing, deletion, availability, quantity, and photo management.
-- Nearby Rider search and filtering.
-- Google Maps-based discovery.
-- Rider Home, Search, Saved, Notifications, Profile, Part Detail, and Shop Detail experiences.
+- Nearby Customer search and filtering.
+- Google Maps-based discovery with Partrove map markers (black pin; Signal Yellow when selected).
+- Customer Home, Search, Saved, Notifications, Profile, Part Detail, and Shop Detail experiences.
 - Public shop pages.
-- Rider favorites and saved shops.
+- Customer saved shops.
 - Shop contact actions such as phone, Viber when configured, Facebook when configured, and directions.
 - Account deactivation and reactivation flows.
 - Password recovery/reset flows.
 - Shop analytics and performance views.
 - Low-stock alerts.
 - Responsive mobile and desktop application shells.
+- An installable, conservative PWA (offline fallback page only; no offline data; see `docs/PWA.md`).
 - Demo Premium/Boost concepts that are not yet backed by real billing.
+
+Compatibility is free text: a Shop Owner lists the make and model (for example "Yamaha Mio Sporty" or "Toyota Vios 2014–2018"), and search matches that text. It works the same for motorcycle and car parts because there is no vehicle-type logic in the schema or the search function.
 
 This foundation is not the definition of product completion. It is the base on which production v1.0 will be completed.
 
-## 5. Product Boundaries for v1.0
+## 5. Current prototype limitations
 
-For production v1.0, Meron is primarily a **local discovery and seller-contact marketplace**.
+These are known and intentional for now. Do not present them as solved in the UI or in demos.
 
-Unless the product roadmap is explicitly changed, v1.0 does not require Meron to become a full commerce/logistics platform with:
+- **Currency:** prices are stored as numbers and always displayed as Philippine pesos (PHP, `₱`), the demonstration default. There is no per-shop currency, no conversion, and no locale-aware currency formatting. Do not claim multi-currency support.
+- **Number and date formatting** use the `en-PH` locale throughout.
+- **Phone numbers:** shop phone and Viber numbers accept any international number (`+`, country code, 8–15 digits) and the existing Philippine `09XXXXXXXXX` format. The Viber deep link converts a leading `0` to `+63`, so non-Philippine numbers must be entered with their country code.
+- **Map defaults:** the Customer map centres on the device location when allowed, otherwise frames the result pins. Only with no location and no pins does it fall back to the current demo region (Metro Manila). The Shop Owner location picker also opens there until the owner searches an address or uses their current location; address search is not limited to any country.
+- **Vehicle fitment** is free text reported by the shop. There is no structured make/model/year schema, no vehicle-type field, and no verification that a part fits. UI copy says "Fits" or "compatible", never "guaranteed".
+- **Stock** is what the shop reported. It is not a live stock guarantee.
+- **No checkout, delivery, or in-app payment.** Premium and Boost are demo-only.
+- **No localization framework.** All copy is English.
+
+## 6. Product Boundaries for v1.0
+
+For production v1.0, Partrove is primarily a **local discovery and seller-contact marketplace**.
+
+Unless the product roadmap is explicitly changed, v1.0 does not require Partrove to become a full commerce/logistics platform with:
 
 - in-app checkout,
 - order fulfillment,
@@ -121,7 +141,7 @@ Those may be evaluated after launch if real user behavior shows they are valuabl
 
 Do not add large systems simply because other marketplaces have them.
 
-## 6. Monetization Direction
+## 7. Monetization Direction
 
 Current product concepts include:
 
@@ -131,7 +151,7 @@ Current product concepts include:
 
 Current UI may contain demo representations of these features.
 
-Production monetization is not complete until Meron has:
+Production monetization is not complete until Partrove has:
 
 - a chosen payment provider,
 - real payment flows,
@@ -145,11 +165,11 @@ Production monetization is not complete until Meron has:
 
 UI-only Premium or Boost behavior must never be treated as production billing.
 
-## 7. Product Principles
+## 8. Product Principles
 
 ### Real inventory over generic listings
 
-Meron should help Riders find actual shop inventory, not become another directory of business names.
+Partrove should help Customers find actual shop inventory, not become another directory of business names.
 
 ### Local usefulness first
 
@@ -157,7 +177,7 @@ Distance, location, availability, and practical seller contact are central to th
 
 ### Preserve trust
 
-Listings, shop identity, account actions, paid entitlements, and moderation decisions should be auditable and difficult to fake.
+Listings, shop identity, account actions, paid entitlements, and moderation decisions should be auditable and difficult to fake. Stock, compatibility, and currency are presented as shop-reported facts, never as guarantees.
 
 ### No fake functionality
 
@@ -165,19 +185,28 @@ Do not add buttons, metrics, filters, badges, promises, or workflows that imply 
 
 ### Mobile and desktop are both first-class
 
-The application began mobile-first, but production Meron must intentionally support both compact mobile use and real desktop layouts.
+The application began mobile-first, but production Partrove must intentionally support both compact mobile use and real desktop layouts.
 
 ### Keep complexity justified
 
 New features should solve an observed user or operational problem, not merely make the product look larger.
 
-## 8. Definition of Production v1.0
+## 9. Future improvements (not implemented)
 
-Meron v1.0 can be considered a complete production release when all launch-blocking items in `docs/PRODUCTION_READINESS.md` are resolved and the release has passed a real published-environment regression.
+Tracked in `docs/ROADMAP.md`. Notable items raised by the Partrove rebrand:
+
+- Per-shop currency (schema, display, and search sorting implications).
+- Locale-aware number, date, and currency formatting.
+- Structured vehicle fitment (make/model/year, vehicle type), if real usage shows free text is not enough.
+- Choosing a map start from the Customer's or shop's region instead of the demo-region fallback.
+
+## 10. Definition of Production v1.0
+
+Partrove v1.0 can be considered a complete production release when all launch-blocking items in `docs/PRODUCTION_READINESS.md` are resolved and the release has passed a real published-environment regression.
 
 At minimum, that means:
 
-- Core Rider and Shop Owner journeys work reliably.
+- Core Customer and Shop Owner journeys work reliably.
 - Authentication and account lifecycle are production-safe.
 - Data access and storage security have been audited.
 - Admin, moderation, verification, and support operations exist.
@@ -188,13 +217,19 @@ At minimum, that means:
 - Real pilot users and shops have exercised the product.
 - No known launch-blocking defects remain.
 
-## 9. Brand
+## 11. Brand
 
-`Meron` is the product name, and the identity is approved: the Modules symbol (a quarter disc, a rounded square and a half-pill) with the Cut wordmark, in petrol `#0E5266`, aqua `#7CC7CF` and coral `#FF8A5B`. The source artwork is in `brand-exploration/final/`; the in-app implementation is `src/components/brand/Meron.tsx`; the rules are in `docs/DESIGN_SYSTEM.md` §2a.
+`Partrove` is the product name (Parts + Trove, with "rove" inside it). The approved identity:
 
-The working name was PartsPH. User-facing copy, page titles, the manifest and the icons now say Meron. Internal identifiers (repository, package name, `localStorage` keys, the Map ID `partsph_map`) keep the old name; renaming them is a separate, deliberate change.
+- **Symbol:** the original Round 3 **Bolt Pin** (a hex-head fastener whose shank becomes a locating point: "this part is here"). Geometry is locked; a simplified drawing is used at 24px and below.
+- **Wordmark:** Round 8 Candidate B mixed-case machined wordmark with the finalized spacing. It is artwork; never retype it in a font.
+- **Colour:** Round 7 **Zinc Signal**: Primary Black `#1E1F22` for primary actions, focus, selected and active states; Signal Yellow `#F4B400` as a fill only, in the logo tile, the app icon and the active map marker. Stock statuses keep their own colours.
 
-## 10. Source of Truth
+The source package is `E:\Projects\partrove-brand-mockups\partrove-final-brand` (brand guide v1.0, logos, icons, app assets). The in-app implementation is `src/components/brand/Partrove.tsx`; the rules are in `docs/DESIGN_SYSTEM.md` §2 and §2a.
+
+Earlier names: PartsPH (working name), then Meron. Internal identifiers keep the PartsPH name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Renaming them is a separate, deliberate change.
+
+## 12. Source of Truth
 
 Before changing product direction, review:
 

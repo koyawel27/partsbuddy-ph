@@ -9,6 +9,7 @@ import { AppShell } from "@/components/AppShell";
 import { FormField } from "@/components/FormField";
 import { FormSection } from "@/components/FormSection";
 import { ListingBoostCard } from "@/components/ListingBoostCard";
+import { useUnsavedChangesGuard } from "@/components/UnsavedChangesGuard";
 import { PaywallModal } from "@/components/PaywallModal";
 import { PhotoUploader, type PhotoItem } from "@/components/PhotoUploader";
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,9 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
   const [tag, setTag] = useState("");
   const [models, setModels] = useState<string[]>([]);
   const [paywall, setPaywall] = useState(false);
+  // Photos live outside react-hook-form; only a change the seller makes counts as unsaved (filling
+  // the existing photos when the part loads does not).
+  const [photosChanged, setPhotosChanged] = useState(false);
 
   const {
     register,
@@ -57,7 +61,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
     setValue,
     watch,
     reset,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm({
     resolver: zodResolver(partSchema),
     defaultValues: {
@@ -102,6 +106,10 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
     }
   }, [mode, part, reset]);
 
+  const { dialog: unsavedDialog, allowNextNavigation } = useUnsavedChangesGuard(
+    (isDirty || photosChanged) && !save.isPending,
+  );
+
   const category = watch("category");
   const condition = watch("condition");
 
@@ -133,7 +141,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
     const next = [...models, trimmed];
 
     setModels(next);
-    setValue("compatible_models", next);
+    setValue("compatible_models", next, { shouldDirty: true });
     setTag("");
   }
 
@@ -195,14 +203,17 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       }
 
       if (willBeAvailable && otherAvailable === 0) {
-        toast.success("Part added. Your shop can now appear in Rider discovery.");
+        toast.success("Part added. Your shop can now appear in Customer discovery.");
       } else if (!willBeAvailable && otherAvailable === 0) {
         toast.warning(
-          "Your shop will no longer appear in Rider discovery until a part is available with quantity above zero.",
+          "Your shop will no longer appear in Customer discovery until a part is available with quantity above zero.",
         );
       } else {
         toast.success(mode === "create" ? "Part added" : "Part updated");
       }
+
+      // The edit is saved, so its own redirect must not ask about unsaved changes.
+      allowNextNavigation();
 
       navigate({
         to: "/inventory",
@@ -234,11 +245,14 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       panel
       title="Photos"
       icon={<ImageIcon className="h-4 w-4" />}
-      description="The first photo becomes the main listing image Riders see."
+      description="The first photo becomes the main listing image Customers see."
     >
       <PhotoUploader
         photos={photos}
-        onChange={setPhotos}
+        onChange={(next) => {
+          setPhotos(next);
+          setPhotosChanged(true);
+        }}
         max={4}
         variant="part"
         gridClassName="lg:grid-cols-2 min-[400px]:lg:grid-cols-2"
@@ -334,7 +348,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
 
   const pricingSection = (
     <FormSection panel title="Pricing & stock" icon={<Tag className="h-4 w-4" />}>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4 lg:grid-cols-2 xl:grid-cols-3">
         <FormField label="Price" htmlFor="price" required error={errors.price?.message}>
           <div className="relative">
             <span
@@ -377,7 +391,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
           label="Low stock threshold"
           htmlFor="lst"
           error={errors.low_stock_threshold?.message}
-          className="col-span-2 md:col-span-1"
+          className="col-span-2 md:col-span-1 lg:col-span-2 xl:col-span-1"
         >
           <Input
             id="lst"
@@ -391,7 +405,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       </div>
 
       <p className="text-[13px] leading-relaxed text-muted-foreground">
-        A quantity of zero hides this part from Riders. The low stock alert fires when quantity
+        A quantity of zero hides this part from Customers. The low stock alert fires when quantity
         falls to the threshold or below.
       </p>
     </FormSection>
@@ -402,12 +416,12 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       panel
       title="Compatibility"
       icon={<Wrench className="h-4 w-4" />}
-      description="List the motorcycle models this part fits."
+      description="List the motorcycle or car models this part fits, as reported by your shop."
     >
       <FormField
         label="Compatible models"
         htmlFor="model-input"
-        hint="Type a model, then press Enter or tap Add."
+        hint="Type a make and model (add the year range if it matters), then press Enter or tap Add."
       >
         <div className="flex gap-2">
           <Input
@@ -422,7 +436,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
             }}
             enterKeyHint="done"
             className="min-w-0 flex-1"
-            placeholder="e.g. Yamaha Mio Sporty"
+            placeholder="e.g. Yamaha Mio Sporty or Toyota Vios 2014–2018"
           />
 
           <Button type="button" variant="secondary" className="shrink-0" onClick={addModel}>
@@ -445,7 +459,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
                     const next = models.filter((item) => item !== model);
 
                     setModels(next);
-                    setValue("compatible_models", next);
+                    setValue("compatible_models", next, { shouldDirty: true });
                   }}
                   className="-my-1 grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:h-9 lg:w-9"
                   aria-label={`Remove ${model}`}
@@ -467,7 +481,7 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
         className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-4 pt-2 md:px-6 lg:max-w-[84rem] lg:px-8"
       >
         {isDesktop ? (
-          <div className="grid items-stretch gap-6 pb-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="grid items-stretch gap-6 pb-10 lg:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
             <div className="min-w-0 space-y-6">
               {infoSection}
               {pricingSection}
@@ -497,8 +511,8 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
 
                     <p className="mt-1 text-meta text-muted-foreground">
                       {savedState === "out"
-                        ? "Riders won't see this part until its quantity is above zero."
-                        : "Riders can see this part."}
+                        ? "Customers won't see this part until its quantity is above zero."
+                        : "Customers can see this part."}
                     </p>
                   </div>
                 )}
@@ -564,6 +578,8 @@ export function PartEditor({ mode, id }: { mode: "create" | "edit"; id?: string 
       </form>
 
       <PaywallModal open={paywall} onOpenChange={setPaywall} />
+
+      {unsavedDialog}
     </AppShell>
   );
 }

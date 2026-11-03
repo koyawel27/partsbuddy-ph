@@ -7,7 +7,7 @@ export function registerServiceWorker(): () => void {
   const register = () => {
     void navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
-      .catch(() => console.warn("[Meron] Offline support is unavailable."));
+      .catch(() => console.warn("[Partrove] Offline support is unavailable."));
   };
 
   if (document.readyState === "complete") register();

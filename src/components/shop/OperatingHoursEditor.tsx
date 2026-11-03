@@ -33,15 +33,21 @@ export function OperatingHoursEditor({
   flatOnDesktop?: boolean;
 }) {
   return (
+    // The row layout follows the editor's own width (a container query), not the viewport: beside a
+    // form-section heading the editor can be narrow on a wide screen, and the inline row then
+    // clipped the time fields. Below 32rem the times sit under the day, as on phones.
     <GroupedList
-      className={flatOnDesktop ? "lg:rounded-none lg:bg-transparent lg:shadow-none" : undefined}
+      className={cn(
+        "@container",
+        flatOnDesktop && "lg:rounded-none lg:bg-transparent lg:shadow-none",
+      )}
     >
       {DAYS.map((d) => {
         const day = hours[d];
         const dayName = FULL_DAY[d] ?? DAY_LABELS[d];
         return (
           <GroupedListItem key={d} className={flatOnDesktop ? "lg:px-0" : undefined}>
-            <div className="sm:grid sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] sm:items-center sm:gap-4">
+            <div className="@lg:grid @lg:grid-cols-[minmax(0,10rem)_minmax(0,1fr)] @lg:items-center @lg:gap-4">
               <div className="flex min-h-11 items-center justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="w-10 text-[15px] font-semibold text-foreground">
@@ -59,7 +65,7 @@ export function OperatingHoursEditor({
               </div>
 
               {!day.closed && (
-                <div className="mt-2 grid grid-cols-2 gap-3 sm:mt-0">
+                <div className="mt-2 grid grid-cols-2 gap-3 @lg:mt-0">
                   <label className="block">
                     <span
                       className={cn(

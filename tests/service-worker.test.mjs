@@ -9,7 +9,7 @@ function harness({ failStorage = false, fetcher = async () => response() } = {})
   const stores = new Map();
   const calls = [];
   const key = (request) =>
-    new URL(typeof request === "string" ? request : request.url, "https://meron.test").href;
+    new URL(typeof request === "string" ? request : request.url, "https://partrove.test").href;
   const caches = {
     async open(name) {
       if (failStorage) throw new Error("storage unavailable");
@@ -31,7 +31,7 @@ function harness({ failStorage = false, fetcher = async () => response() } = {})
     Set,
     Promise,
     self: {
-      location: { origin: "https://meron.test" },
+      location: { origin: "https://partrove.test" },
       clients: { claim: async () => {} },
       addEventListener: (name, callback) => (handlers[name] = callback),
     },
@@ -55,7 +55,7 @@ function harness({ failStorage = false, fetcher = async () => response() } = {})
       const work = [];
       handlers.fetch({
         request: {
-          url: new URL(path, "https://meron.test").href,
+          url: new URL(path, "https://partrove.test").href,
           method: "GET",
           mode: "cors",
           destination: "script",
@@ -84,12 +84,32 @@ function response(
 test("install caches only self-contained offline HTML; activation preserves unrelated caches", async () => {
   const h = harness({ fetcher: async () => response("offline", { "content-type": "text/html" }) });
   await h.caches.open("another-app");
-  await h.caches.open("meron-runtime-meron-1");
+  await h.caches.open("partrove-runtime-partrove-1");
   await h.lifecycle("install");
   await h.lifecycle("activate");
-  assert.deepEqual([...h.stores.keys()].sort(), ["another-app", "meron-precache-meron-2"]);
+  assert.deepEqual([...h.stores.keys()].sort(), ["another-app", "partrove-precache-partrove-2"]);
   assert.equal(h.calls[0].options.cache, "reload");
   assert.equal(h.calls[0].options.credentials, "omit");
+});
+
+test("activation removes the Meron-era caches it replaces, and nothing else", async () => {
+  const h = harness({ fetcher: async () => response("offline", { "content-type": "text/html" }) });
+  for (const name of [
+    "meron-precache-meron-2",
+    "meron-runtime-meron-2",
+    "meron-runtime-meron-1",
+    "another-app",
+    "meron-unrelated",
+  ]) {
+    await h.caches.open(name);
+  }
+  await h.lifecycle("install");
+  await h.lifecycle("activate");
+  assert.deepEqual([...h.stores.keys()].sort(), [
+    "another-app",
+    "meron-unrelated",
+    "partrove-precache-partrove-2",
+  ]);
 });
 
 test("dynamic, authenticated, Maps, Supabase and unqualified requests are not intercepted", async () => {
@@ -134,7 +154,7 @@ test("failed document navigation returns offline fallback, never cached inventor
       throw new TypeError("offline");
     },
   });
-  const cache = await h.caches.open("meron-precache-meron-2");
+  const cache = await h.caches.open("partrove-precache-partrove-2");
   await cache.put("/offline", response("offline"));
   assert.equal(await (await h.request("/stock", { mode: "navigate" })).text(), "offline");
 });
@@ -159,14 +179,14 @@ test("HTML, JSON, private/no-store, varying and error responses never enter stat
   ]) {
     const h = harness({ fetcher: async () => response("dynamic", headers) });
     await h.request("/assets/app-12345678.js");
-    assert.equal(h.stores.get("meron-runtime-meron-2").size, 0);
+    assert.equal(h.stores.get("partrove-runtime-partrove-2").size, 0);
   }
 });
 
 test("runtime cache is bounded", async () => {
   const h = harness();
   for (let i = 0; i < 105; i++) await h.request(`/assets/app${i}-12345678.js`);
-  assert.equal(h.stores.get("meron-runtime-meron-2").size, 100);
+  assert.equal(h.stores.get("partrove-runtime-partrove-2").size, 100);
 });
 
 test("failed fallback install rejects; no forced update activation", async () => {
@@ -187,7 +207,7 @@ test("redirected and unsuccessful static responses are delivered but not cached"
       },
     });
     assert.equal((await h.request("/assets/app-12345678.js")).status, status);
-    assert.equal(h.stores.get("meron-runtime-meron-2").size, 0);
+    assert.equal(h.stores.get("partrove-runtime-partrove-2").size, 0);
   }
 });
 

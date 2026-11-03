@@ -19,7 +19,7 @@ export function useStockChange(shopId: string | undefined, parts: Part[]) {
 
     if (remaining === 0) {
       toast.warning(
-        "Your shop will no longer appear in Rider discovery until another part is available with quantity above zero.",
+        "Your shop will no longer appear in Customer discovery until another part is available with quantity above zero.",
       );
     }
   }

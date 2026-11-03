@@ -3,7 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Bookmark, Home, Search, User } from "lucide-react";
 
 import { CustomerNotificationButton } from "@/components/customer/CustomerNotificationButton";
-import { MeronLogo } from "@/components/brand/Meron";
+import { PartroveLogo } from "@/components/brand/Partrove";
 import { Input } from "@/components/ui/input";
 import { useScrolled } from "@/hooks/useScrolled";
 import { cn } from "@/lib/utils";
@@ -104,24 +104,24 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
     });
   }
 
-  // The header is solid petrol, so it needs a shadow only once content scrolls under it. The
+  // The header is white with a hairline; it casts a shadow only once content scrolls under it. The
   // Search workspace has its own filter bar directly below, which casts the shadow instead.
   const castShadow = scrolled && !onSearchRoute;
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-primary text-primary-foreground transition-shadow duration-(--duration-base) ease-standard",
+        "sticky top-0 z-40 border-b border-border bg-card text-foreground transition-shadow duration-(--duration-base) ease-standard",
         castShadow && "shadow-topbar",
       )}
     >
       <div className="rider-desktop-container flex h-(--rider-desktop-nav-height) items-center gap-6">
         <Link
           to="/customer"
-          aria-label="Meron home"
-          className="flex shrink-0 items-center gap-2 rounded-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+          aria-label="Partrove home"
+          className="flex shrink-0 items-center gap-2 rounded-field focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
         >
-          <MeronLogo tone="onDark" decorative className="h-8 w-auto" />
+          <PartroveLogo layout="compact" decorative className="h-8 w-auto" />
         </Link>
 
         <form role="search" onSubmit={submitSearch} className="min-w-0 max-w-[35rem] flex-1">
@@ -142,7 +142,7 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
               aria-label="Search parts, brands, or models"
               aria-keyshortcuts="/"
               autoComplete="off"
-              className="pl-11 pr-12 text-foreground focus-visible:border-input focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+              className="pl-11 pr-12 text-foreground focus-visible:border-input focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
             />
 
             {!term && !focused && (
@@ -156,7 +156,7 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
           </div>
         </form>
 
-        <nav aria-label="Rider navigation" className="ml-auto flex shrink-0 items-center gap-1">
+        <nav aria-label="Customer navigation" className="ml-auto flex shrink-0 items-center gap-1">
           {items.map((item) => {
             const active = item.exact
               ? pathname === item.to
@@ -170,10 +170,10 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
                 to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary",
+                  "relative flex h-10 items-center gap-2 rounded-full px-4 text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
                   active
-                    ? "bg-card text-primary"
-                    : "text-primary-foreground/85 hover:bg-primary-hover hover:text-primary-foreground",
+                    ? "bg-primary text-primary-foreground"
+                    : "text-muted-foreground hover:bg-hover hover:text-foreground",
                 )}
               >
                 <Icon aria-hidden className={cn("h-[18px] w-[18px]", active && "stroke-[2.25]")} />
@@ -183,7 +183,7 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
                   <span
                     className={cn(
                       "grid h-5 min-w-5 place-items-center rounded-full px-1.5 text-[11px] font-bold leading-none",
-                      active ? "bg-primary text-primary-foreground" : "bg-card text-primary",
+                      active ? "bg-card text-foreground" : "bg-primary text-primary-foreground",
                     )}
                   >
                     {favCount > 9 ? "9+" : favCount}
@@ -193,7 +193,7 @@ export function CustomerDesktopNav({ favCount = 0 }: { favCount?: number }) {
             );
           })}
 
-          <CustomerNotificationButton tone="onPetrol" className="ml-2" />
+          <CustomerNotificationButton tone="plain" className="ml-2" />
         </nav>
       </div>
     </header>

@@ -1,59 +1,61 @@
-# Meron Design System
+# Partrove Design System
 
-> **Status:** Approved 2026-10-06 ("Petrol, refined").
-> **Implemented so far:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Rider on phones and tablets), Phase 3 (Rider desktop), Phase 4 (Shop Owner on phones and tablets) and Phase 5 (Shop Owner desktop) and the Phase 6 hardening pass (§7, §16c, §16f). The Phase 6 record and its open items are in `docs/design/IMPLEMENTATION_PLAN.md` §14.
-> **Brand pass (Meron):** the approved identity (Modules symbol, Cut wordmark, petrol, aqua and coral) is applied: logo components, icons and manifest, page titles, and the accent rules in §2a. Brand artwork sources are in `brand-exploration/final/`.
-> **Source of truth:** this document. The visual reference is `docs/design/final-direction.html`. Where they disagree, this document wins.
-> **Code:** `src/styles.css` (tokens), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
+> **Status:** Partrove rebrand applied 2026-10-29 ("Zinc Signal"). It replaces the Meron identity and its "Petrol, refined" palette (approved 2026-10-06), which is preserved at the Git tag `checkpoint/pre-partrove-rebrand`.
+> **Implemented:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Customer on phones and tablets), Phase 3 (Customer desktop), Phase 4 (Shop Owner on phones and tablets), Phase 5 (Shop Owner desktop), the Phase 6 hardening pass (§7, §16c, §16f), and the Partrove brand pass (§2, §2a).
+> **Brand source:** the approved Partrove package (`E:\Projects\partrove-brand-mockups\partrove-final-brand`, brand guide v1.0). Where this document and the brand guide disagree on the brand, the brand guide wins; on everything else, this document wins.
+> **Code:** `src/styles.css` (tokens), `src/components/brand/Partrove.tsx` (logo, symbol, watermark, illustration, loader), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
+> **Older sections:** §3–§21 were written during the Meron phases. They have been updated for Partrove terminology; "Primary Black" there is what was "petrol", and the Customer is who was the "Rider". The layouts, density, motion and component rules are unchanged. `docs/design/final-direction.html` and `docs/design/IMPLEMENTATION_PLAN.md` are historical Meron-era references and are not updated.
 
 ## 1. Principles
 
-1. **Answer the Rider's question first.** "Who near me has this part?" After name and price, stock and distance are the most prominent facts (§13).
+1. **Answer the Customer's question first.** "Who near me has this part?" After name and price, stock and distance are the most prominent facts (§13).
 2. **Tone, not lines.** Surfaces separate by background tone and elevation. Lines exist only where they carry structure (§9).
-3. **One brand colour.** Petrol marks the primary action, focus and the current location. Nothing competes with it. Featured and Premium are deliberately neutral.
+3. **Black does the work, yellow signals the brand.** Primary Black marks primary actions, focus, selection and the current location. Signal Yellow is a brand fill in three places only (§2a). Featured and Premium are deliberately neutral.
 4. **State is never colour alone.** Every status has a word, and an icon where space allows.
 5. **Touch first.** Every surface uses touch density. Only the Owner desktop (1024px and up) opts into compact density.
-6. **Promise only what the backend can back.** Freshness, stock confirmation, Verified and "Nearest in stock" stay hidden until the data supports them (§17).
+6. **Promise only what the backend can back.** Freshness, stock confirmation, Verified, "Nearest in stock", currencies other than PHP and guaranteed fitment stay hidden until the data supports them (§17, `docs/PRODUCT.md` §5).
 
 ## 2. Colour
 
-Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-primary`, `border-primary` and so on.
+Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-primary`, `border-primary` and so on. Values follow the brand guide's Zinc Signal palette; tokens the guide does not name (tertiary text, input boundary, hover) were chosen to meet the contrast rules below.
 
 ### Surfaces and text
 
-| Token                                       | Value     | Use                                                                                                                                                        |
-| ------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--background`                              | `#EDF2F4` | Shared page ground, now used only by the auth screens. The Rider and Owner apps re-value it to white (§16c, §16d); the Owner desktop uses `#F1F2F3` (§16e) |
-| `--card`, `--popover`                       | `#FFFFFF` | Cards, sheets, dialogs, menus, inputs                                                                                                                      |
-| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0` | Tint: photo tiles, tags, steppers, segmented tracks, subtle buttons                                                                                        |
-| `--secondary-hover`                         | `#DBE5E9` | Hover on tint                                                                                                                                              |
-| `--hover`                                   | `#F5F8F9` | Row and card hover                                                                                                                                         |
-| `--selected`                                | `#E9F2F5` | Selected table row                                                                                                                                         |
-| `--foreground`                              | `#102229` | Ink: primary text                                                                                                                                          |
-| `--muted-foreground`                        | `#47585F` | Secondary text and meta                                                                                                                                    |
-| `--foreground-tertiary`                     | `#5C6C74` | Tertiary text and placeholders                                                                                                                             |
+| Token                                       | Value     | Use                                                                                                                                       |
+| ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `--background`                              | `#F7F6F2` | Ground: the shared default, kept by the auth screens and the Owner desktop. The Customer and Owner phone apps re-value it to white (§16c) |
+| `--card`, `--popover`                       | `#FFFFFF` | Surface: headers, cards, sheets, dialogs, menus, inputs, the Owner sidebar                                                                |
+| `--surface-muted`, `--muted`, `--secondary` | `#F0EFEA` | Soft: photo tiles, tags, steppers, segmented tracks, secondary buttons                                                                    |
+| `--secondary-hover`                         | `#E7E5DF` | Hover on Soft                                                                                                                             |
+| `--hover`                                   | `#F7F6F2` | Row and card hover                                                                                                                        |
+| `--selected`                                | `#F0EFEA` | Selected table row (with a black leading edge where space allows; never a status colour)                                                  |
+| `--foreground`                              | `#18191C` | Ink: primary text                                                                                                                         |
+| `--muted-foreground`                        | `#5B5F66` | Muted: secondary text and meta                                                                                                            |
+| `--foreground-tertiary`                     | `#666A71` | Tertiary text and placeholders                                                                                                            |
 
 ### Lines
 
 | Token                       | Value     | Use                                                             |
 | --------------------------- | --------- | --------------------------------------------------------------- |
-| `--border`                  | `#E3E9EC` | Hairline: row separators only. Also the default `border` colour |
-| `--rule`                    | `#D3DCE0` | Pinned table-header rule                                        |
-| `--input`, `--input-border` | `#768893` | Input boundary, the one control that keeps a visible edge       |
+| `--border`                  | `#E5E3DD` | Hairline: row separators only. Also the default `border` colour |
+| `--rule`                    | `#D6D4CD` | Pinned table-header rule                                        |
+| `--input`, `--input-border` | `#808287` | Input boundary, the one control that keeps a visible edge       |
 
-### Brand
+### Primary
 
-| Token                              | Value                 | Use                                                                                                                        |
-| ---------------------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `--primary`                        | `#0E5266`             | Petrol: primary action, links, focus, current state                                                                        |
-| `--primary-hover`                  | `#0A4252`             | Petrol deep: hover and pressed                                                                                             |
-| `--primary-soft`                   | `#DDF0F2`             | Soft petrol, leaning toward aqua since the Meron brand pass (was `#DFECF1`): secondary buttons, info notices, selected nav |
-| `--primary-soft-hover`             | `#D2E4EB`             | Hover on soft petrol                                                                                                       |
-| `--primary-foreground`             | `#FFFFFF`             | Text on petrol                                                                                                             |
-| `--ring`                           | `#0E5266`             | Focus rings and outlines                                                                                                   |
-| `--accent` / `--accent-foreground` | `#E5EDF0` / `#102229` | **Neutral** keyboard/hover highlight in menus and selects (the shadcn convention). Not a brand accent. Copper is retired   |
+| Token                              | Value                 | Use                                                                                  |
+| ---------------------------------- | --------------------- | ------------------------------------------------------------------------------------ |
+| `--primary`                        | `#1E1F22`             | Primary Black: primary action, links, focus, selected chips, active navigation       |
+| `--primary-hover`                  | `#34363B`             | Hover and pressed (lighter, since black cannot get darker)                           |
+| `--primary-soft`                   | `#F0EFEA`             | Soft neutral: secondary buttons, info notices, soft selected states                  |
+| `--primary-soft-hover`             | `#E7E5DF`             | Hover on soft                                                                        |
+| `--primary-foreground`             | `#FFFFFF`             | Text on Primary Black                                                                |
+| `--ring`                           | `#1E1F22`             | Focus rings and outlines                                                             |
+| `--accent` / `--accent-foreground` | `#F0EFEA` / `#18191C` | **Neutral** keyboard/hover highlight in menus and selects (the shadcn convention)    |
 
 ### Status
+
+Stock statuses belong to the app and never change with the brand.
 
 | Token           | Value     | Soft fill                      | Use                          |
 | --------------- | --------- | ------------------------------ | ---------------------------- |
@@ -63,36 +65,45 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 
 The `*-foreground` partner of each is white, for solid fills.
 
-### 2a. Brand accents (Meron)
+### 2a. Brand colours and the Partrove identity
 
-Petrol stays the foundation: primary actions, focus, selection, the header bars and the logo's anchor. Aqua and coral are the brand's two accents. They bring warmth and recognition in a few deliberate places, without turning the app into a multicolour interface.
+| Token                    | Value     | Use                                                                                                    |
+| ------------------------ | --------- | ------------------------------------------------------------------------------------------------------ |
+| `--brand-black`          | `#1E1F22` | Fixed Primary Black for the logo and map markers, so it never shifts with `--primary`                  |
+| `--brand-yellow`         | `#F4B400` | Signal Yellow. **A fill only**, in exactly three places (below). 1.85:1 on white, so never text or a symbol on light |
+| `--brand-soft`           | `#F0EFEA` | The disc behind the empty-state illustration                                                           |
+| `--brand-dark-ground`    | `#131416` | Dark ground from the brand guide (reserved; the brand panels use Primary Black)                        |
+| `--brand-watermark-dark` | `#2A2C30` | Bolt Pin watermark on Primary Black panels (tone on tone)                                              |
+| `--brand-watermark-light`| `#ECEAE4` | Bolt Pin watermark on white or Ground (tone on tone)                                                   |
 
-| Token                                              | Value     | Contrast                                   | Use                                                                    |
-| -------------------------------------------------- | --------- | ------------------------------------------ | ---------------------------------------------------------------------- |
-| `--brand-petrol`                                   | `#0E5266` | 8.7 on white                               | Fixed copy of petrol for the logo, so it never shifts with `--primary` |
-| `--brand-aqua` (`bg-brand-aqua`)                   | `#7CC7CF` | ink on it 8.5; 4.5 on petrol; 2.1 on white | Fills carrying ink text, "done" progress, glyphs on petrol             |
-| `--brand-aqua-soft`                                | `#E6F5F7` | ink on it 14                               | Quiet surfaces in illustrations                                        |
-| `--brand-aqua-deep`                                | `#167A87` | 5.0 on white                               | An aqua glyph on a light surface, where aqua itself would be too pale  |
-| `--brand-coral` (`bg-brand-coral`)                 | `#FF8A5B` | ink on it 7.1; 3.7 on petrol; 2.6 on white | Fills carrying ink text, never white text (2.3:1)                      |
-| `--brand-coral-soft`                               | `#FFEEE6` | ink on it 14.5                             | Quiet surfaces in illustrations                                        |
-| `--brand-coral-strong` (`text-brand-coral-strong`) | `#D9561F` | 4.0 on white                               | A coral glyph on a light surface. Used only for the saved bookmark     |
+**Components** (`src/components/brand/Partrove.tsx`), all drawn from the approved SVGs with their geometry unchanged:
 
-**Where the accents appear (and nowhere else without a decision):**
+- `PartroveMark`: the Round 3 Bolt Pin. `black` on light, `yellow` or `white` on dark. `small` switches to the approved small drawing (no thread cuts, larger bore) at 24px and below.
+- `PartroveTile`: the yellow tile with a black Bolt Pin (app icon artwork; the collapsed Owner sidebar).
+- `PartroveWordmark`: the Round 8 Candidate B machined wordmark with the finalized spacing. Artwork, never a font.
+- `PartroveLogo`: `horizontal` (light pages: landing header, onboarding, public shop, error pages, offline page), `compact` (yellow tile + name: the Customer headers and the Owner sidebar), `stacked` (the phone landing panel). Tones `light`, `dark` (yellow symbol, white name on Primary Black), `mono-black`, `mono-white`.
+- `BoltPinWatermark`: a large, quiet crop for the Primary Black brand panels (auth, landing, the Owner "Today" band) and, with `onLight`, white surfaces (the landing hero, the Customer Discover band).
+- `BoltPinIllustration`: a black Bolt Pin on a Soft disc for friendly empty states only ("nothing here yet"). Errors, not-found and filtered "no match" states keep a plain glyph.
+- `PartroveLoader`: the approved drop-and-settle motion for "Signing you in", `motion-safe` only.
 
-- **The logo** (`MeronLogo`, `MeronMark`, `MeronWordmark` in `src/components/brand/Meron.tsx`): headers, the Owner sidebar, auth, landing, error pages, onboarding, the public shop page, and the map pins.
-- **Brand surfaces:** the petrol auth panels, the landing page, the Rider Discover band and the Owner Today band carry a large, quiet crop of the three modules (`ModulesWatermark`). It is tone on tone by default; `accent` lets the square show a trace of aqua (coral over petrol at low strength turns muddy, so the pill stays tone on tone).
-- **Illustrations:** `EmptyState illustration` shows the three modules in colour for friendly "nothing here yet" moments only (no saved shops, first-use stock, all caught up). Errors, not-found and filtered "no match" states keep the plain glyph.
-- **Interactions:** the unread count on the notification bell is coral with ink text; the saved bookmark fills coral-strong; the highlighted map pin turns coral; "done" steps in onboarding are aqua; the "Signing you in" loader lights the modules in turn (`MeronLoader`, `motion-safe` only); confetti uses petrol, aqua and coral.
-- **Soft petrol** now leans toward aqua, so every selected state, secondary button and info notice carries a hint of the brand without any new class.
+**Where Signal Yellow appears (and nowhere else without a decision):**
+
+1. **The logo tile**: compact logos in the Customer headers and Owner sidebar, the collapsed sidebar tile, and the symbol of `dark`-tone logos on Primary Black (approved "On dark" usage, 10:1).
+2. **The app icon**: favicons, PWA and Apple touch icons.
+3. **The active map marker**: 36px yellow disc with a 2.5px Primary Black outline and a black Bolt Pin (the outline lifts it from 1.5:1 to 13.7:1 against the map). The normal marker is a 32px Primary Black disc with a 2px white border and a white Bolt Pin. Cluster markers are Primary Black.
+
+(The brand guide also allows yellow for dark-mode primary buttons; dark mode is not designed, §19.)
 
 **Rules:**
 
-1. **Accents are never a status.** Stock, success, warning and error keep their own tokens, words and icons (§10). Aqua and coral never colour a stock chip, a price, a quantity or a "Listed" line. Coral (hue 17°) is the accent nearest the amber and red tokens, so it never sits beside a status chip as a fill.
-2. **Never as text on white.** Aqua is 2.1:1 and coral 2.6:1 on white. For a glyph on a light ground use `brand-aqua-deep` or `brand-coral-strong`; for a fill use ink text.
-3. **Filled accents carry ink, not white:** `text-foreground` on `bg-brand-aqua` or `bg-brand-coral`.
-4. **State is still not colour alone** (§10, §16). The saved bookmark also fills; "done" steps also show a check; the bell shows a number.
-5. **Charts are unchanged.** The categorical slots in §2 are colour-vision-validated and the accents are not part of them. A single-series chart stays petrol.
-6. **One accent per moment.** A surface shows the logo's three colours together, or one accent on its own, not several accents competing.
+1. **Yellow is never a status** and never sits beside a stock label: "Low stock" is dark amber on cream, and yellow next to it would blur the warning.
+2. **Never yellow as text, or as a symbol on a light ground.**
+3. **Primary Black does the functional work:** primary buttons, focus, selected chips, the active item in the Customer desktop header (a black pill with white text), unread counts (black with white text; white with ink on the Primary Black band), the saved bookmark, and the step indicator's current step. Completed onboarding steps use the success token with a check.
+4. **State is still not colour alone** (§10, §16).
+5. **Charts are unchanged.** The categorical slots below are colour-vision-validated. A single-series chart is Primary Black.
+6. **Headers are white.** The Customer desktop header and the phone Discover header and band are white surfaces with the compact logo (the browser `theme-color` is white). Primary Black panels are reserved for the auth and landing brand panels and the Owner phone "Today" identity band.
+7. **Clear space and minimum sizes** follow the brand guide: horizontal logo at least 20px tall, compact 22px, stacked 64px, symbol 16px.
+8. **Horizontal lockup, optical correction (2026-11-01).** The package's horizontal files put the symbol's top on the cap line (brand guide p.7), so the pin hangs 0.45 cap-heights below the baseline and the name reads as sitting high, most visibly next to nav text and buttons. `PartroveLogo layout="horizontal"` (and the inline logo in `public/offline.html`) raises the symbol by 21 wordmark units (0.15 cap-heights), centring it between the name's cap-height and x-height centres, and tightens the viewBox to the artwork plus the package's 5.44 margin so `items-center` rows centre on the lockup's optical middle. The symbol size, the 0.38 X gap and both drawings are unchanged, and the package files are not modified. The compact and stacked lockups were reviewed and are already balanced; they are used as delivered. If the brand owner adopts this correction, the package's horizontal SVG/PNG exports and the "symbol top on the cap line" proportion note should be updated to match.
 
 ### Charts
 
@@ -101,18 +112,10 @@ Petrol stays the foundation: primary actions, focus, selection, the header bars 
 | `--chart-1` | `#3096CB` | First series                          |
 | `--chart-2` | `#5A43A4` | Second series                         |
 | `--chart-3` | `#C04D6E` | Third series                          |
-| `--chart-4` | `#6B7C85` | Neutral: "Other"                      |
-| `--chart-5` | `#A7B4BA` | Neutral: comparison or baseline lines |
+| `--chart-4` | `#6B6F76` | Neutral: "Other"                      |
+| `--chart-5` | `#B4B2AB` | Neutral: comparison or baseline lines |
 
-Assign 1–3 in this fixed order; never cycle them. A fourth or later series folds into "Other". Every chart with two or more series keeps a legend.
-
-The three categorical slots were validated with a colour-vision-deficiency checker:
-
-- worst pair under colour-blind simulation: ΔE 14.0 (all pairs);
-- worst pair under normal vision: ΔE 21.8;
-- each slot is at least 3:1 on white.
-
-Petrol is not a categorical chart colour: it fails the categorical lightness band and merges with blue under colour-blind simulation. A chart with a single series has no identity to separate, so it is petrol (§16e).
+Assign 1–3 in this fixed order; never cycle them. A fourth or later series folds into "Other". Every chart with two or more series keeps a legend. Slots 1–3 are unchanged from the validated Meron set (worst pair under colour-blind simulation ΔE 14.0; each at least 3:1 on white); slots 4–5 were re-toned to the warm neutrals.
 
 ### Contrast
 
@@ -120,24 +123,23 @@ All values are WCAG 2.x ratios of the implemented tokens.
 
 | Pair                                                   | Ratio              | Requirement    |
 | ------------------------------------------------------ | ------------------ | -------------- |
-| Ink on white / background                              | 16.37 / 14.51      | 4.5            |
-| Secondary text on white / background / tint            | 7.42 / 6.58 / 6.26 | 4.5            |
-| Tertiary text on white / background / tint             | 5.45 / 4.83 / 4.60 | 4.5            |
-| Petrol on white / background / soft petrol             | 8.69 / 7.70 / 7.37 | 4.5            |
-| White on petrol                                        | 8.69               | 4.5            |
+| Ink on white / Ground / Soft                           | 17.58 / 16.26 / 15.27 | 4.5         |
+| Muted text on white / Ground / Soft                    | 6.42 / 5.93 / 5.57 | 4.5            |
+| Tertiary text on white / Ground / Soft                 | 5.43 / 5.02 / 4.72 | 4.5            |
+| Primary Black on white / Ground / Soft                 | 16.48 / 15.24 / 14.31 | 4.5         |
+| White on Primary Black / on its hover                  | 16.48 / 12.09      | 4.5            |
+| Black Bolt Pin on Signal Yellow                        | 8.93               | 3.0 (non-text) |
+| Signal Yellow on Primary Black                         | 8.93               | 3.0 (non-text) |
+| Signal Yellow on white                                 | 1.85               | **fails**: never used |
 | Success / warning / destructive on white               | 5.56 / 5.70 / 6.54 | 4.5            |
+| Success / warning / destructive on Ground              | 5.14 / 5.27 / 6.04 | 4.5            |
 | Success / warning / destructive on their soft fills    | 4.86 / 5.06 / 5.58 | 4.5            |
-| Secondary text on each soft fill (notice descriptions) | 6.15–6.59          | 4.5            |
-| Input boundary on white / background / tint            | 3.68 / 3.26 / 3.10 | 3.0 (non-text) |
-| Focus ring on white / background                       | 8.69 / 7.70        | 3.0 (non-text) |
+| Muted text on each soft fill (notice descriptions)     | 5.48–5.69          | 4.5            |
+| Input boundary on white / Ground / Soft                | 3.85 / 3.56 / 3.34 | 3.0 (non-text) |
+| Focus ring on white / Ground                           | 16.48 / 15.24      | 3.0 (non-text) |
 | Chart 1 / 2 / 3 on white                               | 3.31 / 7.57 / 4.64 | 3.0 (non-text) |
 
-**Restrictions:**
-
-- **Tertiary text never sits on the nav-highlight fill** (`--sidebar-accent` `#D9E8EE`): it reaches only 4.34:1. Use secondary text (5.91:1) or petrol there.
-- **Tertiary text on soft petrol is the floor** (4.52:1). Don't put it on anything darker.
-
-**Surface separation is tonal by design.** Card on background is 1.13:1 and the hairline on white is 1.23:1. Neither is meant to carry meaning. Cards rely on elevation (§4); interactive cards are identified by their content.
+**Surface separation is tonal by design.** White on Ground is 1.08:1 and the hairline on white is 1.28:1. Neither is meant to carry meaning. Cards rely on elevation (§4); interactive cards are identified by their content.
 
 ## 3. Radius
 
@@ -155,7 +157,7 @@ The legacy scale, `rounded-sm` to `rounded-4xl`, is unchanged so unmigrated scre
 
 ## 4. Elevation
 
-Shadows are tinted with petrol ink, `rgb(16 34 41)`.
+Shadows are tinted with ink, `rgb(24 25 28)`.
 
 | Class           | Use                                                                         |
 | --------------- | --------------------------------------------------------------------------- |
@@ -226,7 +228,7 @@ Text size does not change with density. `useOwnerGround` sets the attribute on `
 | Token              | Value                        | Use                                               |
 | ------------------ | ---------------------------- | ------------------------------------------------- |
 | `--duration-quick` | 120ms                        | Owner desktop interactions, control state changes |
-| `--duration-base`  | 200ms                        | Rider interactions, dialogs                       |
+| `--duration-base`  | 200ms                        | Customer interactions, dialogs                       |
 | `--duration-sheet` | 260ms                        | Sheets and drawers                                |
 | `ease-standard`    | `cubic-bezier(0.2, 0, 0, 1)` | Everything                                        |
 
@@ -239,7 +241,7 @@ Use them as `duration-(--duration-quick) ease-standard`.
 - **Sheets and the phone notification sheet:** open at `--duration-sheet`, leave at `--duration-base`. The overlay follows the panel.
 - **Content that changes in place** use `useEnterMotion` (`src/hooks/useEnterMotion.ts`), a Web Animation that fades (and optionally rises a few pixels) when a key changes. It remounts nothing, so queries, scroll, form state, signed photos and the map are untouched, and it is skipped under reduced motion (which a CSS rule cannot do for a Web Animation).
   - The Owner page area fades in on every navigation (8px rise below 1024px, fade only from 1024px). The sidebar and header are not part of it.
-  - The Rider page area fades only. Part and Shop detail hold a fixed contact bar, which a transform on the container would displace while it plays.
+  - The Customer page area fades only. Part and Shop detail hold a fixed contact bar, which a transform on the container would displace while it plays.
   - A Stock filter, sort, search or page change dips the list to 40% and settles in 140ms. The Insights series switch does the same to the chart.
 - **Content that replaces a skeleton** uses `animate-content-in` (a 120ms mount fade, CSS only).
 - A read notification's unread bar fades rather than blinking.
@@ -261,7 +263,7 @@ Use them as `duration-(--duration-quick) ease-standard`.
   - 16px inside buttons (automatic);
   - 18–20px in rows and navigation;
   - 24px for category icons.
-- **Category icons:** `CategoryIcon` (`src/components/system/`) holds the nine categories from `src/lib/validation.ts` plus the Rider mark (`scooter`). They carry the `lucide` class, so they share the stroke.
+- **Category icons:** `CategoryIcon` (`src/components/system/`) holds the nine categories from `src/lib/validation.ts` plus the Customer mark (`scooter`). They carry the `lucide` class, so they share the stroke.
 - **Accessibility:** decorative icons are `aria-hidden`. Icon-only buttons need an `aria-label`.
 - **Navigation:** the active tab icon uses a heavier 2.25 stroke. It arrives with the shells in Phases 2, 4 and 5.
 
@@ -294,14 +296,14 @@ A selected state always has a cue stronger than a pale fill.
 
 | Element                                    | Selected / current treatment                                                      |
 | ------------------------------------------ | --------------------------------------------------------------------------------- |
-| Segmented tabs (`TabsList` default)        | Petrol-filled segment, white semibold text, resting shadow, on a tint track       |
-| Page tabs (`TabsList variant="underline"`) | 2px petrol underline, semibold ink text                                           |
+| Segmented tabs (`TabsList` default)        | Black-filled segment, white semibold text, resting shadow, on a tint track       |
+| Page tabs (`TabsList variant="underline"`) | 2px Primary Black underline, semibold ink text                                           |
 | Table row                                  | `bg-selected` (via `data-state="selected"`)                                       |
-| Select item                                | Semibold text plus a petrol check; the keyboard highlight is the neutral `accent` |
+| Select item                                | Semibold text plus a Primary Black check; the keyboard highlight is the neutral `accent` |
 | Menu item                                  | Neutral `accent` highlight                                                        |
-| Switch / radio                             | Petrol fill or petrol ring with a petrol dot                                      |
-| Navigation item                            | Soft petrol pill, petrol text, heavier icon (shells, Phases 2/4/5)                |
-| Filter chip                                | Petrol fill, white text (Phase 2)                                                 |
+| Switch / radio                             | Black fill or Primary Black ring with a Primary Black dot                                      |
+| Navigation item                            | Customer desktop header: Primary Black pill, white text, heavier icon. Owner sidebar and both phone tab bars: soft pill, ink text, heavier icon (Primary Black stays on the "Add" action beside them) |
+| Filter chip                                | Black fill, white text (Phase 2)                                                 |
 
 ## 12. Components
 
@@ -309,18 +311,18 @@ A selected state always has a cue stronger than a pale fill.
 
 | Component                 | Treatment and API                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                  | **Variants:**<br>• `default` (petrol);<br>• `secondary` (soft petrol);<br>• `subtle` (tint, e.g. Cancel);<br>• `ghost`;<br>• `destructive`;<br>• `destructiveGhost`;<br>• `link`.<br>**Sizes:** `default`, `sm`, `xs`, `lg`, `icon`, `iconSm`, all driven by the density tokens.<br>**Shape and behaviour:** radius `rounded-field`; no outlines; press scale only under `motion-safe`.<br>**Retired:** `accent` is removed; `outline` is a deprecated alias of `secondary` (§19) |
-| `Input`, `Textarea`       | **Shape:** white field with a `border-input` edge, `rounded-field`, height `--control-height`.<br>**Text:** always 16px.<br>**Focus:** petrol border plus a soft 3px petrol ring.<br>**Invalid:** `aria-invalid` turns the border destructive.<br>**Disabled:** tint fill                                                                                                                                                                                                         |
-| `Select`                  | **Trigger:** matches `Input`.<br>**List:** borderless, `shadow-sheet`, `rounded-touch`.<br>**Items:** at least 40px tall, `rounded-tag`; the checked item is semibold with a petrol check                                                                                                                                                                                                                                                                                         |
+| `Button`                  | **Variants:**<br>• `default` (Primary Black);<br>• `secondary` (soft neutral);<br>• `subtle` (tint, e.g. Cancel);<br>• `ghost`;<br>• `destructive`;<br>• `destructiveGhost`;<br>• `link`.<br>**Sizes:** `default`, `sm`, `xs`, `lg`, `icon`, `iconSm`, all driven by the density tokens.<br>**Shape and behaviour:** radius `rounded-field`; no outlines; press scale only under `motion-safe`.<br>**Retired:** `accent` is removed; `outline` is a deprecated alias of `secondary` (§19) |
+| `Input`, `Textarea`       | **Shape:** white field with a `border-input` edge, `rounded-field`, height `--control-height`.<br>**Text:** always 16px.<br>**Focus:** Primary Black border plus a soft 3px Primary Black ring.<br>**Invalid:** `aria-invalid` turns the border destructive.<br>**Disabled:** tint fill                                                                                                                                                                                                         |
+| `Select`                  | **Trigger:** matches `Input`.<br>**List:** borderless, `shadow-sheet`, `rounded-touch`.<br>**Items:** at least 40px tall, `rounded-tag`; the checked item is semibold with a Primary Black check                                                                                                                                                                                                                                                                                         |
 | `Card`                    | `rounded-card bg-card shadow-rest`, no border                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `Badge` (our **Tag**)     | **Shape:** `rounded-tag`, 12px semibold, no border or shadow.<br>**Variants:** `default` (petrol), `secondary` (tint), `brand` (soft petrol), `success`, `warning`, `destructive`; `outline` is deprecated                                                                                                                                                                                                                                                                        |
+| `Badge` (our **Tag**)     | **Shape:** `rounded-tag`, 12px semibold, no border or shadow.<br>**Variants:** `default` (Primary Black), `secondary` (tint), `brand` (soft neutral), `success`, `warning`, `destructive`; `outline` is deprecated                                                                                                                                                                                                                                                                        |
 | `Tabs`                    | `TabsList variant="segmented"` (default) or `"underline"`; triggers inherit the variant (§11)                                                                                                                                                                                                                                                                                                                                                                                     |
 | `Dialog`, `AlertDialog`   | **Shape:** `rounded-sheet`, `shadow-sheet`, no border, 16px side margin on phones.<br>**Overlay:** ink at 40%.<br>**Text:** titles use `font-title`.<br>**Actions:** `AlertDialogAction variant="destructive"` for destructive confirms; `AlertDialogCancel` is `subtle`                                                                                                                                                                                                          |
 | `Drawer` (vaul), `Sheet`  | **Shape:** `shadow-sheet`, no border. The drawer is `rounded-t-sheet`. Top and bottom sheets round their inner edge; side sheets stay square.<br>**Motion:** sheet duration and standard easing.<br>**Drawer handle:** `bg-rule`                                                                                                                                                                                                                                                  |
 | `Popover`, `DropdownMenu` | `rounded-touch`, `shadow-sheet`, no border; items `rounded-tag` with a neutral highlight; labels use `text-label`                                                                                                                                                                                                                                                                                                                                                                 |
 | Toasts (`sonner`)         | `rounded-touch`, `shadow-sheet`, no border. The offsets above the new bottom bars are set when the shells change (Phase 2/4)                                                                                                                                                                                                                                                                                                                                                      |
-| `Switch`                  | 40×24 track (tint with an `input` edge when off, petrol when on) and a white thumb. The hit area extends to 44px                                                                                                                                                                                                                                                                                                                                                                  |
-| `RadioGroup`              | 20px ring in `border-input`, petrol when checked. The control's own hit area extends to 40px. Wrap each option in a full-row `Label` (as `PartEditor` does) for a 44px target                                                                                                                                                                                                                                                                                                     |
+| `Switch`                  | 40×24 track (tint with an `input` edge when off, Primary Black when on) and a white thumb. The hit area extends to 44px                                                                                                                                                                                                                                                                                                                                                                  |
+| `RadioGroup`              | 20px ring in `border-input`, Primary Black when checked. The control's own hit area extends to 40px. Wrap each option in a full-row `Label` (as `PartEditor` does) for a 44px target                                                                                                                                                                                                                                                                                                     |
 | `Skeleton`                | `bg-foreground/[0.07]`, `rounded-control`, pulse only under `motion-safe`                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `Table`                   | **Lines:** hairline row separators, no vertical lines.<br>**Header:** `text-label`, sticky inside the wrapper, with a `--rule` underline.<br>**Rows:** hover `bg-hover`, selected `bg-selected`.<br>**Pinned header:** pass `containerClassName` with a bounded height. If the rows hold no focusable controls, also pass `scrollLabel` so keyboard users can scroll the region                                                                                                   |
 
@@ -329,12 +331,12 @@ A selected state always has a cue stronger than a pale fill.
 | Component                       | Treatment                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Notice`                        | Borderless soft status fill, icon plus title (§10)                                                                                                                                                                                                                                                                                |
-| `EmptyState`                    | Resting card with a plain petrol glyph; no dashed border, no icon chip                                                                                                                                                                                                                                                            |
+| `EmptyState`                    | Resting card with a plain Primary Black glyph; no dashed border, no icon chip                                                                                                                                                                                                                                                            |
 | `FormSection`                   | "Heading plus spacing": no card. Phones stack the heading above its fields; from `md` the heading takes its own column (13rem) beside them. Sections are divided by one hairline. Used by the part editor, Shop profile, Account and Onboarding (§16d). `panel` makes it a white panel from `lg`, heading above the fields (§16e) |
-| `NotificationItem`              | Flat row for both roles (§16c): plain coloured glyph, hairline separator, unread as a petrol bar plus dot plus petrol time. The `audience` prop only decides where a row leads. The Owner card rows (resting cards, unread on soft petrol) were removed in Phase 6                                                                |
+| `NotificationItem`              | Flat row for both roles (§16c): plain coloured glyph, hairline separator, unread as a Primary Black bar plus dot plus Primary Black time. The `audience` prop only decides where a row leads. The Owner card rows (resting cards, unread on soft neutral) were removed in Phase 6                                                                |
 | `NotificationBell`              | The bell for both roles: a bottom sheet below 768px and a popover from 768px up (§16c). `CustomerNotificationButton` and `OwnerBell` are thin wrappers that name the audience                                                                                                                                                     |
 | `NotificationGroups`            | Unread, Recent and Earlier as section labels followed by flat rows. Used by the bell panel and both notification pages                                                                                                                                                                                                            |
-| `SearchEmpty`                   | Rider "No parts found": names the term, says only what was returned, and offers Clear filters, Clear search and Search within 50 km                                                                                                                                                                                               |
+| `SearchEmpty`                   | Customer "No parts found": names the term, says only what was returned, and offers Clear filters, Clear search and Search within 50 km                                                                                                                                                                                               |
 | `FeaturedBadge`, `PremiumCrown` | Neutral: a tint tag with an outline star; the crown takes the surrounding text colour (decision 3)                                                                                                                                                                                                                                |
 | `DistanceBadge`                 | Plain text with a pin, `tabular-nums`. "Distance unavailable" when unknown (§13)                                                                                                                                                                                                                                                  |
 | `ListingBoostCard`              | Tint panel, `secondary` boost button; the demo disclaimer is unchanged                                                                                                                                                                                                                                                            |
@@ -351,13 +353,13 @@ These pieces have no data access; the caller owns state and side effects.
 | `PhotoTile`                      | Tinted photo frame without a border (§15)                                                              |
 | `KeyHint`                        | Visible keyboard-shortcut hint (Owner desktop)                                                         |
 | `GroupedList`, `GroupedListItem` | Resting card with inset hairline separators (§9)                                                       |
-| `CategoryIcon`                   | Category glyphs plus the Rider mark (§8)                                                               |
+| `CategoryIcon`                   | Category glyphs plus the Customer mark (§8)                                                               |
 
 `ContactActions` (Call, Viber, Directions, Facebook) is built in Phase 2 with the contact bar, because it carries the analytics tracking rules.
 
 ## 13. Answer line
 
-The answer line is the Rider's answer: stock and distance on one line.
+The answer line is the Customer's answer: stock and distance on one line.
 
 **Stock:**
 
@@ -368,7 +370,7 @@ The answer line is the Rider's answer: stock and distance on one line.
 **Distance:**
 
 - **Format:** `formatDistance` gives "Under 100 m", whole tens of metres below 1 km, and one decimal in km above.
-- **Unknown:** "Distance unavailable". Either the Rider's or the shop's location can be missing, so the wording blames neither.
+- **Unknown:** "Distance unavailable". Either the Customer's or the shop's location can be missing, so the wording blames neither.
 
 **Never on the line:**
 
@@ -410,8 +412,8 @@ The answer line is the Rider's answer: stock and distance on one line.
   - switch and radio states;
   - chart lines (§2).
 - **Focus is always visible.**
-  - The global `:focus-visible` style is a 2px petrol outline, offset 2px.
-  - Components may replace it with a 2px petrol ring.
+  - The global `:focus-visible` style is a 2px Primary Black outline, offset 2px.
+  - Components may replace it with a 2px Primary Black ring.
   - Never remove focus styling without a replacement.
 - **Touch targets** are at least 44px on touch surfaces.
   - The switch extends its own hit area to 44px.
@@ -422,7 +424,7 @@ The answer line is the Rider's answer: stock and distance on one line.
 - **Reduced motion is honoured** (§7).
 - **Real-device check (Phase 6):** a low-cost Android phone at low brightness. If cards blend into the background, deepen `--background` one step.
 
-## 16a. Rider phone shell (Phase 2)
+## 16a. Customer phone shell (Phase 2)
 
 **Geometry tokens** (`src/styles.css`):
 
@@ -440,7 +442,7 @@ The answer line is the Rider's answer: stock and distance on one line.
 
 **Bars:**
 
-- **Tab bar:** Discover · Search · Saved · Account (decision 5; routes unchanged). The active item is a soft petrol pill with a heavier icon. It is hidden on Part and Shop detail (`isRiderDetailPath` in `src/lib/rider-paths.ts`), where the contact bar replaces it. The layout, the tab bar and the toast offsets all read that one function.
+- **Tab bar:** Discover · Search · Saved · Account (decision 5; routes unchanged). The active item is a soft neutral pill with a heavier icon. It is hidden on Part and Shop detail (`isRiderDetailPath` in `src/lib/rider-paths.ts`), where the contact bar replaces it. The layout, the tab bar and the toast offsets all read that one function.
 - **Contact bar** (`ContactBar`): sheet-radius top corners, `shadow-bar`, 50px buttons, insets applied at the bottom and both sides. Toasts sit above whichever bar is showing.
 - **Top bars:** on the page background with no rule. They gain `shadow-topbar` once the page scrolls (Home, Search, Notifications).
 
@@ -451,11 +453,11 @@ The answer line is the Rider's answer: stock and distance on one line.
   - The first available channel is the primary action; Directions always exists because it falls back to an address search.
   - Tracking is unchanged: `call_click` only with a phone number, `viber_click` only with a Viber number, `direction_click` on every directions tap, nothing for Facebook.
   - `layout="bar"` is the phone row (Directions and Facebook become icon buttons with labels for assistive tech); `layout="grid"` is for desktop panels.
-- **`PartResultCard`**: the one Rider part card (`layout="list"` for phones, `"grid"` for grids and shop inventory). It shows an answer line (stock and distance), fitment from `compatible_models`, and a category glyph when there is no photo. It replaces `PartListCard`, `PartProductCard` and `PartGridCard`.
-- **`Chip`** (`src/components/system/`; the class helper is `chipClass` in `src/lib/chip.ts`, for link chips): 36px chip with a 44px hit area; selected is petrol fill with white text. Search uses chips for category and condition, writing the same URL params as the filter drawer.
+- **`PartResultCard`**: the one Customer part card (`layout="list"` for phones, `"grid"` for grids and shop inventory). It shows an answer line (stock and distance), fitment from `compatible_models`, and a category glyph when there is no photo. It replaces `PartListCard`, `PartProductCard` and `PartGridCard`.
+- **`Chip`** (`src/components/system/`; the class helper is `chipClass` in `src/lib/chip.ts`, for link chips): 36px chip with a 44px hit area; selected is Primary Black fill with white text. Search uses chips for category and condition, writing the same URL params as the filter drawer.
 - **`ShopCard`**: a tile for scrolling rows and a row for grouped lists (`GroupedListItem`). The saved state everywhere is a bookmark (`Bookmark` icon): Saved means shops.
 
-**One tree:** Rider pages mount one responsive tree (`useIsDesktop`, breakpoint 1024px), not a hidden phone tree beside a desktop one. Authenticated routes are client-rendered (`ssr: false`), so the first render already knows the width. Don't use `useIsDesktop` in a server-rendered route without a hydration plan.
+**One tree:** Customer pages mount one responsive tree (`useIsDesktop`, breakpoint 1024px), not a hidden phone tree beside a desktop one. Authenticated routes are client-rendered (`ssr: false`), so the first render already knows the width. Don't use `useIsDesktop` in a server-rendered route without a hydration plan.
 
 **Phone rules:**
 
@@ -463,31 +465,31 @@ The answer line is the Rider's answer: stock and distance on one line.
 - Distance reads "Distance unavailable" when it can't be computed.
 - Seller open status uses `computeOpenStatus` (`src/lib/shop-hours.ts`) with the viewer's device clock, as the shop page does.
 
-## 16b. Rider desktop (Phase 3)
+## 16b. Customer desktop (Phase 3)
 
-Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16a). Rider desktop uses touch density: only the Owner desktop goes compact.
+Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16a). Customer desktop uses touch density: only the Owner desktop goes compact.
 
 **Width:** `rider-desktop-container` (`src/styles.css`) is 80rem with 2rem side padding. The header, the Search workspace, Home, Saved, Account and both detail pages share it, so their edges line up. Notifications is a reading list and centres a narrower column.
 
 **Geometry tokens:** `--rider-desktop-nav-height` (64px) and `--rider-desktop-filterbar-height` (56px) position the sticky Search bars and the map panel.
 
-**Header** (`CustomerDesktopNav`): solid petrol (§16c), with a `shadow-topbar` only once the page scrolls (not on Search, where the filter bar below casts it).
+**Header** (`CustomerDesktopNav`): a white surface with a hairline and the compact Partrove logo (§2a), with a `shadow-topbar` only once the page scrolls (not on Search, where the filter bar below casts it).
 
-- Wordmark with the Rider mark, a search field, then Discover · Saved · Account and the notifications control. The field is the Search destination, so Search has no nav item. The active item is a white pill with petrol text and a heavier icon.
-- `/` focuses the search field unless the Rider is already typing; the field shows the key as a hint.
+- The compact Partrove logo, a search field, then Discover · Saved · Account and the notifications control. The field is the Search destination, so Search has no nav item. The active item is a Primary Black pill with white text and a heavier icon.
+- `/` focuses the search field unless the Customer is already typing; the field shows the key as a hint.
 
 **Search workspace** (`SearchWorkspace`):
 
-- A sticky chip bar: Category, Condition, Within N km, Reset (only when a filter is active), Sort, and Hide/Show map. Each chip opens a radio menu (`DropdownMenu`), so arrow keys, Enter and Esc work. A chip is petrol-filled while its filter is active. Filters apply immediately and write the same URL params as before.
+- A sticky chip bar: Category, Condition, Within N km, Reset (only when a filter is active), Sort, and Hide/Show map. Each chip opens a radio menu (`DropdownMenu`), so arrow keys, Enter and Esc work. A chip is Primary Black-filled while its filter is active. Filters apply immediately and write the same URL params as before.
 - Results and an inset map sit side by side (7:5), and the page scrolls normally. The map panel is sticky. The hovered or focused card raises, and its shop's pin is highlighted.
 - With the map hidden the results become a 3-column (4 at `xl`) grid.
-- **The map is mounted only while it is showing and there are results to plot, and its code is a separate chunk** (`LazyMapView`). Hide/Show is the Rider's choice, remembered in `localStorage` (`partsph:search-map-hidden`); `view=map` in the URL opens it. The `view` param is not written on desktop.
-- Pins stay petrol with no counts (E2). Cluster markers are petrol; a cluster's number is how many shop pins it holds, not stock.
+- **The map is mounted only while it is showing and there are results to plot, and its code is a separate chunk** (`LazyMapView`). Hide/Show is the Customer's choice, remembered in `localStorage` (`partsph:search-map-hidden`); `view=map` in the URL opens it. The `view` param is not written on desktop.
+- Pins are the approved Partrove markers (§2a): Primary Black with a white Bolt Pin, Signal Yellow with a black outline when selected (hovered in the list or opened on the map). No counts (E2). Cluster markers are Primary Black; a cluster's number is how many shop pins it holds, not stock.
 - The query, page size (20, or 100 for `view=map`), debounce, short-query rule and `search_appearance` effect still live in the page and are unchanged.
 
 **Part Detail:** gallery and specification list on the left; title, price, stock line, fitment, and a seller panel (shop, distance, open status, every contact channel through `ContactActions layout="grid"`) on the right; description below the seller.
 
-**Shop Detail:** a petrol identity band (logo, name, description, open status) continuing the header; the address, phone and full week of hours (today emphasised) and a sticky contact panel with Save overlap its lower edge; the inventory grid below. The "Back to home" footer link is dropped, as on phones.
+**Shop Detail:** a Primary Black identity band (logo, name, description, open status) continuing the header; the address, phone and full week of hours (today emphasised) and a sticky contact panel with Save overlap its lower edge; the inventory grid below. The "Back to home" footer link is dropped, as on phones.
 
 **Home:** a calm header with the location and discovery lines and two actions, category tiles with their glyphs, recently listed parts, and an "Available nearby" rail. No hero band and no metric tiles.
 
@@ -495,34 +497,36 @@ Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16
 
 **Account:** the identity block and the photo actions share one resting card.
 
-## 16c. Rider ground, petrol and notifications
+## 16c. Customer ground, headers and notifications
 
-A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel over-styled. The Rider app is **white + petrol + neutral gray + restrained status colours**, with the Meron brand accents (§2a) in the logo, illustrations and a few small interactions only.
+A tinted blue-gray Customer ground was tried and **rejected**: it made the app feel over-styled. The Customer app is **white + Primary Black + warm neutrals + restrained status colours**, with Signal Yellow only in the logo tile and the active map marker (§2a).
 
-**Rider ground: white.** The Rider layout adds `rider-ground` to `<html>` (removed on leaving the Rider app), which re-values a few tokens in `src/styles.css`. The Owner app takes the same values through `owner-ground` (§16d). Only the auth screens keep the shared pale blue-gray ground.
+**Customer ground: white.** The Customer layout adds `rider-ground` to `<html>` (removed on leaving the Customer app), which re-values a few tokens in `src/styles.css`. The Owner app takes the same values through `owner-ground` (§16d). Only the auth screens keep the shared warm Ground.
 
-| Token                                       | Shared                  | Rider                                          |
+| Token                                       | Shared                  | Customer                                          |
 | ------------------------------------------- | ----------------------- | ---------------------------------------------- |
-| `--background`                              | `#EDF2F4`               | `#FFFFFF`                                      |
-| `--surface-muted`, `--muted`, `--secondary` | `#E5EDF0`               | `#EFF1F2` (neutral gray)                       |
-| `--hover`, `--selected`, `--border`         | blue-gray               | neutral gray (`#F6F7F8`, `#F1F4F5`, `#E3E6E8`) |
-| `--elevation-rest/raised/sheet`             | soft petrol-ink shadows | the same recipe, a little firmer               |
+| `--background`                              | `#F7F6F2`               | `#FFFFFF`                                      |
+| `--surface-muted`, `--muted`, `--secondary` | `#F0EFEA`               | `#F0EFEA` (unchanged)                          |
+| `--hover`, `--selected`, `--border`         | warm neutrals           | the same (`#F7F6F2`, `#F0EFEA`, `#E5E3DD`)     |
+| `--elevation-rest/raised/sheet`             | soft ink shadows        | the same recipe, a little firmer               |
 
 `--primary-soft` is **unchanged**: it is for selected states and buttons, never for page sections or grouped content.
 
-**White on white.** The borderless surface language is kept. Cards, tiles and panels separate from the white page through soft layered petrol-ink shadows (`shadow-rest`, `shadow-raised`, `shadow-sheet`), spacing, and neutral gray tints for photo tiles and subtle controls. **No outline is added around ordinary cards, category tiles, profile sections, notification groups or content panels.** Hairlines stay structural: input boundaries, list-row separators, true section dividers (the bell panel's footer), and focus and selected states.
+**White on white.** The borderless surface language is kept. Cards, tiles and panels separate from the white page through soft layered ink-tinted shadows (`shadow-rest`, `shadow-raised`, `shadow-sheet`), spacing, and neutral gray tints for photo tiles and subtle controls. **No outline is added around ordinary cards, category tiles, profile sections, notification groups or content panels.** Hairlines stay structural: input boundaries, list-row separators, true section dividers (the bell panel's footer), and focus and selected states.
 
-**Where petrol is used.** Always solid colour, never a page tint:
+**Where Primary Black is used as a surface.** Always solid colour, never a page tint:
 
-- The desktop header bar and the phone Discover header and band. The content panel overlaps the band, as it does on Shop Detail.
-- The desktop Shop Detail identity band.
-- Selected states, primary actions and unread cues. The active nav item is a white pill with petrol text on the petrol bar.
+- The Owner phone "Today" identity band, the auth and landing brand panels, and the mobile public-shop identity band.
+- Selected states, primary actions and unread cues everywhere. The active desktop nav item is a black pill with white text.
 
-**On petrol:**
+The Customer headers (desktop header, phone Discover header and band) are **white** since the Partrove pass, so the browser `theme-color` (white) matches them.
 
-- Focus rings are white with a petrol offset (`ring-primary-foreground ring-offset-primary`).
-- The bell is a plain white glyph with a white count (`CustomerNotificationButton tone="onPetrol"`).
-- Secondary text is `text-primary-foreground/85`, which is at least 6.5:1.
+**On Primary Black:**
+
+- Focus rings are white with a black offset (`ring-primary-foreground ring-offset-primary`).
+- The bell is a plain white glyph with a white count (`OwnerBell tone="onDark"`). In the white Customer headers the bell is flat too (`CustomerNotificationButton tone="plain"`), matching the nav items beside it; the floating white circle with a shadow is only for bells that sit on the page itself.
+- Secondary text is `text-primary-foreground/85` or `/75`, which stays well above 4.5:1.
+- The logo is the `dark` tone (yellow symbol, white name) and the watermark is `BoltPinWatermark` (`#2A2C30`).
 
 **No glass.** No translucent panels, no backdrop blur and no glossy gradients. Floating surfaces are solid white with `shadow-sheet`.
 
@@ -530,9 +534,9 @@ A tinted blue-gray Rider ground was tried and **rejected**: it made the app feel
 
 - Grouping uses only what the data carries: read state and age (`groupNotifications`, `src/lib/notification-groups.ts`). **Unread** comes first whatever the age, then **Recent** (read, last 7 days), then **Earlier**. Empty groups are omitted.
 - A group is a small section label (with its count) followed by rows. There is no group container.
-- Rider rows (`NotificationItem audience="customer"`) sit directly on the surface that holds them, with a hairline between rows that starts at the text. A row is an icon, a title, supporting text and a timestamp.
-- **Unread** is a 3px petrol bar on the leading edge, a dot, a petrol timestamp and a semibold title. Nothing is tinted. The Owner uses the same rows (Phase 6).
-- **One bell, two roles (Phase 6).** `NotificationBell` serves Rider and Owner, so the two cannot drift. Below 768px it is a bottom sheet with a close button, safe-area padding and body scroll lock; from 768px it is a popover anchored to the bell. Escape and an outside click close it and focus returns to the bell. The panel mounts only while open, and the count and list read the one shared notifications query. A row that navigates closes the panel first.
+- Customer rows (`NotificationItem audience="customer"`) sit directly on the surface that holds them, with a hairline between rows that starts at the text. A row is an icon, a title, supporting text and a timestamp.
+- **Unread** is a 3px Primary Black bar on the leading edge, a dot, a Primary Black timestamp and a semibold title. Nothing is tinted. The Owner uses the same rows (Phase 6).
+- **One bell, two roles (Phase 6).** `NotificationBell` serves Customer and Owner, so the two cannot drift. Below 768px it is a bottom sheet with a close button, safe-area padding and body scroll lock; from 768px it is a popover anchored to the bell. Escape and an outside click close it and focus returns to the bell. The panel mounts only while open, and the count and list read the one shared notifications query. A row that navigates closes the panel first.
 - **Bell panel:** one solid white surface with `shadow-sheet`. A header (title, unread status, Mark all read), the grouped rows, and a footer divided by one hairline with "See all notifications". Bodies clamp to two lines here and show in full on the page.
 - **Notifications page:** a heading with the unread count and Mark all read, then the grouped rows directly on the page. When everything is read the heading says "All caught up"; the existing empty state remains for no notifications.
 
@@ -551,13 +555,13 @@ The Owner app below 1024px. The desktop (`lg` and up) is §16e.
 | `--owner-save-bar-height` | 74px         | The part editor's sticky save bar. `src/lib/owner-paths.ts` and the toaster read it |
 | Tab bar                   | 64px + inset | Reuses `--rider-bottom-nav-height`, `pb-bottom-nav` and `bottom-nav-safe`           |
 
-**Navigation** (`BottomNav`, decision 5): **Today · Stock · Add · Shop · Account**, routes unchanged (`/dashboard`, `/inventory`, `/parts/new`, `/shop`, `/settings`). Add is a solid petrol pill (the primary task) inside the bar, not a floating button. Notifications are the `OwnerBell` in the header, which opens the shared notification panel (§16c) with an unread count capped at 9+; "See all notifications" opens `/notifications`. Plans sit under Account. Editing a part keeps Stock current; Insights keeps Today current. The desktop sidebar uses the same names.
+**Navigation** (`BottomNav`, decision 5): **Today · Stock · Add · Shop · Account**, routes unchanged (`/dashboard`, `/inventory`, `/parts/new`, `/shop`, `/settings`). Add is a solid Primary Black pill (the primary task) inside the bar, not a floating button. Notifications are the `OwnerBell` in the header, which opens the shared notification panel (§16c) with an unread count capped at 9+; "See all notifications" opens `/notifications`. Plans sit under Account. Editing a part keeps Stock current; Insights keeps Today current. The desktop sidebar uses the same names.
 
 **Header** (`AppShell`): the page background, no rule and no blur, with `shadow-topbar` once the page scrolls. Tablet widths use `md:` for content layout and keep the bottom bar; the sidebar takes over at `lg`.
 
-**Today** (`/dashboard`, `TodayView`): a petrol identity band (logo, shop name, plan crown, bell) with a plain statement of whether the shop is listed in Rider search and why not.
+**Today** (`/dashboard`, `TodayView`): a Primary Black identity band (logo, shop name, plan crown, bell) with a plain statement of whether the shop is listed in Customer search and why not.
 
-- **Listed in Rider search** means the shop is switched on and at least one part is available with quantity above zero, exactly what the search function checks (the same wording as the desktop). It is shown only once the parts have loaded.
+- **Listed in Customer search** means the shop is switched on and at least one part is available with quantity above zero, exactly what the search function checks (the same wording as the desktop). It is shown only once the parts have loaded.
 - **Stock overview:** one card of four counts (Parts, In stock, Low, Out), each a link into Stock with that filter.
 - **Needs attention:** Out of stock first, then Low, then parts with no photo. Each row has the stepper (or "Add photo"). Rows keep their position while the screen is open, so a row does not move under the thumb as + is tapped. Six rows, then "See all in Stock".
 - **Notices:** shop switched off, location not confirmed, no available part (when there are parts), free-plan limit.
@@ -581,7 +585,7 @@ The Owner app below 1024px. The desktop (`lg` and up) is §16e.
 
 **Hours** (`OperatingHoursEditor`): a grouped list, one row per day: the day, an Open/Closed word, the switch, then the two time fields (below the day on phones, beside it from `sm`).
 
-**Insights** (`/insights`): period selector (a segmented control), activity counts with trends, contact breakdown, the chart, top parts and inventory value. Under the period selector it says plainly that the numbers are raw counts that can repeat a Rider and that impressions are not logged consistently (E8).
+**Insights** (`/insights`): period selector (a segmented control), activity counts with trends, contact breakdown, the chart, top parts and inventory value. Under the period selector it says plainly that the numbers are raw counts that can repeat a Customer and that impressions are not logged consistently (E8).
 
 **Plans:** the plan the seller is on carries a "Current plan" tag, and Premium sits one step higher (raised). No outlines. The demo disclaimers are unchanged word for word.
 
@@ -593,13 +597,13 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 
 | Token                                      | Below 1024px                    | 1024px and up                                               |
 | ------------------------------------------ | ------------------------------- | ----------------------------------------------------------- |
-| `--background`                             | `#FFFFFF`                       | `#F1F2F3`: very light, neutral, no blue                     |
+| `--background`                             | `#FFFFFF`                       | `#F7F6F2`: the warm Ground                                  |
 | `--elevation-rest` / `-raised` / `-topbar` | the §16c white-on-white shadows | softer, with a 1px ring at 4%, because the ground now helps |
 
-- Contrast of the text tokens on `#F1F2F3`: ink 14.6, secondary 6.6, tertiary 4.9, petrol 7.7, warning 5.1, destructive 5.9, success 5.0. White panel on ground is 1.12:1, so a panel is told apart by its shadow and by spacing, not by an outline.
+- Contrast of the text tokens on `#F7F6F2`: ink 16.3, muted 5.9, tertiary 5.0, Primary Black 15.2, warning 5.3, destructive 6.0, success 5.1. White panel on ground is 1.08:1, so a panel is told apart by its shadow and by spacing, not by an outline.
 - **A tint control never sits directly on the ground.** `--surface-muted` is almost the ground colour. Segmented tracks, steppers and tags go inside a white panel; a control that must sit on the ground (the Insights period selector) takes a white track and `shadow-rest` from `lg`.
 - **Panels do not nest.** A panel holds headings, rows and fields. Lists inside a panel lose their own card (`GroupedList` with `lg:shadow-none lg:bg-transparent`, `FormSection panel`).
-- Rider keeps its white ground and does not read these values. `rider-ground` is a separate class.
+- Customer keeps its white ground and does not read these values. `rider-ground` is a separate class.
 
 **Density.** `useOwnerGround` sets `data-density="compact"` on `<html>`, so portalled menus and dialogs match. The tokens apply from 1024px, so phones and tablets keep 46px controls. Text and inputs stay 16px.
 
@@ -608,14 +612,14 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 **Sidebar** (`OwnerSidebar`): 216px, or 72px collapsed (remembered in `localStorage`, `partsph:owner-sidebar-collapsed`). It sits on the ground with no panel, rule or shadow.
 
 - Add part is the one primary button, above the list. Then Today · Stock; **Review**: Insights; **Manage**: Shop · Plans · Account. There is no Alerts entry: the header bell is the notifications entry point, with its unread count (Phase 6).
-- Current item: soft petrol pill, petrol text, heavier icon (§11). Hover is a neutral 5% wash.
+- The sidebar is a white surface (brand guide) with the compact logo; collapsed, it shows the yellow tile. Current item: soft neutral pill, ink text, heavier icon (§11), as on the Owner phone tab bar, so it never competes with the Primary Black "Add part" button directly above it. Hover is a neutral 5% wash.
 - The footer holds the shop name (from the cached shop query, so no extra request) and Collapse.
 - Every Owner page has a "Skip to content" link, visible on focus.
 - The Back chevron stays on desktop only where there is no tab-bar root (the part editor).
 
 **Today** (`DesktopToday`): answers "what is happening, and what next?" in that order.
 
-- **Identity and status panel:** logo, shop name, plan, address; and whether Riders can find the shop. The wording is **Listed in Rider search** / **Not listed in Rider search**, because that is exactly what the search function checks: the shop is switched on and a part is available with a quantity above zero. It does not say a Rider will find the shop, which depends on their radius and query.
+- **Identity and status panel:** logo, shop name, plan, address; and whether Customers can find the shop. The wording is **Listed in Customer search** / **Not listed in Customer search**, because that is exactly what the search function checks: the shop is switched on and a part is available with a quantity above zero. It does not say a Customer will find the shop, which depends on their radius and query.
 - **Needs attention** (the same queue rules as phones, `useAttentionQueue`): out, then low, then no photo, with the stepper on each row and "See all" into Stock. Up to eight rows.
 - **Inventory:** one panel of counts (in stock, low, out) that link into Stock, plus "N listings have no photo". No chart.
 - **Performance trend** (under Needs attention, in the left column): the last seven days as three lines on one zero-based axis, with the colours and data of the Insights trend, a legend with the words and the raw totals, and Open Insights. Drawn from the data as an SVG with a fixed viewBox. It has no period switch and nothing from Insights' other panels. It uses the 7-day query that Insights' default period shares, so there is one request.
@@ -640,12 +644,12 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 **Insights** (`DesktopInsights`): the analytical page. It states, under the period selector, that these are raw counts.
 
 - **Activity:** shop views, part views, search impressions and contact clicks, each with its change against the previous period (the same `trendPct` as phones), named "vs previous 7 days".
-- **Activity by day:** columns of one daily series at a time (Shop views · Part views · Search impressions) from `performance_series`. One series, so petrol and no legend; the y-axis starts at zero; ≤24px columns with a 4px rounded top; solid hairline grid; a text summary and a "View as table" twin. A series with no activity shows a sentence, not a flat chart.
+- **Activity by day:** columns of one daily series at a time (Shop views · Part views · Search impressions) from `performance_series`. One series, so Primary Black and no legend; the y-axis starts at zero; ≤24px columns with a 4px rounded top; solid hairline grid; a text summary and a "View as table" twin. A series with no activity shows a sentence, not a flat chart.
 - **Contact clicks:** call, Viber and directions, with a bar for each, plus shop saves.
 - **Most viewed parts:** the existing top parts, ranked by part views, with a proportional bar and the metric in the heading.
 - **Inventory:** stock status as one stacked bar (success, warning, destructive, with words and counts), listings by category, inventory value, and the no-photo count. It is the shop's state now; the product keeps no stock history, so there is no trend.
 
-**Charts.** Single-series charts are petrol. A chart with two or more series uses the categorical slots in §2, in order, with a legend. Status colours appear only where the data is a status (stock state).
+**Charts.** Single-series charts are Primary Black. A chart with two or more series uses the categorical slots in §2, in order, with a legend. Status colours appear only where the data is a status (stock state).
 
 **Analytics wording** (E8 stays open): say what was recorded ("48 part views"), never what it means. No rates, conversion, demand, interest, sales, revenue or uplift. A comparison is a difference between two raw counts, named as such.
 
@@ -655,16 +659,37 @@ The Shop Owner app at 1024px and up. It is a workspace, not a widened phone: a p
 
 | Screen                | State                            | Treatment                                                                                                                                                                |
 | --------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Rider Search          | No results                       | `SearchEmpty`: names the term; Clear filters, Clear search, and Search within 50 km when the Rider has a location. The phone map view shows it instead of an empty map   |
-| Rider Shop detail     | No parts, or no match            | "No parts available right now" points to the contact options (the Rider only sees parts the shop marked available). A filtered result offers "Clear search and category" |
-| Rider Saved           | None                             | "No saved shops yet" with Find parts (saves are shops)                                                                                                                   |
+| Customer Search          | No results                       | `SearchEmpty`: names the term; Clear filters, Clear search, and Search within 50 km when the Customer has a location. The phone map view shows it instead of an empty map   |
+| Customer Shop detail     | No parts, or no match            | "No parts available right now" points to the contact options (the Customer only sees parts the shop marked available). A filtered result offers "Clear search and category" |
+| Customer Saved           | None                             | "No saved shops yet" with Find parts (saves are shops)                                                                                                                   |
 | Notifications         | None                             | "You're all caught up" with what will appear there; both roles                                                                                                           |
 | Owner Stock           | No parts at all                  | First-use state with Add part. No toolbar, count line or table; the warning notice is not stacked on it                                                                  |
 | Owner Stock           | Filter or search matches nothing | A compact state with Show all parts and Clear search. Never the first-use state when parts exist                                                                         |
 | Owner Today           | Nothing in the queue             | "Nothing needs attention right now". No score or grade                                                                                                                   |
 | Owner Today, Insights | No activity                      | A sentence in place; no flat zero chart on phones                                                                                                                        |
 
-**Wording.** The Owner says "Listed in Rider search" / "Not listed in Rider search" on phone, tablet and desktop, and in the Stock and Today notices. That is exactly the search condition (shop switched on, part available, quantity above zero). Shop status says "can appear in Rider search when a part is available".
+**Wording.** The Owner says "Listed in Customer search" / "Not listed in Customer search" on phone, tablet and desktop, and in the Stock and Today notices. That is exactly the search condition (shop switched on, part available, quantity above zero). Shop status says "can appear in Customer search when a part is available".
+
+## 16g. Responsive completion pass (2026-11-02)
+
+From the Partrove UI/UX audit (P1 #1–#5, P2 #7, #9, #11, #12). Phone layouts are unchanged except Discover's location row.
+
+**Tablet Customer (768–1023px).** Discover and Search keep the phone header and tab bar but widen from the 48rem phone column to **60rem** (`customer.tsx` decides this per route; the tab bar follows with `wide`). Results and "Recently listed" use **two columns** of the existing list card: a cell is 354–462px, the width the card is designed for on phones, so the card itself is unchanged. Discover's category chips **wrap** (`CategoryChips wrapFromTablet`) instead of scrolling, and nearby shops show as compact `row` cards in two columns instead of 160px tiles in a scroller. Every other Customer page keeps the 48rem column.
+
+**Breakpoint rule for rails.** Beside the 216px Owner sidebar, a page that adds a right rail needs 1280px: Plans moves its notes rail to `xl` (it stacks under the cards at 1024–1279px), and the part editor's rail is 17rem at `lg`, 22rem at `xl`, with Pricing & stock in two columns at `lg`. Desktop Discover shows wrapped chips below `xl` and the nine category tiles from `xl`, and always three part columns.
+
+**Desktop Shop detail.** Parts first: the inventory grid (2 columns at `lg`, 3 at `xl`) starts under the identity band; the contact card, address, phone and the week's hours (today emphasised) share one sticky right rail that overlaps the band. Phones are unchanged.
+
+**Location on Discover** (`useUserLocation` reads the browser permission where the Permissions API exists).
+- Not set or not found: one compact row, "See the distance to each shop" with "Use my location" (or "Try again" when the device could not find a position).
+- Blocked: an info notice saying browsing still works without distances and how to allow location in site settings. "Try again" never re-requests a permission the browser reports as denied; it shows "Still blocked…" instead. Where the permission cannot be read, it asks once and shows the same feedback if refused. Allowing location in site settings takes effect without a reload. "Not now" hides the notice for the session.
+- An info notice and a secondary button share the soft neutral, so a secondary action inside an info notice takes a white surface (`bg-card shadow-rest`).
+
+**Unsaved changes.** The part editor and Shop profile use `useUnsavedChangesGuard` (`src/components/UnsavedChangesGuard.tsx`): in-app navigation away from a dirty form (links, tab bar, sidebar, Back, Cancel) opens "Discard unsaved changes?" with **Keep editing** and **Discard changes**; refresh or closing the tab gets the browser's prompt. Search-param or hash changes on the same page are not blocked; a successful save calls `allowNextNavigation()` before its own redirect. The decision is `shouldBlockNavigation` in `src/lib/unsaved-changes.ts` (`bun test tests/unsaved-changes.test.ts`).
+
+**Grid cards without a photo** keep the 4:3 frame, so rows stay aligned, on the lighter hover tone with a small category glyph and "No photo yet".
+
+**Validation copy** says what to do ("Enter a part name (2–100 characters)", "Enter a price above zero"). Sign-up's submit button stays enabled; submitting without an account type shows "Choose an account type" on the field.
 
 ## 17. Held-back features
 
@@ -727,11 +752,10 @@ These are open until Phase 6 removes them.
 ## 20. Operations
 
 - **Map style (decision 15).**
-  - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console.
-  - Changing it to the petrol palette is a later manual step.
-  - Marker colours are in code (`MapView`): shop pins and cluster markers are petrol. The Google Cloud style on the Map ID is still the old one. Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
-- **Browser chrome.** `theme-color` (`__root.tsx`) and the web manifest use petrol `#0E5266`; the manifest background is white (the Rider and Owner apps open on white).
-- **PWA / installability (icons done in the Meron brand pass).** Present: `manifest.webmanifest` (name Meron, standalone, portrait, `id`, `start_url` and `scope` `/`, white background, petrol theme), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, and the full icon set in `public/`: `favicon.svg`, `favicon.ico`, `favicon-16.png`, `favicon-32.png` (a larger mark for tiny sizes), `apple-touch-icon.png` (180, full-bleed), `icon-192.png` and `icon-512.png` (rounded, purpose `any`), and `icon-maskable-192.png` and `icon-maskable-512.png` (mark inside the 80% safe zone). The sources are in `brand-exploration/final/`. Status and remaining work:
+  - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console and is still the Meron-era style. Restyling it to warm neutrals is a later manual step.
+  - Marker colours are in code (`MapView`, §2a). Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
+- **Browser chrome.** `theme-color` (`__root.tsx`), the offline page and the web manifest use white `#FFFFFF` (approved 2026-10-29), matching the white headers; the manifest background is white.
+- **PWA / installability (Partrove icons, 2026-10-29).** Present: `manifest.webmanifest` (name and short name Partrove, standalone, portrait, `id`, `start_url` and `scope` `/` kept from Meron so installed apps update in place, white background and theme), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, and the approved icon set copied unchanged from the brand package into `public/`: `favicon.svg`, `favicon.ico`, `favicon-16.png`, `favicon-32.png` (small drawing), `apple-touch-icon.png` (180, square and opaque), `icon-192.png` and `icon-512.png` (purpose `any`), `icon-maskable-192.png` and `icon-maskable-512.png` (symbol inside the 80% safe zone), and `icon-monochrome-512.png` (purpose `monochrome`). Status and remaining work:
   - **Small production service worker implemented (2026-10-28).** Network-only documents with a branded offline fallback, narrowly limited static caching and deferred updates. No offline inventory or authenticated app shell. The global offline warning labels displayed data as potentially outdated. See `docs/PWA.md` for the cache boundary, lifecycle and remaining published/device checks.
   - **Install UX.** No `beforeinstallprompt` handling or iOS "Add to Home Screen" guidance, no `shortcuts` or screenshots in the manifest, and no `categories`.
   - **Social preview.** No Open Graph image.

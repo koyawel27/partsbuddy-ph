@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { MeronLogo, MeronMark } from "@/components/brand/Meron";
+import { PartroveLogo, PartroveTile } from "@/components/brand/Partrove";
 import { useMyShop } from "@/hooks/useShop";
 import { cn } from "@/lib/utils";
 
@@ -75,9 +75,10 @@ function isActive(pathname: string, item: NavItem) {
 }
 
 /**
- * The Owner desktop sidebar (1024px and up). It sits directly on the workspace ground with no
- * panel or rule of its own, so the white panels read as the content. The current item is a soft
- * petrol pill with petrol text and a heavier icon.
+ * The Owner desktop sidebar (1024px and up). A white surface beside the warm workspace ground,
+ * as the brand guide specifies, with the compact (yellow tile) logo. The current item is a soft
+ * neutral pill with ink text and a heavier icon, as on the Owner phone tab bar: Primary Black is
+ * kept for the "Add part" action directly above, so the two never read as competing buttons.
  */
 export function OwnerSidebar() {
   const pathname = useRouterState({
@@ -110,7 +111,7 @@ export function OwnerSidebar() {
   return (
     <aside
       className={cn(
-        "sticky top-0 hidden h-[100dvh] shrink-0 flex-col transition-[width] duration-(--duration-quick) ease-standard lg:flex",
+        "sticky top-0 hidden h-[100dvh] shrink-0 flex-col bg-card transition-[width] duration-(--duration-quick) ease-standard lg:flex",
         collapsed ? "w-[4.5rem]" : "w-[13.5rem]",
       )}
     >
@@ -118,13 +119,13 @@ export function OwnerSidebar() {
         <Link
           to="/dashboard"
           className="flex min-w-0 items-center gap-2.5 rounded-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          aria-label="Meron Shop Owner, Today"
+          aria-label="Partrove Shop Owner, Today"
         >
           {collapsed ? (
-            <MeronMark decorative className="h-9 w-9" />
+            <PartroveTile decorative className="h-9 w-9" />
           ) : (
             <span className="min-w-0">
-              <MeronLogo decorative className="h-6 w-auto" />
+              <PartroveLogo layout="compact" decorative className="h-7 w-auto" />
               <span className="mt-1 block truncate text-[12px] leading-tight text-muted-foreground">
                 Shop Owner
               </span>
@@ -140,7 +141,7 @@ export function OwnerSidebar() {
           aria-label={collapsed ? "Add part" : undefined}
           title={collapsed ? "Add part" : undefined}
           className={cn(
-            "flex h-(--control-height) items-center justify-center gap-2 rounded-field text-sm font-semibold text-primary-foreground transition-colors duration-(--duration-quick) ease-standard hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            "flex h-(--control-height) items-center justify-center gap-2 rounded-field text-sm font-semibold text-primary-foreground transition-colors duration-(--duration-quick) ease-standard hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card",
             addActive ? "bg-primary-hover" : "bg-primary",
           )}
         >
@@ -175,7 +176,7 @@ export function OwnerSidebar() {
                           "relative flex h-9 items-center rounded-control text-[14px] font-semibold transition-colors duration-(--duration-quick) ease-standard focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           collapsed ? "justify-center" : "gap-3 px-3",
                           active
-                            ? "bg-primary-soft text-primary"
+                            ? "bg-primary-soft text-foreground"
                             : "text-muted-foreground hover:bg-foreground/[0.05] hover:text-foreground",
                         )}
                       >

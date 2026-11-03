@@ -1,10 +1,10 @@
-# Meron
+# Partrove
 
-> Product name: Meron (formerly the working name PartsPH). The repository, package name and a few internal identifiers still use the old name.
+> Product name: Partrove (earlier PartsPH, then Meron). The repository, package name and a few internal identifiers still use the PartsPH name. The Meron version is preserved at the Git tag `checkpoint/pre-partrove-rebrand`.
 
-Meron is a Philippines-focused motorcycle-parts discovery marketplace. It helps Riders find parts from nearby motorcycle shops while giving Shop Owners tools to publish inventory, manage stock, present their shop, and understand customer activity.
+Partrove helps motorcycle and car owners find the parts they need at physical shops nearby, and helps those shops make their stock discoverable. Shop Owners publish inventory, manage stock, present their shop, and understand customer activity. There is no online checkout or delivery. Tagline (working copy): *Find the part. Find the shop.*
 
-Meron is a real product under active development. The core application is functional, but the project is **not yet production v1.0**.
+Partrove is a real product under active development. The core application is functional, but the project is **not yet production v1.0**.
 
 ## Project Documentation
 
@@ -23,18 +23,18 @@ Implemented foundations include:
 
 - Email/password authentication.
 - Google authentication on the published Lovable app.
-- Rider and Shop Owner roles.
+- Customer and Shop Owner roles.
 - Shop Owner onboarding.
 - Shop profile, location, operating hours, and contact management.
 - Parts inventory management.
 - Part photo uploads.
-- Nearby motorcycle-parts search.
+- Nearby motorcycle and car parts search.
 - Map-based discovery.
-- Rider favorites and saved shops.
+- Customer favorites and saved shops.
 - Part and shop detail pages.
 - Public shop pages.
 - Notifications.
-- Rider profile management.
+- Customer profile management.
 - Account deactivation and reactivation.
 - Password recovery/reset.
 - Shop analytics and low-stock alerts.
@@ -131,20 +131,20 @@ https://partsph.lovable.app
 
 ## User Roles
 
-### Rider
+### Customer
 
-Riders can:
+Customers can:
 
-- Search for motorcycle parts.
+- Search for motorcycle and car parts.
 - Find nearby shops.
 - Browse shop inventories.
 - View part and shop details.
-- Save parts and shops.
+- Save shops.
 - Receive notifications.
-- Manage their Rider profile and general location.
+- Manage their Customer profile and general location.
 - Contact shops through supported actions.
 
-Internally, the Rider role is stored as:
+Internally, the Customer role is stored as:
 
 ```text
 customer
@@ -210,7 +210,7 @@ Do not restore it when an actual route addition, removal, or rename legitimately
 
 User profiles currently support:
 
-- Rider
+- Customer
 - Shop Owner
 - Admin
 

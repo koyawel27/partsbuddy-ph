@@ -61,14 +61,14 @@ export const Route = createFileRoute("/_authenticated/inventory")({
 
   head: () => ({
     meta: [
-      { title: "Stock — Meron" },
+      { title: "Stock — Partrove" },
       {
         name: "description",
         content: "Search, filter, and update your shop's parts inventory.",
       },
       {
         property: "og:title",
-        content: "Stock — Meron",
+        content: "Stock — Partrove",
       },
       {
         property: "og:description",
@@ -415,7 +415,7 @@ function Inventory() {
           <div className="mt-3 lg:mt-0">
             <Notice
               tone="warning"
-              title="Not listed in Rider search"
+              title="Not listed in Customer search"
               description="No part is available with a quantity above zero. Restock a part, or add one."
               action={
                 <Button asChild size="sm">
@@ -437,7 +437,7 @@ function Inventory() {
               illustration
               icon={<Boxes />}
               title="No parts listed yet"
-              description="Add your first part to start your inventory. Your shop is listed in Rider search once a part is available with a quantity above zero."
+              description="Add your first part to start your inventory. Your shop is listed in Customer search once a part is available with a quantity above zero."
               action={
                 <Button asChild>
                   <Link to="/parts/new">

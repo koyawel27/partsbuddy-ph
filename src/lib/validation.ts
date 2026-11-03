@@ -9,9 +9,13 @@ const passwordSchema = z
 
 export const signUpSchema = z
   .object({
-    full_name: z.string().trim().min(2, "Name is too short").max(50, "Max 50 characters"),
+    full_name: z
+      .string()
+      .trim()
+      .min(2, "Enter your full name (at least 2 characters)")
+      .max(50, "Use 50 characters or fewer"),
 
-    email: z.string().trim().email("Invalid email").max(255),
+    email: z.string().trim().email("Enter a valid email address").max(255),
 
     password: passwordSchema,
 
@@ -27,20 +31,38 @@ export const signUpSchema = z
   });
 
 export const loginSchema = z.object({
-  email: z.string().trim().email("Invalid email"),
+  email: z.string().trim().email("Enter a valid email address"),
 
-  password: z.string().min(1, "Required"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 export const forgotSchema = z.object({
-  email: z.string().trim().email("Invalid email"),
+  email: z.string().trim().email("Enter a valid email address"),
 });
 
 export const resetSchema = z.object({
   password: passwordSchema,
 });
 
-const phRegex = /^(09\d{9}|\+639\d{9})$/;
+/**
+ * Phone numbers. Partrove works outside the Philippines, so any number in international format is
+ * accepted: "+", a country code and the rest of the number, 8 to 15 digits in all (E.164).
+ * Philippine local mobile numbers (09XXXXXXXXX), which existing shops already use, stay valid.
+ * Spaces, hyphens, dots and parentheses people type between digit groups are removed before
+ * checking, and the stored value is the compact form so `tel:` and Viber links work.
+ */
+const PH_LOCAL_MOBILE = /^09\d{9}$/;
+const INTERNATIONAL_PHONE = /^\+[1-9]\d{7,14}$/;
+const PHONE_FORMAT_MESSAGE = "Use international format, e.g. +63 917 123 4567, or 09XXXXXXXXX";
+
+export function compactPhone(value: string) {
+  return value.replace(/[\s().-]/g, "");
+}
+
+export function isValidPhone(value: string) {
+  const compact = compactPhone(value);
+  return PH_LOCAL_MOBILE.test(compact) || INTERNATIONAL_PHONE.test(compact);
+}
 
 export function normalizeFacebookUrl(value: string | null | undefined) {
   const trimmed = value?.trim() ?? "";
@@ -70,18 +92,27 @@ export function normalizeFacebookUrl(value: string | null | undefined) {
 }
 
 export const shopStep1Schema = z.object({
-  name: z.string().trim().min(3, "3-60 characters").max(60),
+  name: z
+    .string()
+    .trim()
+    .min(3, "Enter your shop name (3–60 characters)")
+    .max(60, "Use 60 characters or fewer"),
 
   description: z.string().trim().max(500).optional().or(z.literal("")),
 
-  address: z.string().trim().min(10, "10-200 characters").max(200),
+  address: z
+    .string()
+    .trim()
+    .min(10, "Enter the full address, with street and city (at least 10 characters)")
+    .max(200, "Use 200 characters or fewer"),
 
-  phone: z.string().trim().regex(phRegex, "Use 09XX or +639XX format"),
+  phone: z.string().trim().refine(isValidPhone, PHONE_FORMAT_MESSAGE).transform(compactPhone),
 
   viber_number: z
     .string()
     .trim()
-    .refine((value) => value === "" || phRegex.test(value), "Use 09XX or +639XX format")
+    .refine((value) => value === "" || isValidPhone(value), PHONE_FORMAT_MESSAGE)
+    .transform(compactPhone)
     .optional()
     .or(z.literal("")),
 
@@ -98,7 +129,11 @@ export const shopStep1Schema = z.object({
 });
 
 export const partSchema = z.object({
-  name: z.string().trim().min(2, "2-100 characters").max(100),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Enter a part name (2–100 characters)")
+    .max(100, "Use 100 characters or fewer"),
 
   description: z.string().trim().max(500).optional().or(z.literal("")),
 
@@ -118,11 +153,18 @@ export const partSchema = z.object({
 
   condition: z.enum(["new", "used", "refurbished"]),
 
-  price: z.coerce.number().gt(0, "Must be > 0").max(999999.99, "Too high"),
+  price: z.coerce
+    .number()
+    .gt(0, "Enter a price above zero")
+    .max(999999.99, "Enter a price below 1,000,000"),
 
-  quantity: z.coerce.number().int().min(0, "Cannot be negative"),
+  quantity: z.coerce.number().int("Use a whole number").min(0, "Quantity can’t be negative"),
 
-  low_stock_threshold: z.coerce.number().int().min(0).default(5),
+  low_stock_threshold: z.coerce
+    .number()
+    .int("Use a whole number")
+    .min(0, "Can’t be negative")
+    .default(5),
 
   compatible_models: z.array(z.string()).default([]),
 });

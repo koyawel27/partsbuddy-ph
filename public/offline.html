@@ -3,9 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E5266" />
+    <meta name="theme-color" content="#FFFFFF" />
     <meta name="robots" content="noindex" />
-    <title>You're offline — Meron</title>
+    <title>You're offline — Partrove</title>
     <!--
       Offline fallback served by public/sw.js when a navigation cannot reach the network.
       Self-contained by design: no external font, stylesheet, image or script, so it renders
@@ -32,8 +32,8 @@
           "Segoe UI",
           Roboto,
           sans-serif;
-        background: #edf2f4;
-        color: #102229;
+        background: #f7f6f2;
+        color: #18191c;
         display: flex;
         flex-direction: column;
         min-height: 100dvh;
@@ -55,7 +55,7 @@
 
       .logo {
         display: block;
-        height: 28px;
+        height: 30px;
         width: auto;
       }
 
@@ -73,9 +73,9 @@
         background: #ffffff;
         border-radius: 16px;
         box-shadow:
-          0 0 0 1px rgb(16 34 41 / 0.035),
-          0 1px 2px rgb(16 34 41 / 0.06),
-          0 2px 6px rgb(16 34 41 / 0.04);
+          0 0 0 1px rgb(24 25 28 / 0.035),
+          0 1px 2px rgb(24 25 28 / 0.06),
+          0 2px 6px rgb(24 25 28 / 0.04);
         padding: 2.5rem 1.25rem;
       }
 
@@ -96,7 +96,7 @@
         margin-inline: auto;
         width: 32px;
         height: 32px;
-        color: #47585f;
+        color: #5b5f66;
       }
 
       .label {
@@ -104,7 +104,7 @@
         font-size: 0.75rem;
         line-height: 1.35;
         font-weight: 600;
-        color: #47585f;
+        color: #5b5f66;
       }
 
       h1 {
@@ -113,7 +113,7 @@
         line-height: 1.2;
         letter-spacing: -0.015em;
         font-weight: 650;
-        color: #102229;
+        color: #18191c;
       }
 
       .body {
@@ -121,7 +121,7 @@
         max-width: 24rem;
         font-size: 0.875rem;
         line-height: 1.6;
-        color: #47585f;
+        color: #5b5f66;
       }
 
       .actions {
@@ -138,7 +138,7 @@
         padding: 0 1rem;
         border: 0;
         border-radius: 12px;
-        background: #0e5266;
+        background: #1e1f22;
         color: #ffffff;
         font: inherit;
         font-size: 0.875rem;
@@ -147,7 +147,7 @@
       }
 
       .retry:hover {
-        background: #0a4252;
+        background: #34363b;
       }
 
       @media (prefers-reduced-motion: no-preference) {
@@ -157,31 +157,18 @@
       }
 
       .retry:focus-visible {
-        outline: 2px solid #0e5266;
+        outline: 2px solid #1e1f22;
         outline-offset: 2px;
       }
     </style>
   </head>
   <body>
     <header class="brand-header">
-      <!-- MeronLogo (horizontal, colour tone) from src/components/brand/Meron.tsx -->
-      <svg class="logo" viewBox="0 -20 665 121.5" focusable="false" role="img" aria-label="Meron">
-        <g transform="translate(0 -20) scale(1.15384615)">
-          <path d="M0 48H48V0A48 48 0 0 0 0 48Z" fill="#0E5266" />
-          <path
-            d="M67 0H93A11 11 0 0 1 104 11V37A11 11 0 0 1 93 48H67A11 11 0 0 1 56 37V11A11 11 0 0 1 67 0Z"
-            fill="#7CC7CF"
-          />
-          <path d="M0 56H80A24 24 0 0 1 104 80V80A24 24 0 0 1 80 104H0V56Z" fill="#FF8A5B" />
-        </g>
-        <g transform="translate(156 0)">
-          <path
-            fill="#0E5266"
-            fill-rule="evenodd"
-            d="M0 100V37A38.5 38.5 0 0 1 66.5 10.58A38.5 38.5 0 0 1 133 37V100H112V37A17.5 17.5 0 0 0 77 37V100H56V37A17.5 17.5 0 0 0 21 37V100ZM241 50A50 51.5 0 1 0 228.16 84.46L212.55 70.41A29 30.5 0 0 1 163.77 60.5H241V50ZM163.77 39.5A29 30.5 0 0 1 218.23 39.5ZM247 100V39A40.5 40.5 0 0 1 287.5 -1.5H307V19.5H287.5A19.5 19.5 0 0 0 268 39V100ZM311 50A50 51.5 0 1 1 411 50A50 51.5 0 1 1 311 50ZM332 50A29 30.5 0 1 0 390 50A29 30.5 0 1 0 332 50ZM419 100V43.5A45 45 0 0 1 509 43.5V100H488V43.5A24 24 0 0 0 440 43.5V100Z"
-          />
-        </g>
-      </svg>
+      <!-- Partrove horizontal logo, light version, from the approved package
+           (logos/svg/partrove-horizontal-light.svg) with the same optical correction as
+           PartroveLogo in src/components/brand/Partrove.tsx: the symbol is raised 21 units and the
+           viewBox tightened. Drawings unchanged. Artwork, never retyped in a font. -->
+      <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="-5.44 -62.38 904.11 208.44" focusable="false" role="img" aria-label="Partrove"><g transform="translate(-41.52 -65.3) scale(2.08)"><defs><mask id="pt-cut1" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><path d="M34 70L66 64.5M37 80.5L63 76" stroke="#000" stroke-width="3.4"/></mask></defs><path d="M78 33.46L67 52.52C65.8 54.6 63.4 55.98 61 55.98L39 55.98C36.6 55.98 34.2 54.6 33 52.52L22 33.46C20.8 31.39 20.8 28.61 22 26.54L33 7.48C34.2 5.4 36.6 4.02 39 4.02L61 4.02C63.4 4.02 65.8 5.4 67 7.48L78 26.54C79.2 28.61 79.2 31.39 78 33.46ZM40.5 30a9.5 9.5 0 1 0 19 0a9.5 9.5 0 1 0 -19 0Z" fill="#1E1F22" fill-rule="evenodd"/><g mask="url(#pt-cut1)"><path d="M37 60H63V71L50 98L37 71Z" fill="#1E1F22" stroke="#1E1F22" stroke-width="2" stroke-linejoin="round"/></g></g><g transform="translate(176.23 0)"><g transform="translate(0 0)"><path d="M11 -36V100" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M11 -25L49.2 -25C74.83 -25 79 -20.83 79 4.8L79 4.8C79 30.43 74.83 34.6 49.2 34.6L11 34.6" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(96 0)"><path d="M16.92 11L57.8 11C81.19 11 85 14.81 85 38.2L85 100" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M85 47L29.7 47C13.62 47 11 49.62 11 65.7L11 70.3C11 86.38 13.62 89 29.7 89L85 89" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(205 0)"><path d="M11 0V100" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M11 66L11 28.1C11 13.39 13.39 11 28.1 11L58 11" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(277 0)"><path d="M21.6 -34V100" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M0 11H54" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(344 0)"><path d="M11 0V100" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/><path d="M11 66L11 28.1C11 13.39 13.39 11 28.1 11L58 11" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(409 0)"><path d="M45 11L55 11C84.24 11 89 15.76 89 45L89 55C89 84.24 84.24 89 55 89L45 89C15.76 89 11 84.24 11 55L11 45C11 15.76 15.76 11 45 11Z" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g><g transform="translate(518 0)"><path d="M0 0H25.08L48 61.04L70.92 0H96L58.45 100H37.55Z" fill="#1E1F22"/></g><g transform="translate(623 0)"><path d="M11 50L83 50L83 45C83 15.76 78.24 11 49 11L45 11C15.76 11 11 15.76 11 45L11 55C11 84.24 15.76 89 45 89L72.92 89" fill="none" stroke="#1E1F22" stroke-width="22" stroke-linecap="butt" stroke-linejoin="miter" stroke-miterlimit="8"/></g></g></svg>
     </header>
 
     <main>
@@ -211,7 +198,7 @@
           <p class="label">No connection</p>
           <h1>You're offline</h1>
           <p class="body">
-            Meron needs an internet connection to show current parts, stock and shop details. Check
+            Partrove needs an internet connection to show current parts, stock and shop details. Check
             your connection, then try again.
           </p>
 

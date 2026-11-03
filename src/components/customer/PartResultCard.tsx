@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Store } from "lucide-react";
+import { Store, Wrench } from "lucide-react";
 import { FeaturedBadge } from "@/components/FeaturedBadge";
 import { AnswerLine } from "@/components/system/AnswerLine";
 import { CategoryIcon, type PartCategory } from "@/components/system/CategoryIcon";
@@ -71,10 +71,16 @@ export function PartResultCard({
     .filter(Boolean)
     .join(" · ");
 
+  // A grid card without a photo keeps the 4:3 frame, so rows stay aligned beside cards that have
+  // photos, but on a lighter tile with a small labelled glyph: a large grey block read as the
+  // card's main content on desktop.
+  const noGridPhoto = !list && !photoPath;
+
   const photo = (
     <PhotoTile
       className={cn(
         list ? "h-[92px] w-[92px]" : "aspect-[4/3] w-full rounded-none",
+        noGridPhoto && "bg-hover",
         "text-muted-foreground",
       )}
     >
@@ -83,8 +89,17 @@ export function PartResultCard({
         path={photoPath}
         alt={name}
         className="h-full w-full object-cover"
-        fallbackClassName="h-full w-full"
-        fallback={<CategoryIcon category={glyph} className={list ? "h-8 w-8" : "h-10 w-10"} />}
+        fallbackClassName={cn("h-full w-full", noGridPhoto && "bg-hover")}
+        fallback={
+          noGridPhoto ? (
+            <span className="flex flex-col items-center gap-1.5 text-foreground-tertiary">
+              <CategoryIcon category={glyph} className="h-7 w-7" />
+              <span className="text-meta">No photo yet</span>
+            </span>
+          ) : (
+            <CategoryIcon category={glyph} className={list ? "h-8 w-8" : "h-10 w-10"} />
+          )
+        }
       />
       {isFeatured && <FeaturedBadge className="absolute left-1.5 top-1.5" />}
     </PhotoTile>
@@ -101,7 +116,7 @@ export function PartResultCard({
 
       {meta && (
         <p className="mt-1 flex items-center gap-1 text-meta text-muted-foreground">
-          {fits && <CategoryIcon category="scooter" className="h-3.5 w-3.5" />}
+          {fits && <Wrench aria-hidden className="h-3.5 w-3.5 shrink-0" />}
           <span className="truncate">{meta}</span>
         </p>
       )}

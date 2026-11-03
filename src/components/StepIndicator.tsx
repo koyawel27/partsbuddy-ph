@@ -29,7 +29,7 @@ export function StepIndicator({
               <div
                 className={cn(
                   "h-1.5 w-full rounded-full",
-                  done ? "bg-brand-aqua" : active ? "bg-primary" : "bg-border",
+                  done ? "bg-success" : active ? "bg-primary" : "bg-border",
                 )}
                 aria-hidden
               />
@@ -38,7 +38,7 @@ export function StepIndicator({
                   className={cn(
                     "grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold",
                     done
-                      ? "bg-brand-aqua text-foreground"
+                      ? "bg-success-soft text-success"
                       : active
                         ? "border-2 border-primary bg-primary-soft text-primary"
                         : "border border-border bg-muted text-muted-foreground",

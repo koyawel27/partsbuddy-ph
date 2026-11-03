@@ -6,10 +6,10 @@ export const Route = createFileRoute("/_authenticated/parts/new")({
   beforeLoad: requireShopOwner,
   head: () => ({
     meta: [
-      { title: "Add part — Meron" },
-      { name: "description", content: "Add a new part to your Meron inventory." },
-      { property: "og:title", content: "Add part — Meron" },
-      { property: "og:description", content: "Add a new part to your Meron inventory." },
+      { title: "Add part — Partrove" },
+      { name: "description", content: "Add a new part to your Partrove inventory." },
+      { property: "og:title", content: "Add part — Partrove" },
+      { property: "og:description", content: "Add a new part to your Partrove inventory." },
       { name: "robots", content: "noindex" },
     ],
   }),

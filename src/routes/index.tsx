@@ -1,8 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { ArrowRight, Bike, MapPin, Search, Store } from "lucide-react";
+import { ArrowRight, MapPin, Search, Store } from "lucide-react";
 
-import { MeronLoader, MeronLogo, MeronMark, ModulesWatermark } from "@/components/brand/Meron";
+import {
+  BoltPinWatermark,
+  PartroveLoader,
+  PartroveLogo,
+  PartroveMark,
+  PartroveWordmark,
+} from "@/components/brand/Partrove";
 import { Button } from "@/components/ui/button";
 import { useProfile, useSession } from "@/hooks/useAuth";
 
@@ -10,20 +16,20 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       {
-        title: "Meron — Motorcycle parts, Philippines",
+        title: "Partrove — Find the part. Find the shop.",
       },
       {
         name: "description",
         content:
-          "Meron connects Philippine motorcycle owners with shops nearby. Shop owners manage inventory; riders find parts fast.",
+          "Partrove helps motorcycle and car owners find parts at physical shops nearby, and helps those shops make their stock discoverable.",
       },
       {
         property: "og:title",
-        content: "Meron",
+        content: "Partrove",
       },
       {
         property: "og:description",
-        content: "Motorcycle parts, Philippines.",
+        content: "Find the part. Find the shop.",
       },
     ],
   }),
@@ -98,33 +104,34 @@ function Landing() {
 
 function MobileLanding({ sessionLoading }: { sessionLoading: boolean }) {
   return (
-    <div className="app-container relative isolate flex flex-col overflow-hidden lg:hidden">
-      <ModulesWatermark onLight className="-right-24 -top-20 h-64 w-64" />
+    <div className="app-container relative flex flex-col lg:hidden">
+      {/* The Primary Black brand panel: the stacked logo in its dark version over a quiet Bolt Pin. */}
+      <section className="relative isolate flex flex-col items-center overflow-hidden rounded-b-sheet bg-primary px-5 pb-8 pt-12 text-center text-primary-foreground">
+        <BoltPinWatermark className="-bottom-28 -right-24 h-64 w-64" />
 
-      <section className="relative isolate flex flex-1 flex-col items-center px-5 pb-6 pt-12 text-center">
-        <MeronLogo layout="stacked" decorative className="h-36 w-auto" />
+        <PartroveLogo layout="stacked" tone="dark" decorative className="h-32 w-auto" />
 
-        <h1 className="sr-only">Meron</h1>
+        <h1 className="sr-only">Partrove</h1>
 
-        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.17em] text-primary">
-          Motorcycle parts marketplace
+        <p className="mt-6 text-lg font-semibold tracking-tight">Find the part. Find the shop.</p>
+
+        <p className="mt-1.5 max-w-[310px] text-sm leading-relaxed text-primary-foreground/75">
+          Motorcycle and car parts, listed by physical shops near you.
         </p>
+      </section>
 
-        <p className="mt-1.5 max-w-[310px] text-sm leading-relaxed text-muted-foreground">
-          Motorcycle parts, made simple across the Philippines.
-        </p>
-
-        <div className="mt-7 w-full space-y-2.5 text-left">
+      <section className="flex flex-1 flex-col px-5 pb-6 pt-6">
+        <div className="w-full space-y-2.5 text-left">
           <Feature
             icon={<Store className="h-5 w-5" />}
             title="For shop owners"
-            text="List parts, track stock, and reach more riders."
+            text="List parts, keep stock up to date, and get found by nearby customers."
           />
 
           <Feature
             icon={<Search className="h-5 w-5" />}
-            title="For riders"
-            text="Find the exact part you need from shops nearby."
+            title="For customers"
+            text="See which nearby shops list the part you need, then contact or visit."
           />
         </div>
 
@@ -187,8 +194,8 @@ function DesktopLanding() {
     <div className="hidden min-h-[100dvh] flex-col bg-background lg:flex">
       <header className="border-b border-border bg-card/80 backdrop-blur">
         <div className="mx-auto flex h-18 w-full max-w-[1240px] items-center justify-between px-8 xl:px-10">
-          <Link to="/" aria-label="Meron home" className="flex items-center">
-            <MeronLogo decorative className="h-9 w-auto" />
+          <Link to="/" aria-label="Partrove home" className="flex items-center">
+            <PartroveLogo decorative className="h-9 w-auto" />
           </Link>
 
           <div className="flex items-center gap-2">
@@ -219,21 +226,21 @@ function DesktopLanding() {
       </header>
 
       <main className="relative isolate flex flex-1 overflow-hidden">
-        <ModulesWatermark onLight className="-right-40 -top-32 h-[36rem] w-[36rem]" />
+        <BoltPinWatermark onLight className="-right-40 -top-24 h-[38rem] w-[38rem]" />
 
         <div className="relative mx-auto grid w-full max-w-[1240px] flex-1 grid-cols-[minmax(0,1.05fr)_minmax(460px,0.95fr)] items-center gap-16 px-8 py-16 xl:px-10">
           <section className="max-w-[650px]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
-              Motorcycle parts marketplace
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+              Motorcycle and car parts, nearby
             </p>
 
             <h1 className="mt-4 text-[52px] font-extrabold leading-[1.04] tracking-[-0.035em] text-foreground xl:text-[60px]">
-              Find the right motorcycle part near you.
+              Find the part. Find the shop.
             </h1>
 
             <p className="mt-6 max-w-[570px] text-lg leading-relaxed text-muted-foreground">
-              Meron connects Riders with nearby motorcycle parts shops while giving Shop Owners a
-              simple way to list, manage, and showcase inventory.
+              Partrove helps motorcycle and car owners see which physical shops nearby list the part
+              they need, and gives Shop Owners a simple way to make their stock discoverable.
             </p>
 
             <div className="mt-8 flex items-center gap-3">
@@ -274,8 +281,8 @@ function DesktopLanding() {
             <div className="rounded-[28px] border border-border bg-card p-5 shadow-[var(--shadow-overlay)]">
               <div className="border-b border-border pb-4">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
-                    Meron
+                  <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+                    Partrove
                   </p>
 
                   <h2 className="mt-1 text-xl font-extrabold tracking-tight">
@@ -285,26 +292,27 @@ function DesktopLanding() {
               </div>
 
               <AudienceCard
-                icon={Bike}
-                eyebrow="For Riders"
+                icon={Search}
+                eyebrow="For Customers"
                 title="Find parts without visiting shop after shop."
-                description="Search available inventory, discover nearby sellers, and contact shops directly."
+                description="Search listed inventory, discover nearby shops, and contact them directly."
               />
 
               <AudienceCard
                 icon={Store}
                 eyebrow="For Shop Owners"
-                title="Put your inventory where Riders can find it."
-                description="Manage listings, monitor stock, and see how Riders engage with your shop."
+                title="Put your inventory where customers can find it."
+                description="Manage listings, update stock, and see how customers engage with your shop."
               />
 
               <div className="relative isolate mt-4 overflow-hidden rounded-2xl bg-primary px-5 py-4 text-primary-foreground">
-                <ModulesWatermark accent className="-bottom-8 -right-6 h-28 w-28" />
+                <BoltPinWatermark className="-bottom-10 -right-6 h-32 w-32" />
 
-                <p className="text-sm font-bold">Local marketplace, simpler search.</p>
+                <PartroveLogo tone="dark" decorative className="h-6 w-auto" />
 
-                <p className="mt-1 text-[13px] leading-relaxed text-primary-foreground/75">
-                  One place for Philippine Riders and motorcycle parts shops to connect.
+                <p className="mt-3 text-[13px] leading-relaxed text-primary-foreground/75">
+                  No online checkout or delivery: Partrove shows what nearby shops list, then you
+                  contact or visit the shop.
                 </p>
               </div>
             </div>
@@ -315,11 +323,11 @@ function DesktopLanding() {
       <footer className="border-t border-border">
         <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between px-8 py-5 text-xs text-muted-foreground xl:px-10">
           <span className="inline-flex items-center gap-2 font-semibold text-foreground">
-            <MeronMark decorative className="h-4 w-4" />
-            Meron
+            <PartroveMark small decorative className="h-4 w-4" />
+            Partrove
           </span>
 
-          <span>Motorcycle parts, made simple across the Philippines.</span>
+          <span>Find the part. Find the shop.</span>
         </div>
       </footer>
     </div>
@@ -329,7 +337,7 @@ function DesktopLanding() {
 function Feature({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
     <div className="flex gap-3 rounded-xl border bg-card p-4 shadow-sm">
-      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary">
         {icon}
       </div>
 
@@ -386,9 +394,9 @@ function AuthTransition() {
   return (
     <div className="flex min-h-[100dvh] items-center justify-center bg-background px-6 text-center">
       <div>
-        <MeronLoader className="mx-auto h-16 w-16" />
+        <PartroveLoader className="mx-auto h-16 w-16" />
 
-        <p className="mt-6 text-lg font-semibold tracking-tight">Meron</p>
+        <PartroveWordmark title="Partrove" className="mx-auto mt-6 h-6 w-auto" />
 
         <p className="mt-2 text-sm text-foreground">Signing you in...</p>
 

@@ -64,19 +64,19 @@ export const Route = createFileRoute("/_authenticated/customer/profile")({
   head: () => ({
     meta: [
       {
-        title: "Profile — Meron",
+        title: "Profile — Partrove",
       },
       {
         name: "description",
-        content: "Manage your Meron Rider account.",
+        content: "Manage your Partrove Customer account.",
       },
       {
         property: "og:title",
-        content: "Profile — Meron",
+        content: "Profile — Partrove",
       },
       {
         property: "og:description",
-        content: "Manage your Meron Rider account.",
+        content: "Manage your Partrove Customer account.",
       },
       {
         name: "robots",
@@ -398,7 +398,7 @@ function CustomerProfile() {
             <h1 className="text-title">Account</h1>
 
             <p className="mt-1 max-w-lg text-meta text-muted-foreground">
-              Manage your Rider information, location, and account settings.
+              Manage your Customer information, location, and account settings.
             </p>
           </div>
 
@@ -420,7 +420,7 @@ function CustomerProfile() {
                 <SignedImage
                   bucket="profile-avatars"
                   path={profile.avatar_url}
-                  alt={`${profile.full_name || "Rider"} profile photo`}
+                  alt={`${profile.full_name || "Customer"} profile photo`}
                   className="h-full w-full object-cover"
                 />
               ) : (
@@ -438,7 +438,7 @@ function CustomerProfile() {
 
             <div className="min-w-0 flex-1">
               <p className="break-words text-[18px] font-title leading-tight">
-                {profile?.full_name || "Rider"}
+                {profile?.full_name || "Customer"}
               </p>
 
               <p className="mt-1 break-all text-meta text-muted-foreground">{user?.email}</p>
@@ -509,7 +509,7 @@ function CustomerProfile() {
                       {...register("phone")}
                       type="tel"
                       autoComplete="tel"
-                      placeholder="e.g. 0917 123 4567"
+                      placeholder="e.g. +63 917 123 4567"
                     />
                   </FormField>
                 </div>
@@ -554,7 +554,7 @@ function CustomerProfile() {
                   </div>
 
                   <p className="mt-3 text-meta leading-relaxed text-muted-foreground">
-                    Meron does not require your street or house address. Your current device
+                    Partrove does not require your street or house address. Your current device
                     location is still used separately when you choose nearby search.
                   </p>
                 </div>
@@ -656,7 +656,7 @@ function CustomerProfile() {
                         <span className="block text-name">Deactivate account</span>
 
                         <span className="mt-0.5 block text-meta text-muted-foreground">
-                          Disable your Meron account and sign out
+                          Disable your Partrove account and sign out
                         </span>
                       </span>
 
@@ -687,7 +687,8 @@ function CustomerProfile() {
                         <span className="block text-name">Deactivate account</span>
 
                         <span className="mt-0.5 block text-meta text-muted-foreground">
-                          Disable your Meron account and sign out. You can reactivate by signing in.
+                          Disable your Partrove account and sign out. You can reactivate by signing
+                          in.
                         </span>
                       </span>
 
@@ -710,9 +711,9 @@ function CustomerProfile() {
             <AlertDialogTitle>Deactivate your account?</AlertDialogTitle>
 
             <AlertDialogDescription>
-              Your Rider account will be disabled and you will be signed out. Your account and data
-              are not permanently deleted. You can reactivate your account the next time you sign
-              in.
+              Your Customer account will be disabled and you will be signed out. Your account and
+              data are not permanently deleted. You can reactivate your account the next time you
+              sign in.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

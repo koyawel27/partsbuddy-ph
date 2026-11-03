@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/pricing")({
   head: () => ({
     meta: [
       {
-        title: "Plans & Pricing — Meron",
+        title: "Plans & Pricing — Partrove",
       },
       {
         name: "description",
@@ -30,7 +30,7 @@ export const Route = createFileRoute("/_authenticated/pricing")({
       },
       {
         property: "og:title",
-        content: "Plans & Pricing — Meron",
+        content: "Plans & Pricing — Partrove",
       },
       {
         property: "og:description",
@@ -82,9 +82,11 @@ function Pricing() {
           </p>
         )}
 
-        {/* Desktop: the plans and the seller's subscription state on the left, the plain-language
-            notes and the demo disclaimer in a column on the right. The DOM order is unchanged. */}
-        <div className="lg:mt-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem] lg:items-start lg:gap-6">
+        {/* Wide desktop (1280px and up): the plans and the seller's subscription state on the left,
+            the plain-language notes and the demo disclaimer in a column on the right. Below 1280px
+            the 216px sidebar leaves too little width for two plan cards and a 21rem rail, so the
+            notes sit under the plans. The DOM order is unchanged. */}
+        <div className="lg:mt-6 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:items-start xl:gap-6">
           <div className="min-w-0">
             <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-5 lg:mt-0">
               <PlanCard
@@ -95,7 +97,7 @@ function Pricing() {
                 className={cn(tier === "free" ? "order-1" : "order-2", "md:order-none")}
                 features={[
                   "Up to 50 parts",
-                  "Standard placement in Rider search",
+                  "Standard placement in Customer search",
                   "Performance dashboard",
                 ]}
               />
@@ -111,7 +113,7 @@ function Pricing() {
                 className={cn(isPremium ? "order-1" : "order-2", "md:order-none")}
                 features={[
                   "Unlimited parts",
-                  "Priority placement in Rider search",
+                  "Priority placement in Customer search",
                   "Performance dashboard",
                 ]}
                 footer={
@@ -195,8 +197,8 @@ function Pricing() {
             )}
           </div>
 
-          <div className="min-w-0 lg:rounded-card lg:bg-card lg:p-5 lg:shadow-rest">
-            <section className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8 lg:mt-0 lg:grid-cols-1 lg:gap-6">
+          <div className="min-w-0 xl:rounded-card xl:bg-card xl:p-5 xl:shadow-rest">
+            <section className="mt-6 grid gap-5 md:grid-cols-2 md:gap-8 xl:mt-0 xl:grid-cols-1 xl:gap-6">
               <div className="flex gap-3">
                 <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden />
 

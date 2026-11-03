@@ -70,8 +70,8 @@ export function DesktopInsights({
     <AppShell title="Insights" right={<PeriodSelector value={period} onChange={onPeriodChange} />}>
       <div className="mx-auto w-full max-w-[84rem] px-4 pb-10 pt-1 md:px-6 lg:px-8">
         <p className="max-w-3xl text-meta text-muted-foreground">
-          Raw counts of recorded activity. The same Rider can be counted more than once, and search
-          impressions are not logged consistently.
+          Raw counts of recorded activity. The same Customer can be counted more than once, and
+          search impressions are not logged consistently.
         </p>
 
         {analyticsFailed ? (
@@ -201,8 +201,8 @@ function ActivitySummary({
 
       {metrics.every((metric) => metric.value === 0) && (
         <p className="px-5 pb-5 text-meta text-muted-foreground lg:px-6 lg:pb-6">
-          No activity was recorded in the last {periodName}. Counts appear here as Riders view your
-          shop and parts.
+          No activity was recorded in the last {periodName}. Counts appear here as Customers view
+          your shop and parts.
         </p>
       )}
     </section>
@@ -352,7 +352,7 @@ function MostViewedParts({
     >
       {items.length === 0 ? (
         <p className="rounded-card bg-surface-muted p-4 text-meta text-muted-foreground">
-          No part views yet. Your most viewed listings will appear here as Riders browse.
+          No part views yet. Your most viewed listings will appear here as Customers browse.
         </p>
       ) : (
         <ol className="-mx-2">
