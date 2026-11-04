@@ -1,6 +1,7 @@
 # Partrove Design System
 
 > **Status:** Partrove rebrand applied 2026-10-29 ("Zinc Signal"). It replaces the Meron identity and its "Petrol, refined" palette (approved 2026-10-06), which is preserved at the Git tag `checkpoint/pre-partrove-rebrand`.
+> **2026-11-04 contrast pass:** D1–D3 are owner-approved and implemented locally (§16h): Workshop canvas, black phone/tablet Discover band and yellow Customer active-tab pill. This supersedes the earlier white-ground/header and three-yellow-role rules. Publication and final Lovable sync/disconnection remain deferred.
 > **Implemented:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Customer on phones and tablets), Phase 3 (Customer desktop), Phase 4 (Shop Owner on phones and tablets), Phase 5 (Shop Owner desktop), the Phase 6 hardening pass (§7, §16c, §16f), and the Partrove brand pass (§2, §2a).
 > **Brand source:** the approved Partrove package (`E:\Projects\partrove-brand-mockups\partrove-final-brand`, brand guide v1.0). Where this document and the brand guide disagree on the brand, the brand guide wins; on everything else, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/brand/Partrove.tsx` (logo, symbol, watermark, illustration, loader), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).
@@ -10,7 +11,7 @@
 
 1. **Answer the Customer's question first.** "Who near me has this part?" After name and price, stock and distance are the most prominent facts (§13).
 2. **Tone, not lines.** Surfaces separate by background tone and elevation. Lines exist only where they carry structure (§9).
-3. **Black does the work, yellow signals the brand.** Primary Black marks primary actions, focus, selection and the current location. Signal Yellow is a brand fill in three places only (§2a). Featured and Premium are deliberately neutral.
+3. **Black does the work, yellow signals the brand.** Primary Black marks primary actions, focus, selection and the current location. Signal Yellow is a brand fill in four approved roles (§2a). Featured and Premium are deliberately neutral.
 4. **State is never colour alone.** Every status has a word, and an icon where space allows.
 5. **Touch first.** Every surface uses touch density. Only the Owner desktop (1024px and up) opts into compact density.
 6. **Promise only what the backend can back.** Freshness, stock confirmation, Verified, "Nearest in stock", currencies other than PHP and guaranteed fitment stay hidden until the data supports them (§17, `docs/PRODUCT.md` §5).
@@ -23,7 +24,7 @@ Tailwind classes follow the token name: `--primary` gives `bg-primary`, `text-pr
 
 | Token                                       | Value     | Use                                                                                                                                       |
 | ------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `--background`                              | `#F7F6F2` | Ground: the shared default, kept by the auth screens and the Owner desktop. The Customer and Owner phone apps re-value it to white (§16c) |
+| `--background`                              | `#F7F6F2` | Ground: the shared default, kept by the auth screens. The Customer and Owner apps re-value it to the Workshop canvas `#EDEBE4` at every width (§16h, approved; previously white) |
 | `--card`, `--popover`                       | `#FFFFFF` | Surface: headers, cards, sheets, dialogs, menus, inputs, the Owner sidebar                                                                |
 | `--surface-muted`, `--muted`, `--secondary` | `#F0EFEA` | Soft: photo tiles, tags, steppers, segmented tracks, secondary buttons                                                                    |
 | `--secondary-hover`                         | `#E7E5DF` | Hover on Soft                                                                                                                             |
@@ -70,7 +71,7 @@ The `*-foreground` partner of each is white, for solid fills.
 | Token                    | Value     | Use                                                                                                    |
 | ------------------------ | --------- | ------------------------------------------------------------------------------------------------------ |
 | `--brand-black`          | `#1E1F22` | Fixed Primary Black for the logo and map markers, so it never shifts with `--primary`                  |
-| `--brand-yellow`         | `#F4B400` | Signal Yellow. **A fill only**, in exactly three places (below). 1.85:1 on white, so never text or a symbol on light |
+| `--brand-yellow`         | `#F4B400` | Signal Yellow. **A fill only**, in four approved roles (below). 1.85:1 on white, so never text or a symbol on light |
 | `--brand-soft`           | `#F0EFEA` | The disc behind the empty-state illustration                                                           |
 | `--brand-dark-ground`    | `#131416` | Dark ground from the brand guide (reserved; the brand panels use Primary Black)                        |
 | `--brand-watermark-dark` | `#2A2C30` | Bolt Pin watermark on Primary Black panels (tone on tone)                                              |
@@ -92,6 +93,8 @@ The `*-foreground` partner of each is white, for solid fills.
 2. **The app icon**: favicons, PWA and Apple touch icons.
 3. **The active map marker**: 36px yellow disc with a 2.5px Primary Black outline and a black Bolt Pin (the outline lifts it from 1.5:1 to 13.7:1 against the map). The normal marker is a 32px Primary Black disc with a 2px white border and a white Bolt Pin. Cluster markers are Primary Black.
 
+4. **The Customer phone/tablet active tab:** a 56×32 yellow pill behind a Primary Black icon. The ink label and `aria-current="page"` remain. Owner navigation keeps its neutral active pill beside the black Add action (D3, approved 2026-11-04).
+
 (The brand guide also allows yellow for dark-mode primary buttons; dark mode is not designed, §19.)
 
 **Rules:**
@@ -101,7 +104,7 @@ The `*-foreground` partner of each is white, for solid fills.
 3. **Primary Black does the functional work:** primary buttons, focus, selected chips, the active item in the Customer desktop header (a black pill with white text), unread counts (black with white text; white with ink on the Primary Black band), the saved bookmark, and the step indicator's current step. Completed onboarding steps use the success token with a check.
 4. **State is still not colour alone** (§10, §16).
 5. **Charts are unchanged.** The categorical slots below are colour-vision-validated. A single-series chart is Primary Black.
-6. **Headers are white.** The Customer desktop header and the phone Discover header and band are white surfaces with the compact logo (the browser `theme-color` is white). Primary Black panels are reserved for the auth and landing brand panels and the Owner phone "Today" identity band.
+6. **Headers follow the surface.** Customer desktop and phone Search headers stay white. Phone/tablet Discover uses Primary Black with the existing dark compact logo and white bell/text (D2). Browser `theme-color` follows the mounted band and restores white on leaving or desktop resize. Auth, landing, Owner Today and mobile public-shop identity bands retain their existing dark surfaces.
 7. **Clear space and minimum sizes** follow the brand guide: horizontal logo at least 20px tall, compact 22px, stacked 64px, symbol 16px.
 8. **Horizontal lockup, optical correction (2026-11-01).** The package's horizontal files put the symbol's top on the cap line (brand guide p.7), so the pin hangs 0.45 cap-heights below the baseline and the name reads as sitting high, most visibly next to nav text and buttons. `PartroveLogo layout="horizontal"` (and the inline logo in `public/offline.html`) raises the symbol by 21 wordmark units (0.15 cap-heights), centring it between the name's cap-height and x-height centres, and tightens the viewBox to the artwork plus the package's 5.44 margin so `items-center` rows centre on the lockup's optical middle. The symbol size, the 0.38 X gap and both drawings are unchanged, and the package files are not modified. The compact and stacked lockups were reviewed and are already balanced; they are used as delivered. If the brand owner adopts this correction, the package's horizontal SVG/PNG exports and the "symbol top on the cap line" proportion note should be updated to match.
 
@@ -311,7 +314,7 @@ A selected state always has a cue stronger than a pale fill.
 
 | Component                 | Treatment and API                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Button`                  | **Variants:**<br>• `default` (Primary Black);<br>• `secondary` (soft neutral);<br>• `subtle` (tint, e.g. Cancel);<br>• `ghost`;<br>• `destructive`;<br>• `destructiveGhost`;<br>• `link`.<br>**Sizes:** `default`, `sm`, `xs`, `lg`, `icon`, `iconSm`, all driven by the density tokens.<br>**Shape and behaviour:** radius `rounded-field`; no outlines; press scale only under `motion-safe`.<br>**Retired:** `accent` is removed; `outline` is a deprecated alias of `secondary` (§19) |
+| `Button`                  | **Variants:**<br>• `default` (Primary Black);<br>• `secondary` (soft neutral, inside white surfaces);<br>• `surface` (white with `shadow-rest`, for secondary actions directly on the page canvas, §16h);<br>• `subtle` (tint, e.g. Cancel);<br>• `ghost`;<br>• `destructive`;<br>• `destructiveGhost`;<br>• `link`.<br>**Sizes:** `default`, `sm`, `xs`, `lg`, `icon`, `iconSm`, all driven by the density tokens.<br>**Shape and behaviour:** radius `rounded-field`; no outlines; press scale only under `motion-safe`.<br>**Retired:** `accent` is removed; `outline` is a deprecated alias of `secondary` (§19) |
 | `Input`, `Textarea`       | **Shape:** white field with a `border-input` edge, `rounded-field`, height `--control-height`.<br>**Text:** always 16px.<br>**Focus:** Primary Black border plus a soft 3px Primary Black ring.<br>**Invalid:** `aria-invalid` turns the border destructive.<br>**Disabled:** tint fill                                                                                                                                                                                                         |
 | `Select`                  | **Trigger:** matches `Input`.<br>**List:** borderless, `shadow-sheet`, `rounded-touch`.<br>**Items:** at least 40px tall, `rounded-tag`; the checked item is semibold with a Primary Black check                                                                                                                                                                                                                                                                                         |
 | `Card`                    | `rounded-card bg-card shadow-rest`, no border                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -499,6 +502,8 @@ Desktop is `lg` (1024px) and up, under the same one-tree rule as the phone (§16
 
 ## 16c. Customer ground, headers and notifications
 
+> The historical white ground below is superseded by the approved Workshop canvas (§16h). Phone/tablet Discover now has the black band and Customer active tabs use yellow. Border, glass and notification grouping rules remain.
+
 A tinted blue-gray Customer ground was tried and **rejected**: it made the app feel over-styled. The Customer app is **white + Primary Black + warm neutrals + restrained status colours**, with Signal Yellow only in the logo tile and the active map marker (§2a).
 
 **Customer ground: white.** The Customer layout adds `rider-ground` to `<html>` (removed on leaving the Customer app), which re-values a few tokens in `src/styles.css`. The Owner app takes the same values through `owner-ground` (§16d). Only the auth screens keep the shared warm Ground.
@@ -519,7 +524,7 @@ A tinted blue-gray Customer ground was tried and **rejected**: it made the app f
 - The Owner phone "Today" identity band, the auth and landing brand panels, and the mobile public-shop identity band.
 - Selected states, primary actions and unread cues everywhere. The active desktop nav item is a black pill with white text.
 
-The Customer headers (desktop header, phone Discover header and band) are **white** since the Partrove pass, so the browser `theme-color` (white) matches them.
+Customer desktop and phone Search headers stay white. Phone/tablet Discover uses the approved Primary Black header/search band (§16h), with matching browser `theme-color` while mounted and white restored on leaving or desktop resize.
 
 **On Primary Black:**
 
@@ -691,6 +696,74 @@ From the Partrove UI/UX audit (P1 #1–#5, P2 #7, #9, #11, #12). Phone layouts a
 
 **Validation copy** says what to do ("Enter a part name (2–100 characters)", "Enter a price above zero"). Sign-up's submit button stays enabled; submitting without an account type shows "Choose an account type" on the field.
 
+## 16h. Workshop canvas: colour and contrast pass (2026-11-04)
+
+> **Status: D1–D3 owner-approved and implemented locally, 2026-11-04; uncommitted.** The owner accepted the recommended combined direction after reviewing the sheets. This amends the white-ground rules of §16c–§16e, the Discover white-header rule and yellow roles in §2a. It does not authorize publication or final Lovable sync/disconnection.
+
+**Visual milestone acceptance:** after the combined implementation and local
+checks, the owner explicitly judged this direction a pass on 2026-11-04. Retain
+it as the accepted visual baseline. Real-phone/installed-PWA checks and demo-photo
+cleanup remain follow-ups; this acceptance does not close those checks or the
+remaining production gates.
+
+**Owner manual check, 2026-11-04:** the owner subsequently reported testing the
+current result and finding it fine for now. This is owner-reported acceptance
+of their exercised flow. Device/browser, exact steps and installed-PWA coverage
+were not specified, so do not convert it into a full device-test matrix. Continue
+with demo-photo cleanup rather than reopening the accepted visual direction.
+
+**Diagnosis.** Customer screens and Owner phones and tablets put white headers, white sections and white cards on a white page (1.00:1), so whole screens read as one white field held apart only by shadows, and the phone Discover sheet that overlaps the search band was invisible. The Owner desktop's warm Ground was 1.08:1 against its panels. Text contrast was never the problem; surface hierarchy was.
+
+**Direction.** Keep the white surfaces, Primary Black actions and restricted yellow, and put them on a deeper warm neutral, so every surface has a role and a visible edge. Not the rejected blue-gray ground (§16c): this stays in the Zinc Signal warm neutrals. Real part photos carry the colour.
+
+| Surface / colour | Value | Role |
+| --- | --- | --- |
+| Workshop canvas (`--background` under `rider-ground` and `owner-ground`, every width) | `#EDEBE4` | The page behind the app's content, Customer and Owner, phone to desktop. Auth screens keep the shared Ground `#F7F6F2` |
+| Surface (`--card`) | `#FFFFFF` (unchanged) | Headers, tab bars, cards, panels, form sections, sheets: everything you read or act on |
+| Soft (`--surface-muted`, `--secondary`) | `#F0EFEA` (unchanged) | Photo tiles, steppers, segmented tracks and secondary buttons **inside a white surface only** |
+| Hover (`--hover`) | `#F7F6F2` (unchanged) | Hover on white cards and rows, and the surface button's hover |
+| Primary Black | `#1E1F22` (unchanged) | Primary actions, selection, focus, the Owner Today band |
+| Signal Yellow | `#F4B400` (unchanged) | Logo tile, app icon, active map marker and Customer active-tab pill |
+
+**Measured pairs on the canvas** (WCAG 2.x): ink 14.74, muted 5.38, tertiary 4.55, Primary Black 13.82, success 4.66, warning 4.78, destructive 5.48 (all text ≥ 4.5); input boundary 3.22 and focus ring 13.82 (non-text ≥ 3). White surface on canvas 1.19 (was 1.00 / 1.08), deliberately tonal. Soft on canvas is 1.04, hence the rule below. Hover, selected and disabled states are on white surfaces as before, except the surface button: hover `#F7F6F2` keeps Primary Black text at 15.2; disabled is the existing 60% opacity (exempt, still legible).
+
+**Rules added:**
+
+- **A tint control never sits directly on the canvas** (the Owner desktop rule, now at every width). On the page, a secondary action uses `Button variant="surface"` (white, `shadow-rest`, Primary Black text; `src/components/ui/button.tsx`). Used by desktop Discover's Browse all parts / Open map, Search's Hide/Show map and Load more, Stock pagination, and the Notifications Mark all read. Inside a white card keep `secondary`. `PeriodSelector` and `KeyHint` keys are white on every width; the Discover "See the distance" location row is a white card.
+- **White chrome with a Discover exception.** Customer phone Search and Owner phone/tablet `AppShell` headers are white (`lg:` keeps the canvas beside the sidebar). Phone/tablet Discover uses the approved black band (D2). Customer Saved/Account/Notifications titles sit on the canvas without a bar, as before.
+- **Phone and tablet forms are white panels.** Below `lg`, every `FormSection` is a white panel (16px padding, 24px from `md`), separated by its parent's spacing instead of a hairline; from `lg` it is unchanged (hairline sections, or `panel`). Owner Account's lists inside those panels drop their own card (no nesting). Customer Account's identity block and Personal details are white cards at every width.
+- Shadows are unchanged: the canvas adds separation; it does not replace elevation.
+
+**Owner decisions (approved and implemented locally, 2026-11-04):**
+
+- **D1: accept the Workshop canvas** as implemented above (amends §16c "Customer ground: white", §16d and §16e).
+- **D2: Primary Black Customer phone Discover header and search band.** The header and band take `#1E1F22` with the `dark` logo (Signal Yellow symbol, white name, the approved "on dark" usage), white field, `text-primary-foreground/80` meta (≥ 9:1), white bell (`tone="onDark"`); the canvas sheet below overlaps it. Echoes the Owner Today band and auth panels. Affects only phone/tablet Discover; its mounted mobile tree sets browser `theme-color` to `#1E1F22` and restores the previous value on leaving or desktop resize. The search-link focus ring is white with a black offset. Amends §2a rule 6 ("Headers are white").
+- **D3: Signal Yellow active tab-bar indicator.** The 56×32 pill behind the current tab's icon uses `#F4B400` with the black icon (8.93:1, the logo-tile pairing) on the Customer tab bar; the label stays ink. Owner navigation retains its neutral active pill beside the black Add action. This is the fourth approved yellow role in §2a.
+
+**Local verification of the combined D1–D3 implementation (2026-11-04):**
+
+- Type checking, focused lint/format checks, native `bun run build` and the
+  existing 5 unsaved-change + 11 service-worker tests passed. The generated
+  route tree is unchanged.
+- In-app browser at 360, 390 and 768 CSS px: black Discover band, warm canvas,
+  yellow active Customer pill and no document-level horizontal overflow. At
+  1440px the white desktop header returns and the mobile tab bar is unmounted.
+  Browser `theme-color` is black on mobile Discover and restores white on
+  Search/navigation away and desktop resize; returning/reloading restores black.
+- Discover, Search, Saved and Account selections retained their existing routes
+  and `aria-current` with the yellow pill. Keyboard Tab reached the search link
+  with a visible white focus ring and black offset.
+- These checks used an isolated local Supabase module fixture at port 3001,
+  with explicitly named sample records, not real authentication or shared data.
+  No real inventory, account, image or provider setting was changed. Fixture
+  files/screenshots/build log are ignored under
+  `.partrove-contrast-review.local`; that config is not part of the normal build.
+- One earlier reused development tab logged a React pre-mount state-update
+  warning. Separate clean desktop and mobile loads did not reproduce it; no
+  broader cause or production behaviour is claimed. Fresh checks had no console
+  errors. Native browser chrome, device keyboard/touch and installed-PWA
+  behaviour remain unverified. The pass is local only, not published.
+
 ## 17. Held-back features
 
 | Feature in the reference                        | Waits for                                  | Today                                                                                                                 |
@@ -753,8 +826,8 @@ These are open until Phase 6 removes them.
 
 - **Map style (decision 15).**
   - Google Maps styling for the Map ID `partsph_map` lives in Google Cloud Console and is still the Meron-era style. Restyling it to warm neutrals is a later manual step.
-  - Marker colours are in code (`MapView`, §2a). Map behaviour can only be checked on the hosted preview, because the map does not run on localhost.
-- **Browser chrome.** `theme-color` (`__root.tsx`), the offline page and the web manifest use white `#FFFFFF` (approved 2026-10-29), matching the white headers; the manifest background is white.
+  - Marker colours are in code (`MapView`, §2a). Maps can run on localhost with the owned browser key and allowed origin. Hosted checks need the deployed origin allowed separately. The current Demo Key is for development/non-commercial presentation use, not production acceptance.
+- **Browser chrome.** Root, offline page and web manifest retain white `#FFFFFF`. Phone/tablet Discover temporarily sets `theme-color` to Primary Black while mounted (§16h); navigation away and desktop resize restore white. Manifest background remains white. Actual browser/installed status-bar rendering still needs device verification.
 - **PWA / installability (Partrove icons, 2026-10-29).** Present: `manifest.webmanifest` (name and short name Partrove, standalone, portrait, `id`, `start_url` and `scope` `/` kept from Meron so installed apps update in place, white background and theme), `theme-color`, `viewport-fit=cover` with safe-area utilities, `apple-mobile-web-app-capable` and title, and the approved icon set copied unchanged from the brand package into `public/`: `favicon.svg`, `favicon.ico`, `favicon-16.png`, `favicon-32.png` (small drawing), `apple-touch-icon.png` (180, square and opaque), `icon-192.png` and `icon-512.png` (purpose `any`), `icon-maskable-192.png` and `icon-maskable-512.png` (symbol inside the 80% safe zone), and `icon-monochrome-512.png` (purpose `monochrome`). Status and remaining work:
   - **Small production service worker implemented (2026-10-28).** Network-only documents with a branded offline fallback, narrowly limited static caching and deferred updates. No offline inventory or authenticated app shell. The global offline warning labels displayed data as potentially outdated. See `docs/PWA.md` for the cache boundary, lifecycle and remaining published/device checks.
   - **Install UX.** No `beforeinstallprompt` handling or iOS "Add to Home Screen" guidance, no `shortcuts` or screenshots in the manifest, and no `categories`.

@@ -22,6 +22,11 @@ const buttonVariants = cva(
          * screen migrates to `secondary` or `subtle`.
          */
         outline: "bg-primary-soft text-primary hover:bg-primary-soft-hover",
+        /**
+         * Secondary action that sits directly on the page canvas, where the soft fill would
+         * disappear (docs/DESIGN_SYSTEM.md §16h). Inside cards and panels use `secondary`.
+         */
+        surface: "bg-card text-primary shadow-rest hover:bg-hover hover:shadow-raised",
         /** Neutral tonal action, e.g. Cancel next to a primary action. */
         subtle: "bg-secondary text-secondary-foreground hover:bg-secondary-hover",
         ghost: "text-foreground hover:bg-surface-muted",

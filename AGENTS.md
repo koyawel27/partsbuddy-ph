@@ -28,7 +28,7 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 
 ## Product Guardrails
 
-- Product name: **Partrove** (earlier PartsPH, then Meron; Meron is preserved at the Git tags `checkpoint/meron-pwa-working` and `checkpoint/pre-partrove-rebrand`). The brand identity is the approved Round 3 Bolt Pin symbol with the Round 8 machined wordmark in the Zinc Signal colours, Primary Black `#1E1F22` and Signal Yellow `#F4B400` (`docs/DESIGN_SYSTEM.md` §2a, `src/components/brand/Partrove.tsx`). Never redraw the symbol, retype the wordmark in a font, or add yellow outside its three approved places. Internal identifiers keep the PartsPH name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Do not rename them casually.
+- Product name: **Partrove** (earlier PartsPH, then Meron; Meron is preserved at the Git tags `checkpoint/meron-pwa-working` and `checkpoint/pre-partrove-rebrand`). The brand identity is the approved Round 3 Bolt Pin symbol with the Round 8 machined wordmark in the Zinc Signal colours, Primary Black `#1E1F22` and Signal Yellow `#F4B400` (`docs/DESIGN_SYSTEM.md` §2a, `src/components/brand/Partrove.tsx`). Never redraw the symbol, retype the wordmark in a font, or add yellow outside its four approved roles (including the Customer mobile active-tab pill, owner-approved 2026-11-04). Internal identifiers keep the PartsPH name on purpose: the repository, the package name, `localStorage` keys such as `partsph:owner-sidebar-collapsed`, and the Google Maps Map ID `partsph_map`. Do not rename them casually.
 - Product scope: motorcycle and car parts, and nearby physical-shop inventory discovery. No country restriction, but no localization framework either; PHP is the demonstration currency (`docs/PRODUCT.md` §5).
 - The Customer (formerly called "Rider" in the UI) is stored internally as role `customer`. Do not casually rename it. Internal identifiers containing "rider" (CSS utilities, `src/lib/rider-paths.ts`, migration names) are intentionally unchanged.
 - Shop Owners manage shop identity, location, inventory, stock, photos, and seller-facing analytics.
@@ -52,12 +52,13 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 
 - Package manager: **Bun**.
 - Do not use `npm install` in this repository.
-- Main stack: React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind CSS, Supabase/Lovable Cloud, Google Maps.
+- Default `bun run dev` / `bun run build` use the owner-controlled Supabase environment and native React/TanStack/Nitro configuration. `vite.config.ts` shares `vite.partrove.config.ts`; `dev:partrove` / `build:partrove` remain compatibility aliases. Keys belong in ignored `.env.local` or the host environment. See `docs/LOVABLE_MIGRATION_READINESS.md` for migration and recovery boundaries.
+- Main stack: React 19, TypeScript, TanStack Start/Router/Query, Vite, Tailwind CSS, owner-controlled Supabase, Google Maps.
 - Database changes belong in `supabase/migrations/`.
 - Review RLS/ownership implications for every data-model/security change.
 - Private image buckets use signed URL helpers.
 - `src/routeTree.gen.ts` is generated. Restore generator/line-ending noise when no route change was intended.
-- Google OAuth uses Lovable's hosted flow and should be production-tested on the published deployment.
+- Google OAuth uses Supabase directly with `/auth` on the current origin as its return URL. There is no Lovable OAuth fallback, preview-session broker or telemetry bridge. Fresh localhost and cleaned Vercel build sign-in were verified on 2026-11-04; see the migration report for the bounded acceptance record. Do not reintroduce Lovable runtime dependencies during the deferred final source sync.
 - Existing account roles must never be overwritten casually during login/OAuth flows.
 - Avoid exposing secrets, private storage URLs, or sensitive user data in logs.
 
@@ -68,6 +69,7 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 - Keep commits buildable because pushed commits synchronize with Lovable.
 - Review generated files before committing.
 - Do not overwrite newer local/Lovable work without reconciling it first.
+- Owner sequencing (2026-11-04): colour/contrast polish and cleanup come first (`docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md`). Final Lovable source sync and disconnection remain deferred until the owner decides the work is ready; a successful build or deployment does not trigger them.
 
 ## Documentation Rule
 

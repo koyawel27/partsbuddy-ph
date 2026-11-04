@@ -13,6 +13,46 @@ Use:
 
 Do not mark an item complete based only on UI appearance.
 
+## Ownership migration update — 2026-11-04
+
+The local application now defaults to owned Supabase and native build tooling,
+with the Lovable runtime SDK/config/preview/telemetry/Maps fallback removed.
+Native Node/Vercel builds, type checking, 16 existing regression tests and focused
+lint passed (two existing Fast Refresh warnings). After the owner corrected the
+local Auth redirect, fresh Google sign-in and refresh preserved the existing
+Owner shop/12 items on localhost. These checks do not constitute a full account
+lifecycle or production security acceptance.
+The cleaned native build is now published at `https://partrove.vercel.app`.
+Fresh hosted Google sign-in, Owner shop/12-item preservation, refresh, Maps
+preview and all 12 public photos passed. Existing hosted onboarding, inventory
+creation and upload checks still refer to the earlier artifact. Source
+service/database retirement and the deferred final sync remain incomplete.
+Source email auto-confirm is enabled; the owned project's public
+Auth settings show auto-confirm off (email verification required). Other Auth
+policy parity and public email delivery remain unverified. Realtime transport
+has no published app tables; polling is not instant-delivery acceptance.
+See `docs/LOVABLE_MIGRATION_READINESS.md` for the dated validation record.
+
+Owner sequencing update: local colour/contrast polish and cleanup now precede
+final Lovable sync and disconnection. The owner decides when that work is ready;
+this does not change the remaining production gates. The colour/contrast work
+in `docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md` is now implemented locally:
+D1–D3 and the combined visual result were accepted by the owner, who also
+reported their exercised local flow is fine for now. The specific device and
+installed-PWA test matrix was not supplied. This accepted visual pass is not
+yet published; the hosted record above refers to the earlier cleaned build.
+
+Authorized local housekeeping is complete (2026-11-04): build/cache/recovery and
+archived branding files are excluded from lint/format, project text has an LF
+policy, and the existing flagged formatting is fixed. Whole-project lint passes
+with zero errors and nine existing Fast Refresh warnings; type checking, native
+build and all 16 tests pass. This does not mark unrelated production gates done.
+The owner's project-settings screenshot confirms Lovable selects
+`feat/meron-brand-integration`. Lovable hosting overrides remain unverified;
+running or republishing the updated app there would require separate environment
+and runtime acceptance. No source sync, deployment, commit/push or disconnection
+was performed.
+
 ## Current Baseline — 2026-10-06
 
 ### Core product
@@ -35,7 +75,7 @@ Do not mark an item complete based only on UI appearance.
 - [x] Final product name approved (Partrove, 2026-10-29; replaces Meron, preserved at `checkpoint/pre-partrove-rebrand`).
 - [x] Final logo and brand system approved (Round 3 Bolt Pin, Round 8 machined wordmark, Zinc Signal; `partrove-final-brand` package, brand guide v1.0) and implemented in `src/components/brand/Partrove.tsx`.
 - [~] Final favicon/PWA/app icons: Partrove icons (any, maskable, monochrome, Apple touch) implemented in `public/` and the manifest; local Edge install/offline/update checks passed on 2026-10-29; real-device install testing still to do.
-- [~] Final page metadata and social previews: titles and descriptions are Partrove and the theme colour is white; there is no Open Graph image yet.
+- [~] Final page metadata and social previews: titles and descriptions are Partrove. Browser theme colour defaults to white; accepted local phone/tablet Discover uses Primary Black while its band is mounted, restoring white on navigation away or desktop resize. The manifest/offline page remain white. There is no Open Graph image yet.
 - [ ] Currency and locale limitations documented in-product where prices appear (PHP-only today; `docs/PRODUCT.md` §5).
 - [ ] Brand applied outside the app: Supabase auth email templates and sender name, the Google OAuth consent screen, the Google Maps map style, the published domain and any support addresses.
 - [ ] Product copy audited so it does not describe Partrove as an abandoned MVP.
@@ -80,14 +120,15 @@ Do not mark an item complete based only on UI appearance.
 
 ### Reliability and operations
 
-- [ ] Staging strategy documented.
+- [~] Staging strategy documented: isolated owner-controlled Partrove Supabase restore exists (2026-11-03); direct Google authorization and standalone local application mode verified (2026-11-04). The owner confirmed local Google login for tested existing accounts including a business Owner, image uploads, Demo Key map rendering, notifications and confirmation/password-reset emails. Native Node and Cloudflare builds/local HTTP checks, Cloudflare upload dry run and 16 regression checks passed. Realtime transport and hosted email/provider configuration remain unverified. Cloudflare publishing and account rename were deferred. The separate Vercel presentation demo is now published with fresh Google sign-in and owner-selected role finalization verified; remaining account/provider/application acceptance and production Maps are open. See `docs/LOVABLE_MIGRATION_READINESS.md`.
 - [ ] CI release checks established.
+- [~] Educational presentation hosting: the cleaned native build is live at `https://partrove.vercel.app` in the approved WEL presentation project (2026-11-04), deployment `dpl_BVHMh4b5sfUhBGscsogoTWskb4cG`. Public routes, byte-identical offline mapping and critical asset hashes passed. Fresh Google sign-in, preserved demo Owner/shop/12 items, refresh, Maps preview and all 12 public photos passed; the bounded error/fatal query found no groups. Original restored-account hosted coverage, remaining account/email/PWA/device checks and production Maps remain open. This does not complete production readiness or retire Lovable.
 - [ ] Production error monitoring established.
 - [ ] Operational logging strategy established.
 - [ ] Database backup expectations documented.
 - [ ] Storage backup/recovery expectations documented.
-- [ ] Restore/recovery procedure tested.
-- [ ] Migration deployment and forward-fix procedure documented.
+- [~] Restore/recovery procedure tested: selected schema/account/data restore to the isolated Partrove project passed count, fingerprint, RLS and API checks (2026-11-03); full application/provider recovery and production rehearsal remain open.
+- [~] Migration deployment and forward-fix procedure documented: destination snapshot adoption and local version alignment recorded in `supabase/migrations/restoration/README.md`; fresh sequential replay and production release procedure remain unverified.
 - [ ] Incident response basics documented.
 
 ### Quality

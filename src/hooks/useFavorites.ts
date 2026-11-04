@@ -25,7 +25,9 @@ export function useFavorites() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("favorites")
-        .select("id, shop_id, created_at, shops(id, name, address, logo_url, latitude, longitude, is_verified)")
+        .select(
+          "id, shop_id, created_at, shops(id, name, address, logo_url, latitude, longitude, is_verified)",
+        )
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data ?? []) as unknown as FavoriteShop[];

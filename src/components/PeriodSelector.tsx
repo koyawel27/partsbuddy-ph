@@ -8,8 +8,9 @@ const PERIODS: { value: AnalyticsPeriod; label: string }[] = [
 ];
 
 /**
- * Segmented control (docs/DESIGN_SYSTEM.md "Selected states"): a petrol-filled segment with
- * white semibold text on a tint track. Segments are 44px tall for touch.
+ * Segmented control (docs/DESIGN_SYSTEM.md "Selected states"): a Primary Black segment with
+ * white semibold text. It sits on the page canvas, so its track is white with a resting shadow
+ * rather than the tint (§16h). Segments are 44px tall for touch.
  */
 export function PeriodSelector({
   value,
@@ -22,7 +23,7 @@ export function PeriodSelector({
     <div
       role="group"
       aria-label="Time period"
-      className="inline-flex w-max rounded-touch bg-surface-muted p-1 lg:bg-card lg:shadow-rest"
+      className="inline-flex w-max rounded-touch bg-card p-1 shadow-rest"
     >
       {PERIODS.map((p) => (
         <button

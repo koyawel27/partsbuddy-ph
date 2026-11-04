@@ -2,12 +2,13 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Grouping for related form fields: a heading plus spacing, with no card around the fields.
- * Purely presentational.
+ * Grouping for related form fields: a heading plus its fields. Purely presentational.
  *
- * On phones the heading sits above its fields. From `md` (tablets) it moves into its own
- * column, so the fields use a readable width instead of stretching a phone layout. Sections
- * are divided by one hairline, which is a real section boundary.
+ * Below `lg` each section is a white panel on the app canvas (docs/DESIGN_SYSTEM.md §16h), so
+ * the soft photo tiles, steppers and segmented controls inside it keep their contrast; the
+ * parent's spacing separates the panels. On phones the heading sits above its fields. From `md`
+ * (tablets) it moves into its own column, so the fields use a readable width instead of
+ * stretching a phone layout. From `lg`, sections without `panel` are divided by one hairline.
  *
  * `panel` is for the Owner desktop workspace (1024px and up): the section becomes a white panel
  * on the neutral ground, with its heading above the fields instead of in a side column. Below
@@ -38,7 +39,8 @@ export function FormSection({
     <section
       id={id}
       className={cn(
-        "scroll-mt-20 not-first:border-t not-first:border-border not-first:pt-6 md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-x-8",
+        "scroll-mt-20 rounded-card bg-card p-4 shadow-rest md:grid md:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] md:gap-x-8 md:p-6",
+        "lg:rounded-none lg:bg-transparent lg:p-0 lg:shadow-none lg:not-first:border-t lg:not-first:border-border lg:not-first:pt-6",
         panel &&
           "lg:block lg:rounded-card lg:bg-card lg:p-6 lg:shadow-rest lg:not-first:border-t-0 lg:not-first:pt-6",
         className,

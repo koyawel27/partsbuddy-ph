@@ -79,7 +79,7 @@ export function NotificationBell({ audience, className, tone = "default" }: Prop
             flat && !onDark ? "right-0.5 top-0.5" : "-right-0.5 -top-0.5",
             // The unread count is a neutral count, never a status: Primary Black with white text
             // (16.5:1) on light grounds, inverted on the Primary Black band. Signal Yellow is not
-            // used here (it is reserved for the logo tile, app icon and active map marker).
+            // used for notification counts (approved roles live in the design system).
             onDark
               ? "bg-card text-foreground ring-primary"
               : "bg-primary text-primary-foreground ring-background",

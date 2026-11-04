@@ -22,7 +22,7 @@ Claude/Opus sessions can also use [CLAUDE.md](CLAUDE.md).
 Implemented foundations include:
 
 - Email/password authentication.
-- Google authentication on the published Lovable app.
+- Direct Google authentication through the owned Supabase project.
 - Customer and Shop Owner roles.
 - Shop Owner onboarding.
 - Shop profile, location, operating hours, and contact management.
@@ -53,7 +53,7 @@ Real payment processing, production admin/moderation operations, final branding,
 - Vite
 - Tailwind CSS
 - Supabase
-- Lovable Cloud
+- Nitro (Node.js / Vercel / Cloudflare build targets)
 - Bun
 - Google Maps
 
@@ -84,6 +84,17 @@ cd partsbuddy-ph
 bun install --frozen-lockfile
 ```
 
+### Configure the owned environment
+
+The tracked `.env` contains only the owned Supabase URL/reference. For a new
+checkout, copy `.env.example` to ignored `.env.local` and fill in the Supabase
+publishable key (client and server entries) and your Google Maps browser key.
+This machine's existing owned credentials were carried over during cleanup.
+Never place service-role keys, Google client secrets or database passwords in
+`VITE_*` values. Browser credentials are included in generated client assets;
+use the proper provider restrictions. Hosting environment variables take priority
+over local files.
+
 ### Start the Development Server
 
 ```sh
@@ -93,7 +104,7 @@ bun run dev
 The local application normally runs at:
 
 ```text
-http://localhost:8080
+http://localhost:3000
 ```
 
 ### Production Build
@@ -110,24 +121,73 @@ bun run format
 bun run preview
 ```
 
-## Google Authentication During Local Development
+Lint and format tooling exclude native build output, generated routes, local
+review/recovery artifacts, tool caches and archived `brand-exploration` files.
+Project text uses LF through `.gitattributes` and Prettier; Windows batch/command
+scripts retain CRLF. This policy is project-local and changes no global Git or
+system settings. Lint is read-only; `bun run format` writes eligible project files.
 
-Google authentication uses Lovable's hosted OAuth flow.
+## Owned runtime and authentication
 
-The OAuth route used by the application is provided by Lovable hosting and is not available from the normal local Vite development server.
+Standard `bun run dev` and `bun run build` now use the native configuration:
+`vite.config.ts` shares `vite.partrove.config.ts`. Google sign-in always calls
+Supabase directly and returns to `/auth` on the current origin. Sessions use the
+browser's local storage. Existing account-role finalization is unchanged. The
+Lovable OAuth SDK, build wrapper, preview-session broker, telemetry hooks and
+legacy Maps fallback have been removed from the application.
 
-Because of this:
+The `dev:partrove` / `build:partrove` compatibility commands run the same default
+commands. The old ignored `.env.partrove.local` remains for recovery; these
+commands no longer select that mode. Use `.env.local` for local configuration.
+`VITE_GOOGLE_AUTH_FLOW` is no
+longer read. The Supabase provider owns the Google client secret.
 
-- Email/password authentication can be tested locally.
-- Google authentication should be tested on the published Lovable deployment.
-- A Google OAuth failure or `~oauth` 404 on `localhost` does not necessarily indicate that production authentication is broken.
-- Do not modify the working production OAuth implementation solely to make Google login work on localhost.
+The owned project's Auth Site URL is `https://partrove.vercel.app`. Retain exact
+local redirects `http://localhost:3000/auth` and
+`http://localhost:3000/reset-password` alongside hosted redirects. Local
+development does not require changing the Site URL.
 
-Published application:
+The default Node build emits `.output-partrove.local` and
+`dist-partrove.local`. `bun run preview` runs that Node server after a build.
+Alternate targets remain explicit:
 
-```text
-https://partsph.lovable.app
+```powershell
+$env:NITRO_PRESET = 'vercel' # or 'cloudflare-module'
+bun run build
+Remove-Item Env:NITRO_PRESET
 ```
+
+Vercel output is `.output-partrove-vercel.local`: Build Output API v3 static
+assets plus a Node.js 24 server function. Cloudflare output is
+`.output-partrove-cloudflare.local`, including its generated
+`server/wrangler.json`. Select the complete matching output deliberately;
+uploading only static files does not deploy this SSR app. Neither build command
+publishes anything. Cloudflare publication and account renaming remain deferred.
+
+All Maps surfaces use `VITE_GOOGLE_MAPS_API_KEY` and optional
+`VITE_GOOGLE_MAPS_MAP_ID`. A missing key shows the existing map-unavailable
+state. The internal fallback map ID `partsph_map` remains intentional.
+The current local demo uses Google's temporary Demo Key and `DEMO_MAP_ID`;
+production key, billing, restrictions and map style remain separate work.
+
+## Hosting and migration status
+
+The non-commercial OJT presentation app is at **https://partrove.vercel.app**.
+The cleaned native build was published on 2026-11-04. Public route/offline/asset
+checks passed, along with fresh Google sign-in, Owner role/shop preservation,
+session refresh, Maps preview and all 12 public demo photos. Earlier hosted
+checks also covered onboarding, inventory creation/editing and image uploads.
+The subsequent colour/contrast pass (warm canvas, black mobile Discover band
+and yellow Customer active tab) is implemented and accepted locally; it has
+not been published. The hosted checks above refer to the earlier cleaned build.
+Remaining account/email/PWA/device and production release checks are documented
+in the migration report; this is presentation acceptance, not production v1.0.
+
+The old `https://partsph.lovable.app` deployment, source database and Git sync
+connection remain in place. The final source sync is deferred until the owner
+decides cleanup is ready. Its exact connected branch and host-injected
+environment must be checked before syncing. Disconnection, unpublishing, billing and database retirement
+are separate actions. See [migration evidence and recovery boundaries](docs/LOVABLE_MIGRATION_READINESS.md).
 
 ## User Roles
 
@@ -239,6 +299,10 @@ See `docs/ROADMAP.md` and `docs/PRODUCTION_READINESS.md` for the current plan.
 
 ## Lovable
 
-The project remains connected to Lovable for development and deployment.
+The old project remains connected to Lovable for the deferred final source sync. The default local application no longer requires Lovable runtime services.
+
+The owner has prioritized mobile/desktop colour and contrast polish and cleanup
+before final sync and disconnection. See the [Claude task brief](docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md).
+The owner will decide when that final step is ready.
 
 Changes made through GitHub and Lovable should be reviewed carefully to avoid overwriting newer local work.

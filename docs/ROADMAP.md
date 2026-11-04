@@ -112,11 +112,135 @@ Still to do:
 - a regional map start for the Shop Owner location picker and the no-pins case (Metro Manila demo-region fallback today);
 - Viber links for local non-Philippine numbers (a leading `0` is converted to `+63`).
 
+### 1.5 Colour and contrast polish
+
+**Status: VISUAL MILESTONE ACCEPTED BY OWNER (2026-11-04, local/uncommitted).**
+After implementation and local verification, the owner judged the colour and
+contrast direction a pass. Keep this visual baseline; next work is real-phone
+acceptance and demo-photo cleanup. Mobile/desktop surface separation and brand
+accents preserve the clean Partrove identity and working journeys. The task is
+in `docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md`.
+
+Owner follow-up (2026-11-04): the owner tested the current local result and
+reported it is fine for now. Accept that bounded manual check and move to
+demo-photo cleanup. Device/browser and installed-PWA coverage were not specified;
+the remaining production gates and final-sync decision stay separate.
+
+Implemented locally (`docs/DESIGN_SYSTEM.md` §16h): the warm **Workshop canvas**
+`#EDEBE4` replaces the white Customer/Owner ground at every width, so white
+headers, tab bars, cards, panels and form sections read as surfaces; a shared
+`Button variant="surface"` and white tracks for controls that sit on the canvas;
+white Owner phone/tablet header; phone form sections as white panels. Typography,
+logo artwork, status colours and journeys are preserved.
+
+The owner subsequently approved **D1** keeping the canvas, **D2** a Primary Black
+Customer phone/tablet Discover header and search band, and **D3** Signal Yellow
+behind the active Customer tab icon. D2/D3 are now implemented together locally,
+including browser theme restoration on leaving Discover or resizing to desktop.
+Owner tabs and Customer desktop navigation retain their treatment. Exact values
+and affected screens are in §16h; real-device/installed-app checks and publication
+of the visual pass remain open.
+
+The combined local pass passed build/type/focused lint and the 16 existing tests.
+Isolated browser checks covered 360/390/768/1440px, all four Customer tab
+selections, visible search focus and route/resize/reload theme restoration.
+This does not establish real-account, device or installed-PWA acceptance; see
+`docs/DESIGN_SYSTEM.md` §16h.
+
+The owner has moved final Lovable source sync and disconnection **after cleanup
+and visual polish**, when they decide the work is ready. Keep the existing
+connection and source services intact in the meantime.
+
+Housekeeping follow-up (2026-11-04): the owner authorized the final review's
+local fixes. Native output/cache/recovery/archived branding paths are excluded
+from lint/format, LF text policy is project-local, and existing flagged formatting
+is corrected. Whole-project lint passes with 0 errors/9 existing Fast Refresh
+warnings; type checking, native build and 16 tests pass. Owner acceptance of
+the current visual/photo presentation is retained. The owner's repository-settings
+screenshot confirms Lovable selects `feat/meron-brand-integration` and reports
+GitHub sync on that branch; local Partrove changes remain uncommitted. Injected
+hosting overrides remain unverified; source `.env` still points to the old backend
+and cannot establish host override values. No sync, publish, commit, push or
+disconnection was performed.
+
+Final sync preparation distinguishes preserving source from reconfiguring
+Lovable hosting. The connected remote revision is an ancestor of the local
+checkpoint, so a forward update is possible after explicit commit/push approval
+and a fresh remote/saved-work check. Browser credentials remain local/ignored;
+source sync alone does not establish a working Lovable preview or update Vercel.
+See `docs/LOVABLE_MIGRATION_READINESS.md` for the prepared sequence.
+
+### 1.6 Partrove funnel refresh and promo/walkthrough video
+
+**Status: QUEUED AFTER APP POLISH / CLEANUP (owner request, 2026-11-04).**
+The owner reports an existing two-step/two-page **PartsPH** funnel in
+**TrajectifyHub**, described as a white-label platform similar to GoHighLevel
+(GHL). It needs a Partrove follow-up once the app's presentation is settled.
+The current funnel has not been inspected in this workstream.
+
+- Review the existing two pages, their purpose, copy, media, calls to action,
+  links and any forms/automations before deciding whether to **update the
+  existing funnel or create a separate Partrove funnel**. That choice is open;
+  the current two-page structure is a baseline, not a newly approved constraint.
+- Apply the accepted Partrove identity, current product messaging and correct
+  app destination. Preserve useful existing work and configuration while the
+  update-versus-new decision is made.
+- Create a new **Partrove promo or walkthrough video** using the polished app
+  and current branding, replacing the PartsPH-era presentation. Decide audience,
+  format, duration and script when this task starts; the choice between promo,
+  walkthrough or a combination remains open.
+- Coordinate the video with the funnel, including the intended embed and next
+  action, and review both pages on mobile and desktop. Demonstrate only working
+  capabilities and clearly identify illustrative demo inventory where relevant.
+
+Capture the video after the UI direction is accepted to avoid immediately
+outdated footage. This is a later marketing/presentation workstream, not a new
+production-v1 feature gate. Final Lovable sync/disconnection still follows the
+owner's readiness decision in item 1.5; recording this reminder does not authorize
+external funnel edits, publication or changes to existing automations.
+
 ## Phase 2 — Production Engineering and Reliability
 
 **Status: PLANNED / PARTIAL**
 
 ### 2.1 Environment strategy
+
+**Status: PARTIAL (updated 2026-11-04).** The owned Partrove Supabase project
+(`ldssngihrpkuoijsojlt`, Singapore) contains the verified selected restore,
+preserving accounts, passwords, roles and application relationships. The earlier
+source sample images were intentionally omitted. Owner-confirmed local tests
+covered existing Google accounts, business Owner login, uploads, Maps,
+notifications and confirmation/password-reset emails. Hosted presentation checks
+covered new Google login/role selection, normal Owner onboarding and Maps,
+12 demo inventory items, and image upload/display.
+
+The owner-approved local dependency cleanup makes standard development/build
+commands use the native React/TanStack/Nitro configuration and owned environment.
+Lovable packages, OAuth fallback, preview sessions, telemetry and legacy Maps
+fallback are removed. The Supabase config now references the owned project;
+keys are kept in ignored local configuration or hosting environment variables.
+The lockfile no longer requires Lovable's package cache.
+
+The cleaned native build is published at `https://partrove.vercel.app`
+(2026-11-04) for the non-commercial presentation. Fresh hosted Google login,
+Owner role/shop/12-item preservation, refresh, Maps preview and all 12 public
+photos passed, with no errors found in the bounded deployment log query.
+After the owner's redirect correction, a fresh Google login using the default
+local command returned to localhost with the existing Owner shop and 12 items;
+refresh retained the session. Native Node/Vercel builds, 16 existing regression
+tests, type checking and focused lint passed (two existing Fast Refresh warnings).
+The old Lovable source database/deployment/Git connection remain untouched,
+with the final source sync deferred. Dashboard inspection found no Edge
+Functions or scheduled jobs, one Maps connector and only Maps/Lovable secret
+names. Source Auth uses email and Google, with email auto-confirm enabled;
+a read-only owned Auth check instead shows email auto-confirm off, so email verification remains required. Other Auth/email policy parity is not established.
+
+Realtime has no published app tables on either backend; notification polling
+exists, so instant transport remains unverified. Production Maps, email/provider
+acceptance, remaining account/PWA/device flows, monitoring, release procedure
+and deliberate retirement remain open. Details and recovery boundaries are in
+`docs/LOVABLE_MIGRATION_READINESS.md` and
+`supabase/migrations/restoration/README.md`.
 
 Define and document:
 

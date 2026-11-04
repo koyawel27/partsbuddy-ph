@@ -15,7 +15,7 @@ export function KeyHint({
       {keys.map((k) => (
         <kbd
           key={k}
-          className="min-w-5 rounded-[5px] bg-surface-muted px-1.5 py-0.5 text-center font-sans text-[11px] font-semibold leading-none text-foreground"
+          className="min-w-5 rounded-[5px] bg-card px-1.5 shadow-rest py-0.5 text-center font-sans text-[11px] font-semibold leading-none text-foreground"
         >
           {k}
         </kbd>

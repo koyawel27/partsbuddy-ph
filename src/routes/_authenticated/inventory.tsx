@@ -624,7 +624,7 @@ function Inventory() {
             {!partsPending && filtered.length > pageSize && (
               <div className="mt-5 flex items-center justify-between gap-3 lg:justify-center lg:gap-8">
                 <Button
-                  variant="subtle"
+                  variant="surface"
                   disabled={page === 1}
                   onClick={() => setPage((current) => Math.max(1, current - 1))}
                   className="gap-1.5"
@@ -639,7 +639,7 @@ function Inventory() {
                 </p>
 
                 <Button
-                  variant="subtle"
+                  variant="surface"
                   disabled={page === totalPages}
                   onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
                   className="gap-1.5"

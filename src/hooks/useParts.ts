@@ -122,11 +122,7 @@ export function useUpdateQuantity(shopId: string | undefined) {
       if (prev) {
         qc.setQueryData<Part[]>(
           ["parts", shopId],
-          prev.map((p) => (
-            p.id === id
-              ? { ...p, quantity, is_available: quantity > 0 }
-              : p
-          )),
+          prev.map((p) => (p.id === id ? { ...p, quantity, is_available: quantity > 0 } : p)),
         );
       }
       return { prev };

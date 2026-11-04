@@ -56,7 +56,7 @@ function NotificationsPage() {
       right={
         unread > 0 && !isError ? (
           <Button
-            variant="secondary"
+            variant="surface"
             disabled={markAll.isPending}
             onClick={() =>
               markAll.mutate(undefined, {

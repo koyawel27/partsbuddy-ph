@@ -7,8 +7,11 @@ type State = { count: number; firstAt: number; lockedUntil?: number };
 
 function read(): State {
   if (typeof localStorage === "undefined") return { count: 0, firstAt: 0 };
-  try { return JSON.parse(localStorage.getItem(KEY) || "") as State; }
-  catch { return { count: 0, firstAt: 0 }; }
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || "") as State;
+  } catch {
+    return { count: 0, firstAt: 0 };
+  }
 }
 function write(s: State) {
   if (typeof localStorage === "undefined") return;

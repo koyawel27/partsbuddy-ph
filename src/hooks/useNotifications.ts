@@ -94,7 +94,10 @@ export function useMarkNotification() {
   const { user } = useSession();
   return useMutation({
     mutationFn: async ({ id, isRead }: { id: string; isRead: boolean }) => {
-      const { error } = await supabase.from("notifications").update({ is_read: isRead }).eq("id", id);
+      const { error } = await supabase
+        .from("notifications")
+        .update({ is_read: isRead })
+        .eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["notifications", user?.id] }),

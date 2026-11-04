@@ -32,7 +32,10 @@ export function useTrackEvent() {
           part_id: p.partId ?? null,
           viewer_id: user.id,
         } as never)
-        .then(() => undefined, () => undefined);
+        .then(
+          () => undefined,
+          () => undefined,
+        );
     },
     [user],
   );
@@ -50,7 +53,13 @@ export function useTrackSearchAppearances() {
         shop_id: id,
         viewer_id: user.id,
       }));
-      void supabase.from("analytics_events").insert(rows as never).then(() => undefined, () => undefined);
+      void supabase
+        .from("analytics_events")
+        .insert(rows as never)
+        .then(
+          () => undefined,
+          () => undefined,
+        );
     },
     [user],
   );

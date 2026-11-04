@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useProfile, useSession } from "@/hooks/useAuth";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
+import { signInWithGoogle } from "@/lib/google-auth";
 import {
   clearLockout,
   formatLockRemaining,
@@ -908,22 +908,17 @@ function GoogleButton({ signupRole }: { signupRole?: SignupRole }) {
       clearGoogleSignupRoleIntent();
     }
 
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
-
-      extraParams: {
-        prompt: "select_account",
-      },
-    });
-
-    setBusy(false);
-
-    if (result.error) {
+    try {
+      const result = await signInWithGoogle();
+      if (result.error) throw result.error;
+    } catch {
       if (signupRole) {
         clearGoogleSignupRoleIntent();
       }
 
       toast.error("Google sign-in failed.");
+    } finally {
+      setBusy(false);
     }
   }
 

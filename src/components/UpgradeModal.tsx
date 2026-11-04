@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PREMIUM_PRICE_PHP, useUpgrade } from "@/hooks/useSubscription";
@@ -55,11 +60,14 @@ export function UpgradeModal({
             <DialogHeader>
               <DialogTitle>Start Premium?</DialogTitle>
               <DialogDescription>
-                Demo only — no payment will be collected. Confirm to activate a 30-day Premium demo (₱{PREMIUM_PRICE_PHP}/month equivalent).
+                Demo only — no payment will be collected. Confirm to activate a 30-day Premium demo
+                (₱{PREMIUM_PRICE_PHP}/month equivalent).
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" onClick={() => close(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => close(false)}>
+                Cancel
+              </Button>
               <Button onClick={onConfirm} disabled={upgrade.isPending}>
                 {upgrade.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Confirm ₱{PREMIUM_PRICE_PHP}/mo

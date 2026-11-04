@@ -296,7 +296,7 @@ function SearchPage() {
         >
           <div
             className={cn(
-              "pt-safe sticky top-0 z-20 bg-background transition-shadow duration-(--duration-base)",
+              "pt-safe sticky top-0 z-20 bg-card transition-shadow duration-(--duration-base)",
               scrolled && "shadow-topbar",
             )}
           >
@@ -526,7 +526,7 @@ function SearchPage() {
                       <Button
                         onClick={() => query.fetchNextPage()}
                         disabled={query.isFetchingNextPage}
-                        variant="secondary"
+                        variant="surface"
                         size="lg"
                         className="mt-4 w-full"
                       >

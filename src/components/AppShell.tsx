@@ -75,7 +75,9 @@ export function AppShell({
         {title && (
           <header
             className={cn(
-              "pt-safe sticky top-0 z-30 bg-background transition-shadow duration-(--duration-quick) ease-standard",
+              // Phones and tablets: a white bar over the canvas, like the Customer headers and the
+              // white browser theme colour. Desktop: the header sits on the canvas beside the sidebar.
+              "pt-safe sticky top-0 z-30 bg-card transition-shadow duration-(--duration-quick) ease-standard lg:bg-background",
               scrolled && "shadow-topbar",
             )}
           >

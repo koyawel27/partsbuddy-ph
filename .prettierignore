@@ -1,7 +1,18 @@
 node_modules
 dist
+dist-*/
 .output
+.output-*/
 .vinxi
+.tanstack/
+.nitro/
+.wrangler/
+.vercel/
+.mimosa/
+# Preserve archived brand experiments and their vendored/generated assets.
+brand-exploration/
+**/*.local/
+**/*.local
 pnpm-lock.yaml
 bun.lock
 routeTree.gen.ts

@@ -407,7 +407,7 @@ function CustomerProfile() {
       </header>
 
       <div className={cn(isDesktop ? "mt-6" : "px-4 py-4 md:px-6")}>
-        <section className="lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:rounded-card lg:bg-card lg:p-5 lg:shadow-rest">
+        <section className="rounded-card bg-card p-4 shadow-rest md:p-5 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6">
           <div className="flex items-center gap-4">
             <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-primary-soft">
               {avatarPreview ? (
@@ -489,7 +489,7 @@ function CustomerProfile() {
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
           <div className="min-w-0">
             {/* Phone: fields sit directly on the page. Tablet and up: a resting card. */}
-            <section className="md:rounded-card md:bg-card md:p-5 md:shadow-rest">
+            <section className="rounded-card bg-card p-4 shadow-rest md:p-5">
               <div className="mb-4">
                 <h2 className="section-title">Personal details</h2>
 

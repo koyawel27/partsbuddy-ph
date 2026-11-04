@@ -82,7 +82,7 @@ export function CustomerBottomNav({
                 <span
                   className={cn(
                     "relative grid h-8 w-14 place-items-center rounded-full transition-[background-color,transform] duration-(--duration-base) ease-standard motion-safe:group-active:scale-95",
-                    active && "bg-primary-soft",
+                    active && "bg-brand-yellow",
                   )}
                 >
                   <Icon className={cn("h-[22px] w-[22px]", active && "stroke-[2.25]")} />

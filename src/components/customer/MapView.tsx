@@ -6,6 +6,7 @@ import { PartroveMark } from "@/components/brand/Partrove";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { DistanceBadge } from "./DistanceBadge";
+import { googleMapsApiKey, googleMapsMapId } from "@/lib/google-maps";
 
 export type MapPin = {
   shopId: string;
@@ -15,10 +16,6 @@ export type MapPin = {
   distanceKm: number | null;
   partCount: number;
 };
-
-const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as
-  | string
-  | undefined;
 
 /**
  * Only used when there is nothing better to centre on: no explicit centre, no device location
@@ -46,42 +43,21 @@ export function MapView({
     center ?? userLocation ?? (pins[0] ? { lat: pins[0].lat, lng: pins[0].lng } : DEFAULT_START);
   const fitPins = !center && !userLocation && pins.length > 1;
   const isEmpty = pins.length === 0;
-  const isLocalPreview =
-    import.meta.env.DEV &&
-    typeof window !== "undefined" &&
-    (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-
-  if (isLocalPreview) {
-    return (
-      <div className="grid h-full w-full place-items-center bg-muted px-6 text-center">
-        <div className="max-w-sm">
-          <p className="text-sm font-bold text-foreground">
-            Map preview is unavailable on localhost
-          </p>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            Partrove uses the hosted Google Maps configuration in Lovable. Use List view for local
-            testing, then verify the live map in the hosted preview.
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!API_KEY) {
+  if (!googleMapsApiKey) {
     return (
       <div className="grid h-full w-full place-items-center bg-muted p-6 text-center text-sm text-muted-foreground">
-        Map is unavailable. Connect Google Maps to enable it.
+        Map is unavailable right now. You can still browse shops in List view.
       </div>
     );
   }
 
   return (
-    <APIProvider apiKey={API_KEY}>
+    <APIProvider apiKey={googleMapsApiKey}>
       <div className="relative h-full w-full">
         <Map
           defaultCenter={mapCenter}
           defaultZoom={13}
-          mapId="partsph_map"
+          mapId={googleMapsMapId}
           gestureHandling="greedy"
           disableDefaultUI={false}
           className="h-full w-full"

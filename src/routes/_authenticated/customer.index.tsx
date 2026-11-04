@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { ArrowRight, MapPin, RefreshCw, Search } from "lucide-react";
 
 import { CategoryChips } from "@/components/customer/CategoryChips";
@@ -108,6 +108,18 @@ function MobileHome({
 }) {
   const scrolled = useScrolled();
 
+  // This tree is mounted only below the desktop breakpoint. Match browser chrome to the
+  // Discover band, then restore the shared white theme when leaving or resizing to desktop.
+  useLayoutEffect(() => {
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (!theme) return;
+    const previous = theme.content;
+    theme.content = "#1E1F22";
+    return () => {
+      theme.content = previous;
+    };
+  }, []);
+
   const locationLabel = loc.hasLocation
     ? "Near you"
     : loc.status === "prompting"
@@ -118,37 +130,36 @@ function MobileHome({
     <div className="flex flex-col pb-6">
       <header
         className={cn(
-          "pt-safe sticky top-0 z-30 bg-card text-foreground transition-shadow duration-(--duration-base)",
+          "pt-safe sticky top-0 z-30 bg-primary text-primary-foreground transition-shadow duration-(--duration-base)",
           scrolled && "shadow-topbar",
         )}
       >
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center">
-            <PartroveLogo layout="compact" title="Partrove" className="h-7 w-auto" />
+            <PartroveLogo layout="compact" tone="dark" title="Partrove" className="h-7 w-auto" />
           </div>
 
           <div className="flex min-w-0 items-center gap-3">
-            <p className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
+            <p className="flex min-w-0 items-center gap-1 text-meta text-primary-foreground/80">
               <MapPin aria-hidden className="h-3.5 w-3.5 shrink-0" />
 
               <span className="truncate">{locationLabel}</span>
             </p>
 
-            <CustomerNotificationButton tone="plain" className="-mr-2" />
+            <CustomerNotificationButton tone="onDark" className="-mr-2" />
           </div>
         </div>
       </header>
 
-      {/* The search band continues the white header. No watermark: on white it was cropped behind
-          the search field and the bell, and the compact logo already carries the brand. */}
-      <div className="relative isolate overflow-hidden bg-card px-4 pb-10 pt-2 text-foreground">
+      {/* The search band continues the Primary Black header; the canvas sheet overlaps below. */}
+      <div className="relative isolate overflow-hidden bg-primary px-4 pb-10 pt-2 text-primary-foreground">
         <h1 className="text-title">What part are you looking for?</h1>
 
         <div className="mt-4">
           <SearchLink />
         </div>
 
-        <p className="mt-3 text-meta text-muted-foreground">{discoveryLabel}</p>
+        <p className="mt-3 text-meta text-primary-foreground/80">{discoveryLabel}</p>
       </div>
 
       <div className="relative -mt-5 rounded-t-sheet bg-background pt-1">
@@ -327,7 +338,7 @@ function DesktopHome({
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <Button asChild variant="secondary">
+          <Button asChild variant="surface">
             <Link
               to="/customer/search"
               search={{
@@ -342,7 +353,7 @@ function DesktopHome({
             </Link>
           </Button>
 
-          <Button asChild variant="subtle">
+          <Button asChild variant="surface">
             <Link
               to="/customer/search"
               search={{
@@ -518,7 +529,7 @@ function SearchLink() {
         sort: "nearest",
       }}
       aria-label="Search parts"
-      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card"
+      className="flex h-12 items-center gap-3 rounded-field border border-input bg-card px-3.5 text-foreground-tertiary transition-[border-color,box-shadow] duration-(--duration-quick) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
     >
       <Search aria-hidden className="h-[18px] w-[18px] shrink-0 text-muted-foreground" />
 
@@ -615,7 +626,7 @@ function LocationStatus({
 
   return (
     <section className={className} aria-label="Location">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-surface-muted px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card bg-card px-3.5 py-2.5 shadow-rest">
         <MapPin aria-hidden className="h-[18px] w-[18px] shrink-0 text-foreground" />
 
         <p className="min-w-0 flex-1 text-[14px] leading-snug text-foreground">

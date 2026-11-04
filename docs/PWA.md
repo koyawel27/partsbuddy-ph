@@ -6,7 +6,7 @@ unchanged so an installed Meron PWA updates in place as the same app.
 
 ## Cache boundary
 
-`public/sw.js` caches only the self-contained `offline.html` (Cloudflare serves it at `/offline`) and same-origin,
+`public/sw.js` caches only the self-contained `offline.html` (Cloudflare serves it at `/offline`; the standalone Nitro config maps that same URL internally to the HTML file) and same-origin,
 content-hashed `/assets/*-HASH.js` and `.css` requested as scripts/styles. Asset
 fetches omit credentials. Only successful, nonredirected JavaScript/CSS responses
 without private/no-store/no-cache or Vary headers are stored. Storage failure does
@@ -27,7 +27,19 @@ Registration runs after load in production only, with `/` scope and
 `updateViaCache: none`. Failed registration does not break the app. No dependencies
 or build plugin were added. Vite copies the worker, offline page and `_headers`
 into Nitro's public assets; the generated Cloudflare configuration serves those assets.
-`_headers` requests revalidation for `/sw.js` and `/offline`.
+`_headers` requests revalidation for `/sw.js` and `/offline`. The standalone
+`vite.partrove.config.ts` also sets those headers through Nitro route rules,
+because a Node server does not apply Cloudflare's `_headers` file. The `/offline`
+mapping must return the HTML directly, without a redirect, for worker installation.
+For the standalone Vercel target, Nitro's Build Output API config maps the static
+`offline.html` file to `/offline` through `overrides`; Vercel serves static files
+outside the server function. The artifact includes the existing no-cache route
+headers. On 2026-11-04, actual HTTP requests to `https://partrove.vercel.app`
+confirmed `/offline` returns 200 without a redirect, byte-identical to
+`public/offline.html`, with `Cache-Control: no-cache`; `/sw.js` also returns 200
+with `no-cache`. Calling the server function alone does not exercise that static
+mapping. Hosted worker installation, offline navigation and updates still need
+browser/device acceptance.
 
 A new worker installs its fallback before becoming eligible to activate. It waits
 until all tabs/installed windows controlled by the previous worker close. A reload
@@ -44,9 +56,10 @@ assets need no version bump. Do not cache the application HTML to make it work o
 - `node node_modules/typescript/bin/tsc --noEmit`
 - `bun run lint`
 - `bun run build`
-- Preview the generated `.output/server/wrangler.json` with Wrangler **locally**.
-  Keep Wrangler persistence outside `.output` so a running preview cannot lock the
-  next build's output directory.
+- Default Node output: run `bun run preview` after `bun run build`.
+- For a local Cloudflare check, explicitly build with `NITRO_PRESET=cloudflare-module`
+  and select `.output-partrove-cloudflare.local/server/wrangler.json` in Wrangler.
+  Keep preview persistence outside the build output directory.
 
 ## Chrome / real-device release checks
 

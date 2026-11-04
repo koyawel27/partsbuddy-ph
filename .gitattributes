@@ -1,0 +1,4 @@
+# Keep text consistent across Windows development and hosted builds.
+* text=auto eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf

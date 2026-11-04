@@ -191,8 +191,8 @@
 
   /* Partrove brand colours, fixed so the logo never shifts with --primary.
        --brand-black        Primary Black: the symbol and name on light grounds
-       --brand-yellow       Signal Yellow: a FILL only, in exactly three places (the logo tile,
-                            the app icon, the active map marker). Never text, never a symbol on
+       --brand-yellow       Signal Yellow: a FILL only, in four approved roles (the logo tile,
+                            the app icon, the active map marker and Customer active tab). Never text, never a symbol on
                             light (1.8:1 on white), never beside a stock label.
        --brand-soft         the soft neutral disc behind empty-state illustrations
        --brand-dark-ground  dark brand surfaces (auth and landing panels)
@@ -277,18 +277,22 @@
   }
 }
 
-/* Customer and Owner ground: white. Both apps sit on white (the shared default is the warm
-   Ground, which only the auth screens keep). The class is applied to <html> by the Customer
-   layout (`rider-ground`, an internal name) and by the Owner shell (`owner-ground`), so portalled
-   menus and the overscroll area match, and removed when leaving the app.
-   The borderless surface language is kept. White cards stay readable on a white page through
-   soft, layered, ink-tinted shadows (a little firmer than the shared ones), spacing, and the
-   warm Soft tint for photo tiles and subtle controls. No outline is added to cards: hairlines
-   remain only where they are structural (inputs, list rows, true section dividers, focus and
-   selected states). Text pairs on white: ink 17.6, muted 6.4, tertiary 5.4. */
+/* Customer and Owner ground: the Workshop canvas (2026-11-04 contrast pass, owner-approved:
+   docs/DESIGN_SYSTEM.md §16h). A deeper warm neutral than the shared Ground, at every
+   width, so white headers, bars, cards and panels read as surfaces instead of one white field.
+   It stays in the warm Zinc Signal neutrals: the tinted blue-gray ground was rejected (§16c).
+   The class is applied to <html> by the Customer layout (`rider-ground`, an internal name) and by
+   the Owner shell (`owner-ground`), so portalled menus and the overscroll area match, and removed
+   when leaving the app. The auth screens keep the shared Ground.
+   - White surface on the canvas is 1.19:1 (white on white was 1.00). No outline is added to
+     cards: hairlines remain only where they are structural.
+   - Text pairs on #EDEBE4: ink 14.7, muted 5.4, tertiary 4.55, Primary Black 13.8,
+     success 4.7, warning 4.8, destructive 5.5; input boundary 3.2 (non-text).
+   - Soft (`--surface-muted`) is 1.04:1 against the canvas, so a tint control never sits directly
+     on it: on the page, secondary actions use `Button variant="surface"` (white, resting shadow). */
 :root.rider-ground,
 :root.owner-ground {
-  --background: #ffffff;
+  --background: #edebe4;
   --surface-muted: #f0efea;
   --muted: #f0efea;
   --secondary: #f0efea;
@@ -305,18 +309,11 @@
   --elevation-sheet: 0 20px 48px rgb(24 25 28 / 0.2), 0 4px 14px rgb(24 25 28 / 0.1);
 }
 
-/* Owner desktop workspace (1024px and up): the warm Ground under white panels.
-   Only the Owner app at desktop width takes it. Customer keeps its white ground and the Owner
-   phone and tablet layouts stay white, so nothing below `lg` changes.
-   - Ground #F7F6F2 keeps every text token at 4.5:1 or more:
-     ink 16.3, muted 5.9, tertiary 5.0, Primary Black 15.2.
-   - White panels separate by a soft shadow with a barely-there ring and by spacing, not outlines.
-     The white-on-white shadows above are heavier than a gray ground needs, so they are eased.
-   - `--surface-muted` (a tint for photo tiles, steppers and tags) is almost the ground colour,
-     so a tint control must sit on a white panel, never directly on the ground. */
+/* Owner desktop workspace (1024px and up): the same canvas under white panels, with the denser
+   workspace's softer shadows (a barely-there ring and a shorter cast), because the canvas already
+   separates the panels and a dense page of firm shadows reads as noise. */
 @media (min-width: 64rem) {
   :root.owner-ground {
-    --background: #f7f6f2;
     --elevation-rest:
       0 0 0 1px rgb(24 25 28 / 0.04), 0 1px 2px rgb(24 25 28 / 0.05),
       0 3px 10px -3px rgb(24 25 28 / 0.07);

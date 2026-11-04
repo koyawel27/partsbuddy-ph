@@ -115,7 +115,7 @@ function CustomerNotifications() {
           {unread > 0 && !isError && (
             <Button
               type="button"
-              variant="secondary"
+              variant="surface"
               disabled={markAll.isPending}
               onClick={() =>
                 markAll.mutate(undefined, {

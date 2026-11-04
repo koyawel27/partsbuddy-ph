@@ -5,10 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Notice } from "@/components/Notice";
 import { PartroveMark } from "@/components/brand/Partrove";
+import { googleMapsApiKey, googleMapsMapId } from "@/lib/google-maps";
 
 export type Coords = { lat: number; lng: number };
 
-const API_KEY = import.meta.env.VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY as string | undefined;
 /**
  * Where the picker opens before the owner has searched an address or used their location. It is
  * only a starting view (the current demo region, Metro Manila); address search is not limited to
@@ -40,7 +40,7 @@ export function ShopLocationPicker({
   onConfirm: (result: { lat: number; lng: number; formattedAddress?: string }) => void;
   onCancel?: () => void;
 }) {
-  if (!API_KEY) {
+  if (!googleMapsApiKey) {
     return (
       <Notice
         tone="warning"
@@ -50,8 +50,13 @@ export function ShopLocationPicker({
     );
   }
   return (
-    <APIProvider apiKey={API_KEY}>
-      <PickerInner initial={initial} addressHint={addressHint} onConfirm={onConfirm} onCancel={onCancel} />
+    <APIProvider apiKey={googleMapsApiKey}>
+      <PickerInner
+        initial={initial}
+        addressHint={addressHint}
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+      />
     </APIProvider>
   );
 }
@@ -113,8 +118,18 @@ function PickerInner({
         }}
       />
 
-      <Button type="button" variant="secondary" className="w-full gap-2" onClick={useMyLocation} disabled={locating}>
-        {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Crosshair className="h-4 w-4" />}
+      <Button
+        type="button"
+        variant="secondary"
+        className="w-full gap-2"
+        onClick={useMyLocation}
+        disabled={locating}
+      >
+        {locating ? (
+          <Loader2 className="h-4 w-4 animate-spin" />
+        ) : (
+          <Crosshair className="h-4 w-4" />
+        )}
         Use my current location
       </Button>
       {geoError && <Notice tone="error" title="Location unavailable" description={geoError} />}
@@ -126,7 +141,7 @@ function PickerInner({
         <Map
           defaultCenter={center}
           defaultZoom={pin ? 16 : 12}
-          mapId="partsph_map"
+          mapId={googleMapsMapId}
           gestureHandling="greedy"
           disableDefaultUI={false}
           className="h-full w-full"
@@ -163,7 +178,11 @@ function PickerInner({
           <p className="flex items-center gap-2 text-[14px] font-semibold text-foreground">
             <MapPin className="h-4 w-4 shrink-0 text-success" aria-hidden /> Location selected
           </p>
-          {formatted && <p className="mt-1 break-words text-[13px] leading-relaxed text-muted-foreground">{formatted}</p>}
+          {formatted && (
+            <p className="mt-1 break-words text-[13px] leading-relaxed text-muted-foreground">
+              {formatted}
+            </p>
+          )}
           <p className="mt-1 text-[12px] text-muted-foreground">
             {pin.lat.toFixed(5)}, {pin.lng.toFixed(5)}
           </p>
@@ -180,7 +199,9 @@ function PickerInner({
           type="button"
           className="flex-1"
           disabled={!pin || !isValidCoords(pin.lat, pin.lng)}
-          onClick={() => pin && onConfirm({ lat: pin.lat, lng: pin.lng, formattedAddress: formatted })}
+          onClick={() =>
+            pin && onConfirm({ lat: pin.lat, lng: pin.lng, formattedAddress: formatted })
+          }
         >
           Confirm this location
         </Button>
@@ -203,14 +224,14 @@ function Recenter({ target }: { target: Coords | null }) {
 }
 
 export function ShopLocationPreview({ coords, className }: { coords: Coords; className?: string }) {
-  if (!API_KEY) return null;
+  if (!googleMapsApiKey) return null;
   return (
     <div className={`relative ${className ?? "h-40 w-full overflow-hidden rounded-card"}`}>
-      <APIProvider apiKey={API_KEY}>
+      <APIProvider apiKey={googleMapsApiKey}>
         <Map
           defaultCenter={coords}
           defaultZoom={16}
-          mapId="partsph_map"
+          mapId={googleMapsMapId}
           gestureHandling="none"
           disableDefaultUI
           className="h-full w-full"
@@ -304,7 +325,10 @@ function AddressSearch({
 
   return (
     <div className="space-y-2">
-      <label htmlFor="shop-address-search" className="block text-[13px] font-semibold text-foreground">
+      <label
+        htmlFor="shop-address-search"
+        className="block text-[13px] font-semibold text-foreground"
+      >
         Search for your shop address
       </label>
       <div className="relative">
@@ -317,7 +341,9 @@ function AddressSearch({
           className="pl-9"
           disabled={unsupported}
         />
-        {busy && <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
+        {busy && (
+          <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        )}
       </div>
       {unsupported ? (
         <Notice

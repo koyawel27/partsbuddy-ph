@@ -88,7 +88,7 @@ These loops are the product foundation and should remain understandable even as 
 The existing application includes a substantial working foundation:
 
 - Email/password authentication.
-- Google authentication on the published Lovable deployment.
+- Direct Supabase Google authentication on the owned environment; fresh localhost and cleaned Vercel presentation-build sign-in verified on 2026-11-04 (see the migration report for coverage and remaining limits).
 - Customer and Shop Owner role flows.
 - Shop Owner onboarding.
 - Shop profile and location management.

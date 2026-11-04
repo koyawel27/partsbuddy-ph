@@ -265,7 +265,7 @@ function Settings() {
             icon={<Store className="h-4 w-4" />}
             description="Manage your public shop and subscription."
           >
-            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
+            <GroupedList className="-mx-4 rounded-none bg-transparent shadow-none">
               <GroupedListItem inset={32} className="p-0">
                 <SettingsLink
                   to="/shop"
@@ -292,7 +292,7 @@ function Settings() {
             icon={<Bell className="h-4 w-4" />}
             description="Choose which shop alerts need your attention."
           >
-            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
+            <GroupedList className="-mx-4 rounded-none bg-transparent shadow-none">
               <GroupedListItem className="py-2">
                 <div className="flex min-h-14 items-center justify-between gap-4">
                   <div className="min-w-0">
@@ -324,7 +324,7 @@ function Settings() {
             icon={<ShieldCheck className="h-4 w-4" />}
             description="Manage password access and your current session."
           >
-            <GroupedList className="lg:-mx-4 lg:rounded-none lg:bg-transparent lg:shadow-none">
+            <GroupedList className="-mx-4 rounded-none bg-transparent shadow-none">
               <GroupedListItem inset={32} className="p-0">
                 <SettingsAction icon={KeyRound} title="Change password" onClick={sendResetEmail} />
               </GroupedListItem>

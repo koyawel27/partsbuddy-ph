@@ -224,7 +224,7 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
         <div className="mt-5 flex justify-center">
           <Button
             type="button"
-            variant="secondary"
+            variant="surface"
             size="lg"
             onClick={onLoadMore}
             disabled={isFetchingNextPage}
@@ -374,7 +374,7 @@ export function SearchWorkspace(props: SearchWorkspaceProps) {
 
             <Button
               type="button"
-              variant="subtle"
+              variant="surface"
               size="sm"
               onClick={toggleMap}
               aria-expanded={mapOpen}
