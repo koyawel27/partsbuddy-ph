@@ -173,13 +173,14 @@ production key, billing, restrictions and map style remain separate work.
 ## Hosting and migration status
 
 The non-commercial OJT presentation app is at **https://partrove.vercel.app**.
-The cleaned native build was published on 2026-11-04. Public route/offline/asset
-checks passed, along with fresh Google sign-in, Owner role/shop preservation,
-session refresh, Maps preview and all 12 public demo photos. Earlier hosted
+Checkpoint `d60cf79`, including the accepted colour/contrast pass (warm canvas,
+black mobile Discover band and yellow Customer active tab), was published on
+2026-11-05. Public route/offline/asset checks passed, along with fresh Google
+sign-in, Owner role/shop preservation, session refresh, Maps preview and all
+12 public demo photos. Owner Stock and the public shop passed a 390px rendering
+check. Customer search and its authenticated Discover/tab states were not
+rerun on this release; the approved test account is a Shop Owner. Earlier hosted
 checks also covered onboarding, inventory creation/editing and image uploads.
-The subsequent colour/contrast pass (warm canvas, black mobile Discover band
-and yellow Customer active tab) is implemented and accepted locally; it has
-not been published. The hosted checks above refer to the earlier cleaned build.
 Remaining account/email/PWA/device and production release checks are documented
 in the migration report; this is presentation acceptance, not production v1.0.
 

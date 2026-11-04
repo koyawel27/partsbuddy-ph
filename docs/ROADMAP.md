@@ -170,6 +170,17 @@ and a fresh remote/saved-work check. Browser credentials remain local/ignored;
 source sync alone does not establish a working Lovable preview or update Vercel.
 See `docs/LOVABLE_MIGRATION_READINESS.md` for the prepared sequence.
 
+Publication follow-up (2026-11-05): checkpoint `d60cf79` is now live at
+`https://partrove.vercel.app`, deployment `dpl_C7RZoBHZPbMzJRHmFXof56HhGtdU`.
+Fresh Google/Owner preservation, refresh, 12 public photos, shop Maps and 390px
+Owner Stock/public shop checks passed. Authenticated Customer search/Discover
+was not rerun with the approved Owner account. This updates the earlier
+local-only status; final Lovable source sync/disconnection remain deferred.
+The owner subsequently tested the live site and accepted its appearance/result
+for now (2026-11-05). Preserve that presentation milestone; unspecified test
+coverage does not complete the remaining production gates. Next is the planned
+final source sync, followed by the separately controlled project Git disconnection.
+
 ### 1.6 Partrove funnel refresh and promo/walkthrough video
 
 **Status: QUEUED AFTER APP POLISH / CLEANUP (owner request, 2026-11-04).**

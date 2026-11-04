@@ -67,15 +67,35 @@ working Auth/Maps there. See the final source-sync preparation in the migration
 report. A forward update to the currently connected branch is possible based on
 the fresh remote/ancestry check, but commit/push still require explicit approval.
 
+Publication update (2026-11-05): the owner explicitly approved publishing
+checkpoint `d60cf79` to the existing Partrove Vercel project. Deployment
+`dpl_C7RZoBHZPbMzJRHmFXof56HhGtdU` now serves `https://partrove.vercel.app`.
+The accepted contrast pass is published. Fresh Google sign-in, Owner/shop/12-item
+preservation, refresh, all 12 photos, shop Maps and 390px Owner Stock/public shop
+checks passed. Authenticated Customer search/Discover was not rerun because the
+approved account is a Shop Owner; its role was preserved. See the migration
+report for artifact provenance and limits. Push and final Lovable sync/disconnection
+remain deferred. Release-record documentation changes are not another commit.
+
+Hosted owner acceptance (2026-11-05): the owner tested the published version
+and reported that it looks fine. Retain this accepted presentation baseline;
+the account/device/scenario coverage was not specified. Move to the planned
+final source sync rather than reopening general cleanup or design checks.
+The owner subsequently approved committing these release/acceptance notes and
+pushing the accepted version to `feat/meron-brand-integration` for final source
+sync. Verify the resulting commit in Lovable before treating sync as complete.
+Project Git disconnection remains a separate step; no backend retirement is
+authorized by this source-sync approval.
+
 For implementation:
 
 Local checkpoint authorization (2026-11-05): the owner approved a local commit
 of the reviewed migration, accepted D1–D3 visuals, housekeeping and documentation.
 This scope supersedes the earlier request to leave those changes uncommitted.
-The checkpoint commit is titled "Checkpoint owned Partrove runtime, contrast
-polish, and cleanup". Push, Lovable sync, publication and disconnection remain
-deferred; this local checkpoint does not establish hosted acceptance of the
-visual pass or authorize changes to either backend.
+The checkpoint commit is `d60cf79`, titled "Checkpoint owned Partrove runtime,
+contrast polish, and cleanup". Publication was subsequently authorized and
+completed as recorded above; push, Lovable sync and disconnection remain
+deferred. Neither operation authorizes changes to either backend.
 
 - Use Bun, not npm, for this repository.
 - Preserve the internal Customer role identifier `customer` (the UI called this user "Rider" before the Partrove rebrand).

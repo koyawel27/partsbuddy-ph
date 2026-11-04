@@ -1,7 +1,9 @@
 # Partrove Design System
 
 > **Status:** Partrove rebrand applied 2026-10-29 ("Zinc Signal"). It replaces the Meron identity and its "Petrol, refined" palette (approved 2026-10-06), which is preserved at the Git tag `checkpoint/pre-partrove-rebrand`.
-> **2026-11-04 contrast pass:** D1–D3 are owner-approved and implemented locally (§16h): Workshop canvas, black phone/tablet Discover band and yellow Customer active-tab pill. This supersedes the earlier white-ground/header and three-yellow-role rules. Publication and final Lovable sync/disconnection remain deferred.
+> **2026-11-04 contrast pass:** D1–D3 are owner-approved (§16h): Workshop canvas, black phone/tablet Discover band and yellow Customer active-tab pill. This supersedes the earlier white-ground/header and three-yellow-role rules.
+>
+> **2026-11-05 publication:** the accepted pass is checkpointed in `d60cf79` and published at `https://partrove.vercel.app`. Warm Owner surfaces were observed on desktop and at 390px; authenticated Customer Discover/tab states were not rerun on this release because the approved account is a Shop Owner. Earlier local browser evidence remains scoped to that earlier test. Final Lovable sync/disconnection remain deferred.
 > **Implemented:** Phase 1 foundations (tokens, fonts, primitives and shared pieces), Phase 2 (Customer on phones and tablets), Phase 3 (Customer desktop), Phase 4 (Shop Owner on phones and tablets), Phase 5 (Shop Owner desktop), the Phase 6 hardening pass (§7, §16c, §16f), and the Partrove brand pass (§2, §2a).
 > **Brand source:** the approved Partrove package (`E:\Projects\partrove-brand-mockups\partrove-final-brand`, brand guide v1.0). Where this document and the brand guide disagree on the brand, the brand guide wins; on everything else, this document wins.
 > **Code:** `src/styles.css` (tokens), `src/components/brand/Partrove.tsx` (logo, symbol, watermark, illustration, loader), `src/components/ui/` (primitives), `src/components/system/` (shared presentational pieces), `src/lib/utils.ts` (`cn()` token awareness).

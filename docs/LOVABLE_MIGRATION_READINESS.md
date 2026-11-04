@@ -1174,3 +1174,99 @@ the incremental function/bucket migration are included as source records, not
 executed by committing them. No new backend change is part of this operation.
 Earlier dated statements that changes were uncommitted describe those earlier
 states. Push, Lovable sync, publication and disconnection remain deferred.
+
+## Accepted checkpoint publication — 2026-11-05
+
+The owner explicitly authorized publishing the committed version to the existing
+Partrove Vercel presentation site. This supersedes the earlier publication
+deferral for this checkpoint only; Git push, Lovable sync/disconnection and source
+service retirement remain deferred.
+
+| Field | Verified result |
+| --- | --- |
+| Public address | https://partrove.vercel.app |
+| Source | `d60cf79f7541a2263023fd776253b8b504b54132`, clean working tree at build time |
+| Team / project | WEL (`wel4`), `team_PCqvY6AMHUN92cpmKYN5hXFK` / `partrove`, `prj_KX64Eat5lr8FlcrOI2C3pne84Q6q` |
+| Deployment | `dpl_C7RZoBHZPbMzJRHmFXof56HhGtdU` |
+| Immutable address | https://partrove-4do3gzldt-wel4.vercel.app |
+| Target / status | Production environment for the existing presentation site / READY, promoted to the existing public address |
+| Runtime / region | Node.js 24 / `sin1` |
+| Previous release retained | `dpl_BVHMh4b5sfUhBGscsogoTWskb4cG` |
+
+The Vercel-target build passed. All 293 generated files (6,297,733 bytes) were
+staged in a new ignored directory and compared with the build by SHA-256. Only
+generated config/static/function output was uploaded; source/private environment
+files, backups, account exports, fixtures and CLI credentials were excluded.
+All 113 browser JS files were clear of the selected legacy Lovable/backend,
+private-key and fixture patterns. The existing project-local CLI and login were
+reused, with its project context verified before upload; no global installation,
+Git connection, environment-value update or billing change was performed.
+
+The deployment was uploaded with domain assignment withheld, reached READY, and
+was promoted through the Vercel connector. A subsequent alias read confirmed the
+public domain resolves to the new deployment ID. Protected staged-page reads
+were rejected by automatic approval review because that connector action would
+create/reuse a share link expanding access for up to 23 hours. No exception or
+protection change was requested; verification used the authorized public address
+after promotion instead.
+
+### Focused hosted checks
+
+- Root, Auth, forgot/reset password, offline fallback, worker and manifest
+  returned 200; an intentionally missing path returned 404. Offline content
+  matched the source bytes; offline/worker headers remained `no-cache`.
+- The public index/Auth/MapView JS matched staged hashes. Auth HTML referenced
+  the tested chunks, establishing that the public site serves this release.
+- The existing approved Owner session restored Nep's Demo Parts and 12 items.
+  Normal logout followed by fresh Google sign-in returned through owned Supabase
+  to the public app; Owner role/shop/12 items remained intact after refresh.
+  No account-type selection or role rewrite was performed.
+- Shop profile showed the confirmed location and a rendered Google map/marker.
+  No field was edited or saved. All 12 distinct public listing names/photos
+  rendered and their image elements decoded successfully.
+- In the in-app browser, Owner desktop at 1280px and Owner Stock/public shop at
+  390px showed no horizontal overflow. Owner canvas computed to `rgb(237, 235,
+  228)` with white surfaces. The phone viewport was reset after testing and
+  the temporary verification tab was closed. No console errors were captured
+  in the final Owner check.
+- Authenticated Customer search, mobile Discover and active-tab states were not
+  rerun: the approved account is a Shop Owner, and its role was preserved. Their
+  earlier local evidence does not become hosted/physical-device acceptance.
+  New uploads/CRUD, onboarding, email, wider account coverage and installed-PWA
+  checks were not repeated; prior records retain their original scope.
+
+Evidence is under ignored `.partrove-release-20261105.local`, including the
+artifact manifest, public HTTP/hash report, CLI deployment output and desktop,
+phone Stock and shop-map screenshots. Documentation updates recording this
+release are local/uncommitted; no further Git commit or push was authorized or
+performed. Neither backend's schema, listings, stock, shop settings or account
+roles were changed by the publication checks.
+
+### Owner acceptance — 2026-11-05
+
+After publication, the owner reported: "Yeah I tested it bro. It looks fine."
+Accept the currently published `d60cf79` presentation/visual result for the
+owner's exercised flow. The owner did not specify account types, devices,
+browsers or scenarios; do not mark the untested Customer/installed-PWA or wider
+production gates complete from this report. No additional broad audit is needed
+for this accepted presentation milestone. Final source sync and the separate
+project Git disconnection remain the next controlled steps; neither occurred
+as a consequence of recording acceptance.
+
+### Final source-sync authorization — 2026-11-05
+
+The owner explicitly approved committing the six release/acceptance documents
+and pushing the accepted source to `koyawel27/partsbuddy-ph` branch
+`feat/meron-brand-integration`, followed by exact-commit verification in Lovable.
+The fresh remote branch and Lovable revision both remain
+`caa816c0c49ba7391861c4dceeaf8f65bb7de2f3`, an ancestor of local checkpoint
+`d60cf79`. The earlier owner-assisted saved-work check offered no saved backup
+for this branch. The update must use normal forward history, never a force push.
+
+This documentation-only follow-up preserves the published application's source
+at `d60cf79`; no runtime rebuild or deployment is needed for the note changes.
+Private/local files remain excluded. Source sync does not configure Lovable's
+preview environment, republish its old URL, reconcile later database writes or
+authorize project Git disconnection, unpublishing, database removal, credential
+revocation or billing changes. Record the resulting commit and actual connector
+verification separately; authorization itself is not a completed sync.

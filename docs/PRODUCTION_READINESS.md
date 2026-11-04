@@ -39,8 +39,9 @@ this does not change the remaining production gates. The colour/contrast work
 in `docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md` is now implemented locally:
 D1–D3 and the combined visual result were accepted by the owner, who also
 reported their exercised local flow is fine for now. The specific device and
-installed-PWA test matrix was not supplied. This accepted visual pass is not
-yet published; the hosted record above refers to the earlier cleaned build.
+installed-PWA test matrix was not supplied. This accepted visual pass was
+subsequently published on 2026-11-05 as recorded below; the earlier hosted
+record above refers to the cleaned build before the contrast pass.
 
 Authorized local housekeeping is complete (2026-11-04): build/cache/recovery and
 archived branding files are excluded from lint/format, project text has an LF
@@ -52,6 +53,24 @@ The owner's project-settings screenshot confirms Lovable selects
 running or republishing the updated app there would require separate environment
 and runtime acceptance. No source sync, deployment, commit/push or disconnection
 was performed.
+
+## Accepted contrast checkpoint publication — 2026-11-05
+
+The owner approved publishing checkpoint `d60cf79` to the existing presentation
+project. Deployment `dpl_C7RZoBHZPbMzJRHmFXof56HhGtdU` serves
+`https://partrove.vercel.app`. Public routes/offline/critical asset hashes,
+fresh Google sign-in and refresh, Owner/shop/12-item preservation, all 12 public
+photos and the shop map/marker passed. Owner Stock and public shop rendering at
+390px had no horizontal overflow and the warm canvas was observed on Owner
+screens. The approved account remains a Shop Owner; authenticated Customer
+search/Discover was not rerun. No stock, listing, shop or role was edited.
+Real-device/installed-PWA, broader account/email and commercial production gates
+remain open. Git push, final Lovable sync and disconnection remain deferred.
+
+The owner subsequently reported testing the live site and finding it fine
+(2026-11-05). Accept this bounded hosted presentation milestone; device,
+account-type and scenario coverage were not specified. It does not mark the
+remaining production gates complete or authorize Git/service changes.
 
 ## Current Baseline — 2026-10-06
 
