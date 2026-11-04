@@ -1270,3 +1270,36 @@ preview environment, republish its old URL, reconcile later database writes or
 authorize project Git disconnection, unpublishing, database removal, credential
 revocation or billing changes. Record the resulting commit and actual connector
 verification separately; authorization itself is not a completed sync.
+
+## Source sync completed; Lovable connection retained — 2026-11-05
+
+The authorized release/acceptance documentation commit is
+`6dfdcee861d5bc455de75bac60f85358c54cdde4`. The normal forward push to
+`koyawel27/partsbuddy-ph:feat/meron-brand-integration` succeeded from `caa816c`.
+Independent post-push GitHub branch and Lovable project reads both returned the
+exact new SHA; Lovable reported ready and agentFinished. The local working tree
+was clean after that push. Evidence is in ignored
+`.partrove-final-sync-20261105.local/result.json` and `RESULT.md`.
+
+The published application remains checkpoint `d60cf79`; the follow-up only
+changes documentation. Source sync does not establish Lovable preview/runtime
+acceptance or migrate database writes. No new Vercel deployment was needed.
+
+The owner initially authorized project Git disconnection, but browser control
+failed and the connector had no action for it. No disconnection occurred. The
+owner then decided to keep the connection and continue updating Vercel directly.
+This supersedes the earlier disconnection authorization and pending UI handoff.
+Do not treat disconnection as a blocked migration requirement or act on that
+old authorization. The project repository link is intentionally retained;
+reconcile Lovable-originated Git changes before integrating them locally.
+
+The accepted presentation milestone now covers the owned runtime migration,
+polish, cleanup, publication and final source sync. Remaining production gates
+and any future source-service retirement remain separate. Next is roadmap 1.6:
+read-only review of the existing two-page TrajectifyHub funnel, the update-versus-
+new decision, and a Partrove promo/walkthrough brief. The owner supplied
+`https://autoshop.trajectifyhub.com/landing-page-page` and accepted its temporary
+OJT domain. The funnel content/second page, video format and external-write
+scope still need to be established. The owner requested this documentation
+checkpoint before the funnel review. No funnel change, video publication or
+automation change is implied by this handoff.

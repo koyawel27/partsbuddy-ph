@@ -87,6 +87,15 @@ sync. Verify the resulting commit in Lovable before treating sync as complete.
 Project Git disconnection remains a separate step; no backend retirement is
 authorized by this source-sync approval.
 
+Current handoff (2026-11-05): final source sync completed at
+`6dfdcee861d5bc455de75bac60f85358c54cdde4`; independent GitHub and Lovable reads
+returned the exact same SHA. The owner subsequently chose to retain the Lovable
+project GitHub connection. This supersedes the earlier disconnection plan and
+pending browser handoff. Keep the accepted app baseline; the next workstream is
+roadmap 1.6: read-only review of the existing TrajectifyHub funnel and planning
+the Partrove promo/walkthrough. External funnel edits/publication are not yet
+authorized. Remaining production gates retain their prior scope.
+
 For implementation:
 
 Local checkpoint authorization (2026-11-05): the owner approved a local commit

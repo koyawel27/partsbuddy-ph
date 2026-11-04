@@ -72,6 +72,12 @@ The owner subsequently reported testing the live site and finding it fine
 account-type and scenario coverage were not specified. It does not mark the
 remaining production gates complete or authorize Git/service changes.
 
+Closure decision (2026-11-05): final source sync was verified at `6dfdcee` in
+GitHub and Lovable. The owner then chose to retain the project GitHub connection;
+disconnection is not an outstanding presentation-release requirement. The app
+continues using owned Supabase and Vercel. This does not retire the old backend
+or complete the remaining production gates below.
+
 ## Current Baseline — 2026-10-06
 
 ### Core product

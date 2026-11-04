@@ -184,11 +184,17 @@ checks also covered onboarding, inventory creation/editing and image uploads.
 Remaining account/email/PWA/device and production release checks are documented
 in the migration report; this is presentation acceptance, not production v1.0.
 
-The old `https://partsph.lovable.app` deployment, source database and Git sync
-connection remain in place. The final source sync is deferred until the owner
-decides cleanup is ready. Its exact connected branch and host-injected
-environment must be checked before syncing. Disconnection, unpublishing, billing and database retirement
-are separate actions. See [migration evidence and recovery boundaries](docs/LOVABLE_MIGRATION_READINESS.md).
+The final source sync was verified at `6dfdcee` on 2026-11-05. The owner chose
+to retain Lovable's project GitHub connection; disconnection is optional. Local
+Git and explicit Vercel deployments remain the primary workflow. Reconcile
+changes made in Lovable before incorporating them into local work.
+
+The old `https://partsph.lovable.app` deployment and source database remain in
+place. The intentionally retained Git connection selects
+`feat/meron-brand-integration`. The completed source sync does not establish
+Lovable preview/runtime acceptance; its host environment would need separate
+configuration and testing. Unpublishing, billing and database retirement remain
+separate actions. See [migration evidence and recovery boundaries](docs/LOVABLE_MIGRATION_READINESS.md).
 
 ## User Roles
 

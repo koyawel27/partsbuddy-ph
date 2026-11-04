@@ -181,13 +181,27 @@ for now (2026-11-05). Preserve that presentation milestone; unspecified test
 coverage does not complete the remaining production gates. Next is the planned
 final source sync, followed by the separately controlled project Git disconnection.
 
+Closure update (2026-11-05): source sync completed at `6dfdcee`; GitHub and
+Lovable returned the exact same revision. The owner chose to keep the project
+GitHub link connected, superseding the disconnection plan. The accepted
+presentation migration/polish/publication milestone is complete for its stated
+scope. Continue with item 1.6 rather than repeating general cleanup checks;
+remaining production-readiness gates and source-service retirement are separate.
+
 ### 1.6 Partrove funnel refresh and promo/walkthrough video
 
-**Status: QUEUED AFTER APP POLISH / CLEANUP (owner request, 2026-11-04).**
+**Status: NEXT WORKSTREAM — READ-ONLY REVIEW / BRIEF (updated 2026-11-05).**
 The owner reports an existing two-step/two-page **PartsPH** funnel in
 **TrajectifyHub**, described as a white-label platform similar to GoHighLevel
 (GHL). It needs a Partrove follow-up once the app's presentation is settled.
 The current funnel has not been inspected in this workstream.
+
+Intake (2026-11-05): the owner supplied
+`https://autoshop.trajectifyhub.com/landing-page-page` as the first page. Its
+temporary domain is the available OJT-account domain and is intentionally
+accepted for this review. Discover the second page through visible navigation
+or request its URL if it is not linked. Complete the documentation checkpoint
+before opening/reviewing the funnel; external changes remain unauthorized.
 
 - Review the existing two pages, their purpose, copy, media, calls to action,
   links and any forms/automations before deciding whether to **update the
@@ -206,8 +220,8 @@ The current funnel has not been inspected in this workstream.
 
 Capture the video after the UI direction is accepted to avoid immediately
 outdated footage. This is a later marketing/presentation workstream, not a new
-production-v1 feature gate. Final Lovable sync/disconnection still follows the
-owner's readiness decision in item 1.5; recording this reminder does not authorize
+production-v1 feature gate. Source sync is complete and the project GitHub link
+is intentionally retained under item 1.5; recording this reminder does not authorize
 external funnel edits, publication or changes to existing automations.
 
 ## Phase 2 — Production Engineering and Reliability

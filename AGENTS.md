@@ -58,7 +58,7 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 - Review RLS/ownership implications for every data-model/security change.
 - Private image buckets use signed URL helpers.
 - `src/routeTree.gen.ts` is generated. Restore generator/line-ending noise when no route change was intended.
-- Google OAuth uses Supabase directly with `/auth` on the current origin as its return URL. There is no Lovable OAuth fallback, preview-session broker or telemetry bridge. Fresh localhost and cleaned Vercel build sign-in were verified on 2026-11-04; see the migration report for the bounded acceptance record. Do not reintroduce Lovable runtime dependencies during the deferred final source sync.
+- Google OAuth uses Supabase directly with `/auth` on the current origin as its return URL. There is no Lovable OAuth fallback, preview-session broker or telemetry bridge. Fresh localhost and hosted sign-in have been verified; see the migration report for the dated, bounded acceptance records. Do not reintroduce Lovable runtime dependencies during future source syncs.
 - Existing account roles must never be overwritten casually during login/OAuth flows.
 - Avoid exposing secrets, private storage URLs, or sensitive user data in logs.
 
@@ -69,7 +69,7 @@ Claude/Opus sessions should also read `CLAUDE.md`.
 - Keep commits buildable because pushed commits synchronize with Lovable.
 - Review generated files before committing.
 - Do not overwrite newer local/Lovable work without reconciling it first.
-- Owner sequencing (2026-11-04): colour/contrast polish and cleanup come first (`docs/design/CLAUDE_CONTRAST_POLISH_BRIEF.md`). Final Lovable source sync and disconnection remain deferred until the owner decides the work is ready; a successful build or deployment does not trigger them.
+- Owner status (2026-11-05): the accepted colour/contrast pass is published on Vercel and source sync to Lovable was verified at `6dfdcee`. The owner chose to keep the project GitHub link connected. Local Git and explicit Vercel deployments remain the main development/release workflow; reconcile any incoming Lovable edits before updating locally. Disconnection is optional and no longer a pending migration step. Do not disconnect, unpublish or retire source services without a new explicit instruction. See `docs/LOVABLE_MIGRATION_READINESS.md` for the dated evidence and remaining production limits.
 
 ## Documentation Rule
 
